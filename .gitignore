@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# downloaded data, cached embeddings, training runs, model weights
+cache/
+runs/
+models/

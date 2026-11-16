@@ -1,0 +1,237 @@
+{
+  "subset": "tiny",
+  "model": "distilbert-base-uncased",
+  "n_queries": 50,
+  "n_docs": 100,
+  "cpu": "CPU x12 threads",
+  "gpu": "NVIDIA GeForce RTX 2080 Ti",
+  "env": {
+    "host": "laputa",
+    "torch": "2.10.0+cu128",
+    "cuda_build": "12.8",
+    "driver": "535.230.02",
+    "gpus": [
+      "NVIDIA TITAN V",
+      "NVIDIA GeForce RTX 2080 Ti",
+      "NVIDIA GeForce RTX 2080 Ti"
+    ],
+    "cpu_threads": 12,
+    "cuda_visible_devices": null
+  },
+  "embedding_max_abs_diff_cpu_vs_gpu": {
+    "docs": 1.430511474609375e-06,
+    "query_tokens": 3.1948089599609375e-05
+  },
+  "sims": {
+    "cos": {
+      "metrics": {
+        "cpu": {
+          "ndcg@1": 0.84,
+          "recall@1": 0.42,
+          "map@1": 0.42,
+          "ndcg@5": 0.82436,
+          "recall@5": 0.86,
+          "map@5": 0.77267,
+          "ndcg@10": 0.83651,
+          "recall@10": 0.89,
+          "map@10": 0.78108,
+          "ndcg@100": 0.86495,
+          "recall@100": 1.0,
+          "map@100": 0.78875,
+          "ndcg@1000": 0.86495,
+          "recall@1000": 1.0,
+          "map@1000": 0.78875
+        },
+        "gpu": {
+          "ndcg@1": 0.84,
+          "recall@1": 0.42,
+          "map@1": 0.42,
+          "ndcg@5": 0.82436,
+          "recall@5": 0.86,
+          "map@5": 0.77267,
+          "ndcg@10": 0.83651,
+          "recall@10": 0.89,
+          "map@10": 0.78108,
+          "ndcg@100": 0.86495,
+          "recall@100": 1.0,
+          "map@100": 0.78875,
+          "ndcg@1000": 0.86495,
+          "recall@1000": 1.0,
+          "map@1000": 0.78875
+        },
+        "gpu-e2e": {
+          "ndcg@1": 0.84,
+          "recall@1": 0.42,
+          "map@1": 0.42,
+          "ndcg@5": 0.82436,
+          "recall@5": 0.86,
+          "map@5": 0.77267,
+          "ndcg@10": 0.83651,
+          "recall@10": 0.89,
+          "map@10": 0.78108,
+          "ndcg@100": 0.86495,
+          "recall@100": 1.0,
+          "map@100": 0.78875,
+          "ndcg@1000": 0.86495,
+          "recall@1000": 1.0,
+          "map@1000": 0.78875
+        },
+        "reference": {
+          "ndcg@1": 0.84,
+          "recall@1": 0.42,
+          "map@1": 0.42,
+          "ndcg@5": 0.82436,
+          "recall@5": 0.86,
+          "map@5": 0.77267,
+          "ndcg@10": 0.83651,
+          "recall@10": 0.89,
+          "map@10": 0.78108,
+          "ndcg@100": 0.86495,
+          "recall@100": 1.0,
+          "map@100": 0.78875,
+          "ndcg@1000": 0.86495,
+          "recall@1000": 1.0,
+          "map@1000": 0.78875
+        }
+      },
+      "vs_reference": {
+        "cpu": {
+          "max_abs_score_diff": 5.454129845539057e-07,
+          "queries": 50,
+          "top10_identical": 50,
+          "top10_numerical_ties": 0,
+          "top10_real_mismatches": 0
+        },
+        "gpu": {
+          "max_abs_score_diff": 2.3611889476971015e-07,
+          "queries": 50,
+          "top10_identical": 50,
+          "top10_numerical_ties": 0,
+          "top10_real_mismatches": 0
+        },
+        "gpu-e2e": {
+          "max_abs_score_diff": 2.4740771420450614e-07,
+          "queries": 50,
+          "top10_identical": 50,
+          "top10_numerical_ties": 0,
+          "top10_real_mismatches": 0
+        }
+      },
+      "all_queries": {
+        "queries": 50,
+        "top10_identical_cpu_vs_gpu": 50,
+        "top10_numerical_ties": 0,
+        "top10_real_mismatches": 0,
+        "largest_float64_gap_between_swapped_docs": 0.0,
+        "tie_tolerance": 1.5630637586472318e-06,
+        "max_ndcg_diff_across_paths": 0.0
+      },
+      "pass": true
+    },
+    "ed": {
+      "metrics": {
+        "cpu": {
+          "ndcg@1": 0.78,
+          "recall@1": 0.39,
+          "map@1": 0.39,
+          "ndcg@5": 0.78251,
+          "recall@5": 0.82,
+          "map@5": 0.73167,
+          "ndcg@10": 0.79512,
+          "recall@10": 0.85,
+          "map@10": 0.73958,
+          "ndcg@100": 0.83129,
+          "recall@100": 1.0,
+          "map@100": 0.74819,
+          "ndcg@1000": 0.83129,
+          "recall@1000": 1.0,
+          "map@1000": 0.74819
+        },
+        "gpu": {
+          "ndcg@1": 0.78,
+          "recall@1": 0.39,
+          "map@1": 0.39,
+          "ndcg@5": 0.78251,
+          "recall@5": 0.82,
+          "map@5": 0.73167,
+          "ndcg@10": 0.79512,
+          "recall@10": 0.85,
+          "map@10": 0.73958,
+          "ndcg@100": 0.83129,
+          "recall@100": 1.0,
+          "map@100": 0.74819,
+          "ndcg@1000": 0.83129,
+          "recall@1000": 1.0,
+          "map@1000": 0.74819
+        },
+        "gpu-e2e": {
+          "ndcg@1": 0.78,
+          "recall@1": 0.39,
+          "map@1": 0.39,
+          "ndcg@5": 0.78251,
+          "recall@5": 0.82,
+          "map@5": 0.73167,
+          "ndcg@10": 0.79512,
+          "recall@10": 0.85,
+          "map@10": 0.73958,
+          "ndcg@100": 0.83129,
+          "recall@100": 1.0,
+          "map@100": 0.74819,
+          "ndcg@1000": 0.83129,
+          "recall@1000": 1.0,
+          "map@1000": 0.74819
+        },
+        "reference": {
+          "ndcg@1": 0.78,
+          "recall@1": 0.39,
+          "map@1": 0.39,
+          "ndcg@5": 0.78251,
+          "recall@5": 0.82,
+          "map@5": 0.73167,
+          "ndcg@10": 0.79512,
+          "recall@10": 0.85,
+          "map@10": 0.73958,
+          "ndcg@100": 0.83129,
+          "recall@100": 1.0,
+          "map@100": 0.74819,
+          "ndcg@1000": 0.83129,
+          "recall@1000": 1.0,
+          "map@1000": 0.74819
+        }
+      },
+      "vs_reference": {
+        "cpu": {
+          "max_abs_score_diff": 6.800051355781989e-06,
+          "queries": 50,
+          "top10_identical": 50,
+          "top10_numerical_ties": 0,
+          "top10_real_mismatches": 0
+        },
+        "gpu": {
+          "max_abs_score_diff": 5.800991701221392e-06,
+          "queries": 50,
+          "top10_identical": 50,
+          "top10_numerical_ties": 0,
+          "top10_real_mismatches": 0
+        },
+        "gpu-e2e": {
+          "max_abs_score_diff": 6.827085211824624e-06,
+          "queries": 50,
+          "top10_identical": 50,
+          "top10_numerical_ties": 0,
+          "top10_real_mismatches": 0
+        }
+      },
+      "all_queries": {
+        "queries": 50,
+        "top10_identical_cpu_vs_gpu": 50,
+        "top10_numerical_ties": 0,
+        "top10_real_mismatches": 0,
+        "largest_float64_gap_between_swapped_docs": 0.0,
+        "tie_tolerance": 2.520208611400676e-05,
+        "max_ndcg_diff_across_paths": 0.0
+      },
+      "pass": true
+    }
+  }
+}
