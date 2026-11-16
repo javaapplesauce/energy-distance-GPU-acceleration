@@ -1,0 +1,39 @@
+[project]
+name = "edgpu"
+version = "0.1.0"
+description = "GPU-accelerated energy distance for dense retrieval (HotpotQA replication)"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch==2.10.0",
+    "transformers>=4.46,<5",
+    "huggingface_hub",
+    "pytrec-eval-terrier>=0.5.6",
+    "numpy",
+    "pandas",
+    "pyarrow",
+    "tqdm",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/edgpu"]
+
+# The driver on laputa (535) supports CUDA 12.2; the cu128 wheels run through
+# minor-version compatibility because they ship precompiled sm_70/sm_75 code.
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
