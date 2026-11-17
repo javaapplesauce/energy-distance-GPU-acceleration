@@ -25,8 +25,9 @@ class _Clock:
         return elapsed
 
 
-def _doc_chunk(n_rows: int, budget_gb: float, itemsize: int) -> int:
-    return max(1, int(budget_gb * 2**30 / (n_rows * itemsize * 2.5)))
+def _doc_chunk(n_rows: int, dim: int, budget_gb: float, itemsize: int) -> int:
+    budget = budget_gb * 2**30
+    return max(1, int(min(budget / (n_rows * itemsize * 2.5), budget / (dim * itemsize * 3))))
 
 
 @torch.inference_mode()
@@ -51,7 +52,7 @@ def retrieve(sim: str, queries: QueryCloud, docs: Tensor, k: int = 1000,
             batches.append((idx, pooled(x, mask), None, None))
 
     rows = max(b[1].shape[0] * (b[1].shape[1] if sim == "ed" else 1) for b in batches)
-    chunk = min(n_docs, _doc_chunk(rows, budget_gb, torch.finfo(dtype).bits // 8))
+    chunk = min(n_docs, _doc_chunk(rows, docs.shape[1], budget_gb, torch.finfo(dtype).bits // 8))
     prepare_s = clock.lap()
 
     best_s = torch.full((n_q, k), -torch.inf, device=device, dtype=dtype)

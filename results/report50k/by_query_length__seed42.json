@@ -1,6 +1,10 @@
 {
-  "ed_model": "models/ed-lr2e-05-s100",
-  "cos_model": "models/cos-lr2e-05-s100",
+  "ed_models": [
+    "models/ed-lr2e-05-s100"
+  ],
+  "cos_models": [
+    "models/cos-lr2e-05-s100"
+  ],
   "rows": [
     {
       "queries": "all",

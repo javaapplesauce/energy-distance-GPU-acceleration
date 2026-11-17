@@ -189,11 +189,12 @@ measured on a V100 with a different pipeline, so they are not a like-for-like ba
 
 Measured results suggest this order:
 
-1. **Full corpus (5.23M passages).** Scoring scales linearly, so about 3 minutes on one GPU
-   (extrapolated from 1.7 s per 50,000 passages). Encoding at the measured 1,100 passages
-   per second would take about 80 minutes on one GPU; the vectors need 16 GB of RAM. This
-   gives numbers directly comparable to the stored full-corpus results, including the
-   long-query split where the prior work saw energy distance ahead.
+1. **Full corpus (5.23M passages): done on 2026-11-16.** Scoring took 185 s on one TITAN V
+   and encoding 77 minutes (1,127 passages per second), so energy distance costs about 4%
+   more than cosine at this scale too. With two training seeds per method, energy distance
+   is 0.002 to 0.003 NDCG@10 ahead of cosine, about the size of the variation between seeds,
+   and the prior work's long-query pattern did not reproduce; see `results/SUMMARY.md`,
+   section 4.
 2. **Faster encoding,** since it is 96% of the time: float16 autocast and both idle GPUs in
    parallel. Each must pass the same equivalence check before it is used.
 3. **Multi-GPU scoring** by giving each GPU its own share of corpus chunks. Only worth doing
