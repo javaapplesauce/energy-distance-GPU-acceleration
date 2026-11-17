@@ -40,6 +40,9 @@ uv run python scripts/evaluate.py --subset report50k --model models/cos-lr2e-05-
 
 # 5. Time every stage (run with idle GPUs)
 uv run python scripts/benchmark.py --model models/ed-lr2e-05-s100 --methods ed ed-prior
+
+# 6. Evaluate on the full 5.23M-passage corpus (about 80 min per model, resumable)
+uv run python scripts/evaluate_full.py --model models/ed-lr2e-05-s100 --sim ed --device cuda:0
 ```
 
 ## Samples

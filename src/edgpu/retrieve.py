@@ -34,10 +34,14 @@ class _Clock:
         return elapsed
 
 
-def _doc_chunk(n_rows: int, budget_gb: float, itemsize: int) -> int:
-    # The [rows, chunk] distance table plus the matmul's own output dominate memory;
-    # 2.5x covers them with headroom (measured peak was 2.1x on a 2080 Ti).
-    return max(1, int(budget_gb * 2**30 / (n_rows * itemsize * 2.5)))
+def _doc_chunk(n_rows: int, dim: int, budget_gb: float, itemsize: int) -> int:
+    # Two things must fit in the budget. The [rows, chunk] score table: 2.5x covers it and
+    # the matmul's own output (measured peak was 2.1x on a 2080 Ti). And the chunk's own
+    # vectors: 3x covers them, the temporary for their squared lengths, and cosine's
+    # normalised copy. Cosine has few rows, so without the second limit its chunk would be
+    # millions of documents and the vectors alone would overflow the GPU.
+    budget = budget_gb * 2**30
+    return max(1, int(min(budget / (n_rows * itemsize * 2.5), budget / (dim * itemsize * 3))))
 
 
 @torch.inference_mode()
@@ -68,7 +72,7 @@ def retrieve(sim: str, queries: QueryCloud, docs: Tensor, k: int = 1000,
             batches.append((idx, pooled(x, mask), None, None))
 
     rows = max(b[1].shape[0] * (b[1].shape[1] if sim == "ed" else 1) for b in batches)
-    chunk = min(n_docs, _doc_chunk(rows, budget_gb, torch.finfo(dtype).bits // 8))
+    chunk = min(n_docs, _doc_chunk(rows, docs.shape[1], budget_gb, torch.finfo(dtype).bits // 8))
     prepare_s = clock.lap()
 
     best_s = torch.full((n_q, k), -torch.inf, device=device, dtype=dtype)

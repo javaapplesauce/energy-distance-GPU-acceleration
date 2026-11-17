@@ -64,8 +64,9 @@ pass `--device` / `--gpu`. Set `CUDA_DEVICE_ORDER=PCI_BUS_ID` so indices match `
 | `check_equivalence.py` | Scores a sample four ways (float64 reference, CPU kernel, GPU kernel, GPU end to end) and passes only if every ranking difference is explained by float32 round-off. Writes `results/equivalence/` |
 | `train.py` | Fine-tunes DistilBERT with in-batch negatives using `--sim ed` or `--sim cos`. Evaluates on `dev20` after each epoch, keeps the best epoch in `--out`, resumes from `--out/state.pt` |
 | `evaluate.py` | One model, one sample, one similarity, one device. Writes `results/<subset>/<model tag>/` |
+| `evaluate_full.py` | One model on the full test set (7,405 queries, 5.23M passages). Encodes in 250,000-passage parts saved under `cache/emb/`, so it resumes after an interruption; about 80 min per model on one GPU. Writes `results/full/<model tag>/`, including per-query NDCG@10 |
 | `benchmark.py` | Times each stage for `cos`, `ed` (ours) and `ed-prior` (the prior work's scoring loop). Writes `results/benchmark/`. Run only when the GPUs and CPU are idle |
-| `by_query_length.py` | NDCG@10 split by query length, ED-trained model against cosine-trained model |
+| `by_query_length.py` | NDCG@10 split by query length, ED-trained model against cosine-trained model. With `--subset full` it reads the per-query files `evaluate_full.py` saved |
 
 ### `tests/`
 
@@ -95,7 +96,8 @@ them if present and only draws new IDs if a file is missing.
 | `SUMMARY.md` | Hand-written summary of every result; update it when numbers change |
 | `equivalence/<subset>__<model tag>.json` | Output of `check_equivalence.py` |
 | `report50k/<model tag>/<sim>_<device>.json` | Output of `evaluate.py` |
-| `report50k/by_query_length.json` | Output of `by_query_length.py` |
+| `report50k/by_query_length__<name>.json`, `full/by_query_length__<name>.json` | Output of `by_query_length.py`, per seed and averaged over both seeds |
+| `full/<model tag>/<sim>_cuda.json`, `<sim>_per_query_ndcg10.json` | Output of `evaluate_full.py` |
 | `benchmark/<model tag>.{json,md}` | Output of `benchmark.py` |
 | `training/<model>.json` | Per-epoch dev NDCG@10 from `train.py` |
 
