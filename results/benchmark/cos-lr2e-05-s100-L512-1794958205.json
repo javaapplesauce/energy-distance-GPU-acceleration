@@ -1,0 +1,72 @@
+{
+  "model": "models/cos-lr2e-05-s100-L512",
+  "env": {
+    "host": "laputa",
+    "torch": "2.10.0+cu128",
+    "cuda_build": "12.8",
+    "driver": "535.230.02",
+    "gpus": [
+      "NVIDIA TITAN V",
+      "NVIDIA GeForce RTX 2080 Ti",
+      "NVIDIA GeForce RTX 2080 Ti"
+    ],
+    "cpu_threads": 12,
+    "cuda_visible_devices": null
+  },
+  "rows": [
+    {
+      "subset": "report50k",
+      "device": "CPU x12 threads",
+      "n_queries": 7405,
+      "n_docs": 50000,
+      "query_tokens": 159875,
+      "encode_queries_s": null,
+      "encode_docs_s": null,
+      "method": "cos",
+      "prepare_s": 0.07565021328628063,
+      "score_s": 1.98220174619928,
+      "score_s_min": 1.8513238998129964,
+      "score_s_max": 2.050724696367979,
+      "metrics_s": 3.9318623919971287,
+      "repeats": 5,
+      "peak_gib": null,
+      "ndcg@10": 0.80944
+    },
+    {
+      "subset": "report50k",
+      "device": "NVIDIA GeForce RTX 2080 Ti",
+      "n_queries": 7405,
+      "n_docs": 50000,
+      "query_tokens": 159875,
+      "encode_queries_s": 3.4851346500217915,
+      "encode_docs_s": 57.70054357172921,
+      "method": "cos",
+      "prepare_s": 0.11117558507248759,
+      "score_s": 0.1718571106903255,
+      "score_s_min": 0.1703162337653339,
+      "score_s_max": 0.1729125753045082,
+      "metrics_s": 3.85083716083318,
+      "repeats": 5,
+      "peak_gib": 0.4529709815979004,
+      "ndcg@10": 0.80944
+    },
+    {
+      "subset": "report50k",
+      "device": "NVIDIA TITAN V",
+      "n_queries": 7405,
+      "n_docs": 50000,
+      "query_tokens": 159875,
+      "encode_queries_s": 3.599895441904664,
+      "encode_docs_s": 54.51573356194422,
+      "method": "cos",
+      "prepare_s": 0.14947234001010656,
+      "score_s": 0.17537174327299,
+      "score_s_min": 0.17501610703766346,
+      "score_s_max": 0.19103635801002383,
+      "metrics_s": 3.892501496244222,
+      "repeats": 5,
+      "peak_gib": 0.4529709815979004,
+      "ndcg@10": 0.80944
+    }
+  ]
+}

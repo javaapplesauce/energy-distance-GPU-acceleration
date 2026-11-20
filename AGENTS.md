@@ -120,6 +120,8 @@ them if present and only draws new IDs if a file is missing.
 - **Queries include `[CLS]` and `[SEP]` and nothing is L2-normalised** for energy distance,
   to match the prior work.
 - **Do not regenerate the sample ID files.** Results are only comparable on the same IDs.
+- **Say which token limit a number uses.** Results exist at 128 tokens (the scripts' default,
+  two seeds) and at 512 tokens (`--max-seq-len 512`, the setting that matches the report).
 - **Model tags include the weight file's modification time,** so result and cache file
   names change when a model is retrained.
 - **Report numbers with their source.** The targets from the report and the measured values
