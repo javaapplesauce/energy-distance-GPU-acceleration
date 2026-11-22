@@ -1,0 +1,22 @@
+{
+  "os":  "Linux-5.13.0-51-generic-x86_64-with-glibc2.31",
+  "python":  "CPython 3.12.15",
+  "startedAt":  "2026-11-22T19:36:06.614194Z",
+  "args":  [
+    "--entity",
+    "rjl2194-columbia-university",
+    "--project",
+    "energy-distance-gpu"
+  ],
+  "program":  "/home/richard/Desktop/workspace/energy-distance-GPU-acceleration/scripts/log_to_wandb.py",
+  "codePath":  "scripts/log_to_wandb.py",
+  "codePathLocal":  "scripts/log_to_wandb.py",
+  "git":  {
+    "remote":  "https://github.com/javaapplesauce/energy-distance-GPU-acceleration.git",
+    "commit":  "23015fd5488cdf36747e31d098e5714eedd20ff2"
+  },
+  "root":  "/home/richard/Desktop/workspace/energy-distance-GPU-acceleration",
+  "host":  "laputa",
+  "executable":  "/home/richard/Desktop/workspace/energy-distance-GPU-acceleration/.venv/bin/python",
+  "writerId":  "01a204c2-36db-7af3-bfd1-cdcfd120d613"
+}

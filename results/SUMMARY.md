@@ -5,6 +5,9 @@ Run on 2026-11-14 on `laputa` (i9-10920X, RTX 2080 Ti, TITAN V; torch 2.10.0+cu1
 section 5 from 2026-11-17. Every number below comes from a JSON file in this folder. This
 page is written by hand from those files. Sections 1 to 4 use a 128-token limit.
 
+The same runs are on the Weights & Biases dashboard, with loss curves:
+<https://forge.coreweave.com/wandb/rjl2194-columbia-university/energy-distance-gpu>.
+
 ## In short
 
 1. **The report's result replicates.** Our retrained energy distance (ED) and cosine models

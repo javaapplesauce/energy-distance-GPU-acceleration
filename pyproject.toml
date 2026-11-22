@@ -17,6 +17,9 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest"]
+tracking = [
+    "wandb>=0.31.2",
+]
 
 [build-system]
 requires = ["hatchling"]
