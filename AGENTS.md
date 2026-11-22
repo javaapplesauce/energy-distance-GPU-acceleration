@@ -67,6 +67,7 @@ pass `--device` / `--gpu`. Set `CUDA_DEVICE_ORDER=PCI_BUS_ID` so indices match `
 | `evaluate_full.py` | One model on the full test set (7,405 queries, 5.23M passages). Encodes in 250,000-passage parts saved under `cache/emb/`, so it resumes after an interruption; about 80 min per model on one GPU. Writes `results/full/<model tag>/`, including per-query NDCG@10 |
 | `benchmark.py` | Times each stage for `cos`, `ed` (ours) and `ed-prior` (the prior work's scoring loop). Writes `results/benchmark/`. Run only when the GPUs and CPU are idle |
 | `by_query_length.py` | NDCG@10 split by query length, ED-trained model against cosine-trained model. With `--subset full` it reads the per-query files `evaluate_full.py` saved |
+| `log_to_wandb.py` | Uploads every trained model's settings, loss curve, dev and test metrics, plus summary tables, to the Weights & Biases dashboard. Run it again after new experiments; it replaces runs by name. Needs `uv run --group tracking` and a W&B login |
 
 ### `tests/`
 

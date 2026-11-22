@@ -43,7 +43,13 @@ uv run python scripts/benchmark.py --model models/ed-lr2e-05-s100 --methods ed e
 
 # 6. Evaluate on the full 5.23M-passage corpus (about 80 min per model, resumable)
 uv run python scripts/evaluate_full.py --model models/ed-lr2e-05-s100 --sim ed --device cuda:0
+
+# 7. Upload the runs to the Weights & Biases dashboard (needs `wandb login`)
+uv run --group tracking python scripts/log_to_wandb.py --entity rjl2194-columbia-university
 ```
+
+Dashboard: <https://forge.coreweave.com/wandb/rjl2194-columbia-university/energy-distance-gpu>
+(Weights & Biases).
 
 ## Samples
 

@@ -1,0 +1,74 @@
+_wandb:
+    value:
+        cli_version: 0.31.2
+        e:
+            01a204c2-4cae-7003-91c2-b7c3221a93be:
+                args:
+                    - --entity
+                    - rjl2194-columbia-university
+                    - --project
+                    - energy-distance-gpu
+                codePath: scripts/log_to_wandb.py
+                codePathLocal: scripts/log_to_wandb.py
+                executable: /home/richard/Desktop/workspace/energy-distance-GPU-acceleration/.venv/bin/python
+                git:
+                    commit: 23015fd5488cdf36747e31d098e5714eedd20ff2
+                    remote: https://github.com/javaapplesauce/energy-distance-GPU-acceleration.git
+                host: laputa
+                os: Linux-5.13.0-51-generic-x86_64-with-glibc2.31
+                program: /home/richard/Desktop/workspace/energy-distance-GPU-acceleration/scripts/log_to_wandb.py
+                python: CPython 3.12.15
+                root: /home/richard/Desktop/workspace/energy-distance-GPU-acceleration
+                startedAt: "2026-11-22T19:36:12.200057Z"
+                writerId: 01a204c2-4cae-7003-91c2-b7c3221a93be
+        m: []
+        python_version: 3.12.15
+        t:
+            "1":
+                - 49
+            "2":
+                - 49
+            "3":
+                - 2
+                - 13
+                - 14
+                - 15
+                - 16
+                - 61
+                - 62
+            "4": 3.12.15
+            "5": 0.31.2
+            "8":
+                - 2
+            "12": 0.31.2
+            "13": linux-x86_64
+base:
+    value: distilbert-base-uncased
+batch_size:
+    value: 16
+dtype:
+    value: float16 autocast, float32 distances
+epochs:
+    value: 10
+eval_batch:
+    value: 128
+eval_dtype:
+    value: float32
+lr:
+    value: 2e-05
+max_seq_len:
+    value: 128
+pairs:
+    value: 170000
+scale:
+    value: 100
+seed:
+    value: 43
+sim:
+    value: ed
+steps_per_epoch:
+    value: 10625
+top_k:
+    value: 1000
+train_gpu:
+    value: NVIDIA TITAN V
