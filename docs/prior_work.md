@@ -16,11 +16,11 @@ statistical distance between two sets of points:
 
 ```
 D² = 2 · (average distance from a question token to the document)
-       − (average distance between two question tokens)
-       − (average distance between two document points, which is 0 for a single point)
+       - (average distance between two question tokens)
+       - (average distance between two document points, which is 0 for a single point)
 ```
 
-A small D² means a good match, so the retrieval score is −D².
+A small D² means a good match, so the retrieval score is -D².
 
 The report trains two copies of the same small model on HotpotQA, one to rank with cosine and
 one to rank with energy distance, and compares them. The outcome is a near tie overall, with
@@ -34,7 +34,7 @@ energy distance ahead on long questions.
 | Model | `distilbert-base-uncased` (67M parameters). Chosen because it fits a 16 GB V100 and had not been fine-tuned with any particular similarity. |
 | Query representation | All token vectors from the last layer, including `[CLS]` and `[SEP]`, not normalised. |
 | Document representation | Mean of the token vectors of `title + " " + text`. |
-| Loss | MultipleNegativesRankingLoss: for each question, its gold passage must outscore the other passages in the batch (cross-entropy over `scale × score`). |
+| Loss | MultipleNegativesRankingLoss: for each question, its gold passage must outscore the other passages in the batch (cross-entropy over `scale x score`). |
 | Hyperparameters (report Table I) | batch 16, max sequence length 128, Adam, weight decay 0.01, 10% warmup, gradient clip 1.0, mixed precision, best checkpoint by dev NDCG@10. |
 | Metric | NDCG@k from the MTEB retrieval evaluator (a 0-to-1 score for how high the relevant passages appear in the top k). |
 | Hardware | One NVIDIA V100 16 GB on Columbia's Terremoto cluster. |
@@ -84,15 +84,17 @@ its evaluation is 13.8% slower on the full test set.
 | Queries shorter than 13 words | 0.55250 | **0.59209** |
 
 This is the pattern mentioned in the meeting: energy distance helps on long, detailed
-questions and costs accuracy on short ones.
+questions and costs accuracy on short ones. Note that the two models in this table were
+trained at different loss scales (100 and 20). Our experiments trace the pattern to that
+difference, not to energy distance: see `results/SUMMARY.md`, section 3.
 
 ## How the prior code computes the score
 
 Read from `gnatesan/mteb-evaluator`, `mteb/evaluation/evaluators/utils.py`
-(`energy_distance` and `ed_calc`), and copied unchanged into `tests/prior_impl.py` so our
-kernel is tested against it.
+(`energy_distance` and `ed_calc`), and copied unchanged into `src/edgpu/prior_impl.py` so
+our kernel is tested and timed against it.
 
-- Cross term: `‖x‖² + ‖y‖² − 2·x·y` through `torch.einsum`, clamp at 0, square root, masked
+- Cross term: `‖x‖² + ‖y‖² - 2·x·y` through `torch.einsum`, clamp at 0, square root, masked
   mean over tokens. About five float32 tensors of shape [queries, tokens, documents] are alive
   at once.
 - Query self term: explicit differences in a [queries, tokens, tokens, 768] tensor, divided by
@@ -104,22 +106,23 @@ kernel is tested against it.
 
 ## Points to confirm with Gokul
 
-1. **Sequence length.** The report says 128. The public training script does not set it, and
-   the library default for this model is 512. We use 128.
-2. **Table VII timings.** 41,588 s and 46,913 s for energy distance on 50,000 passages cannot
+1. Sequence length. The report says 128. The public training script does not set it, and
+   the library default for this model is 512. We ran both, and accuracy does not tell them
+   apart.
+2. Table VII timings. 41,588 s and 46,913 s for energy distance on 50,000 passages cannot
    be compared with the 70 s cosine runs: the report's own full-corpus run, with 100 times as
    many passages, took 5,899 s, so the subset timings predate its optimisations. The
    repository's instructions also run cosine in a separate environment with stock libraries.
-3. **Table VIII vs the stored results.** The full-corpus numbers in the report match none of
+3. Table VIII vs the stored results. The full-corpus numbers in the report match none of
    the stored result files, which come from later retrains.
-4. **Distractor order.** The 50,000-passage subset takes the lowest passage IDs in *string*
+4. Distractor order. The 50,000-passage subset takes the lowest passage IDs in *string*
    order (`"1000"`, `"10000001"`, ...). We reproduce that rule.
-5. **Loss scale.** The scale was changed by editing the library file; each checkpoint's scale
+5. Loss scale. The scale was changed by editing the library file; each checkpoint's scale
    is recorded only in its folder name.
-6. **Three forward passes.** The training loss ran each question through the model three
+6. Three forward passes. The training loss ran each question through the model three
    times (pooled vector, token vectors, attention mask), with different dropout each time. We
    use one pass.
-7. **Checkpoints.** None are public. They exist only at cluster paths under `/moto/home/ggn2104/`.
+7. Checkpoints. None are public. They exist only at cluster paths under `/moto/home/ggn2104/`.
 
 ## Where things are
 

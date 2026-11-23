@@ -5,7 +5,7 @@ import sys
 import torch
 
 from edgpu.data import ROOT, load_subset
-from edgpu.encode import QueryCloud, embed_subset, model_tag
+from edgpu.encode import QueryCloud, embed_subset, model_name
 from edgpu.metrics import evaluate
 from edgpu.retrieve import retrieve, retrieve_reference, to_run
 from edgpu.timing import device_name, env_info
@@ -119,7 +119,7 @@ for name in args.subset:
                      f"mismatches; largest NDCG difference between paths {a['max_ndcg_diff_across_paths']:.5f}.")
     print("\n" + "\n".join(notes))
 
-    out = ROOT / "results" / "equivalence" / f"{name}__{model_tag(args.model)}.json"
+    out = ROOT / "results" / "equivalence" / f"{name}__{model_name(args.model)}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2))
     print(f"\nwritten to {out.relative_to(ROOT)}")

@@ -7,7 +7,7 @@ import torch
 from torch import Tensor
 from transformers import AutoModel, AutoTokenizer
 
-from .data import CACHE, Subset
+from .data import CACHE, Subset, load_corpus, load_qrels, load_queries
 from .timing import timed
 
 
@@ -21,10 +21,6 @@ class QueryCloud:
 
     def offsets(self) -> Tensor:
         return torch.cumsum(self.lengths, 0) - self.lengths
-
-    def cloud(self, q: int) -> Tensor:
-        start = int(self.offsets()[q])
-        return self.flat[start : start + int(self.lengths[q])]
 
     def clouds(self) -> list[Tensor]:
         return list(torch.split(self.flat, self.lengths.tolist()))
@@ -91,21 +87,22 @@ class Embedded:
     queries: QueryCloud
     docs: Tensor
     encode_queries_s: float
-    encode_docs_s: float
+    encode_docs_s: float | None
 
 
-def model_tag(model: str) -> str:
-    path = Path(model)
-    weights = path / "model.safetensors"
-    if weights.exists():
-        return f"{path.name}-{int(weights.stat().st_mtime)}"
-    return model.replace("/", "_")
+def model_name(model: str) -> str:
+    return Path(model).name if Path(model).is_dir() else model.replace("/", "_")
+
+
+def _cache_tag(model: str) -> str:
+    weights = Path(model) / "model.safetensors"
+    return f"{model_name(model)}-{int(weights.stat().st_mtime)}" if weights.exists() else model_name(model)
 
 
 def embed_subset(subset: Subset, model: str, device: str | torch.device, max_seq_len: int = 128,
                  use_cache: bool = True) -> Embedded:
     device = torch.device(device)
-    name = f"{model_tag(model)}__{subset.name}__{str(device).replace(':', '')}__L{max_seq_len}.pt"
+    name = f"{_cache_tag(model)}__{subset.name}__{str(device).replace(':', '')}__L{max_seq_len}.pt"
     path = CACHE / "emb" / name
     if use_cache and path.exists():
         d = torch.load(path)
@@ -120,3 +117,34 @@ def embed_subset(subset: Subset, model: str, device: str | torch.device, max_seq
     torch.save({"query_ids": query_ids, "doc_ids": doc_ids, "flat": queries.flat, "lengths": queries.lengths,
                 "docs": docs, "encode_queries_s": t_q, "encode_docs_s": t_d}, path)
     return Embedded(query_ids, doc_ids, queries, docs, t_q, t_d)
+
+
+def embed_full_corpus(model: str, device: str | torch.device, max_seq_len: int = 128,
+                      part_size: int = 250_000) -> Embedded:
+    corpus, queries_text = load_corpus(), load_queries()
+    query_ids = sorted(load_qrels("test"))
+    part_dir = CACHE / "emb" / f"{_cache_tag(model)}__full__L{max_seq_len}"
+    part_dir.mkdir(parents=True, exist_ok=True)
+
+    encoder = Encoder(model, device, max_seq_len)
+    encoder.encode_queries(["warm up"])
+    queries, t_q = timed(lambda: encoder.encode_queries([queries_text[q] for q in query_ids]), device)
+
+    n = len(corpus)
+    docs = torch.empty(n, encoder.model.config.hidden_size)
+    seconds, encoded = 0.0, 0
+    for start in range(0, n, part_size):
+        stop = min(start + part_size, n)
+        path = part_dir / f"docs-{start:08d}.pt"
+        if path.exists():
+            docs[start:stop] = torch.load(path)
+            continue
+        vecs, t = timed(lambda: encoder.encode_docs(corpus["doc"].iloc[start:stop].tolist()), device)
+        torch.save(vecs, path.with_suffix(".tmp"))
+        path.with_suffix(".tmp").rename(path)
+        docs[start:stop] = vecs
+        seconds, encoded = seconds + t, encoded + stop - start
+        rate = encoded / seconds
+        print(f"encoded {stop:,}/{n:,} passages | {rate:,.0f} per second | about {(n - stop) / rate / 60:.0f} min left",
+              flush=True)
+    return Embedded(query_ids, corpus.index.tolist(), queries, docs, t_q, seconds if encoded == n else None)

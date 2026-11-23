@@ -3,9 +3,8 @@ import torch
 
 from edgpu.encode import QueryCloud
 from edgpu.energy import cross_term, energy_scores, query_self_term, reference_scores
+from edgpu.prior_impl import energy_distance as prior_energy_distance
 from edgpu.retrieve import retrieve, retrieve_reference
-
-from prior_impl import energy_distance as prior_energy_distance
 
 DEVICES = ["cpu"] + ([f"cuda:{min(1, torch.cuda.device_count() - 1)}"] if torch.cuda.is_available() else [])
 DIM, N_DOCS = 96, 300
@@ -31,7 +30,6 @@ def test_padded_keeps_every_token(data):
     assert mask.sum(1).tolist() == cloud.lengths.tolist()
     for q, c in enumerate(cloud.clouds()):
         assert torch.equal(x[q][mask[q]], c)
-        assert torch.equal(cloud.cloud(q), c)
 
 
 @pytest.mark.parametrize("device", DEVICES)

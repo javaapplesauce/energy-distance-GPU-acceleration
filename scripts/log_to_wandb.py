@@ -8,7 +8,7 @@ import wandb
 from edgpu.data import ROOT
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--entity", required=True, help="W&B account or team that owns the project")
+parser.add_argument("--entity", required=True)
 parser.add_argument("--project", default="energy-distance-gpu")
 args = parser.parse_args()
 
@@ -30,11 +30,12 @@ def training_curves() -> dict[str, list[tuple]]:
 
 
 def evaluation(name: str, sim: str, subset: str) -> dict | None:
-    hits = list((RESULTS / subset).glob(f"{name}-[0-9]*/{sim}_cuda.json"))
+    hits = list((RESULTS / subset).glob(f"{name}/{sim}_cuda.json"))
     return json.loads(hits[0].read_text()) if hits else None
 
 
 def start(name: str, **kwargs):
+    # W&B never reuses a deleted run's id, so runs are replaced by display name
     try:
         for old in api.runs(f"{args.entity}/{args.project}", filters={"display_name": name}):
             old.delete()
@@ -92,7 +93,7 @@ run.log({"accuracy": wandb.Table(
 bench = []
 for path in sorted((RESULTS / "benchmark").glob("*.json")):
     for r in json.loads(path.read_text())["rows"]:
-        bench.append([path.stem.rsplit("-", 1)[0], r["subset"], r["device"], r["method"], r["n_queries"], r["n_docs"],
+        bench.append([path.stem, r["subset"], r["device"], r["method"], r["n_queries"], r["n_docs"],
                       r["encode_queries_s"], r["encode_docs_s"], r.get("prepare_s"), r["score_s"], r.get("peak_gib"),
                       r["repeats"], r["ndcg@10"]])
 run.log({"stage_timings": wandb.Table(

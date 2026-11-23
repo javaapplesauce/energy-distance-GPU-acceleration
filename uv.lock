@@ -149,12 +149,10 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "huggingface-hub" },
-    { name = "numpy" },
     { name = "pandas" },
     { name = "pyarrow" },
     { name = "pytrec-eval-terrier" },
     { name = "torch" },
-    { name = "tqdm" },
     { name = "transformers" },
 ]
 
@@ -169,12 +167,10 @@ tracking = [
 [package.metadata]
 requires-dist = [
     { name = "huggingface-hub" },
-    { name = "numpy" },
     { name = "pandas" },
     { name = "pyarrow" },
     { name = "pytrec-eval-terrier", specifier = ">=0.5.6" },
     { name = "torch", specifier = "==2.10.0", index = "https://download.pytorch.org/whl/cu128" },
-    { name = "tqdm" },
     { name = "transformers", specifier = ">=4.46,<5" },
 ]
 

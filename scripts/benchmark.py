@@ -2,18 +2,15 @@ import argparse
 import heapq
 import json
 import statistics
-import sys
 
 import torch
 
 from edgpu.data import ROOT, load_subset
-from edgpu.encode import embed_subset, model_tag
+from edgpu.encode import embed_subset, model_name
 from edgpu.metrics import evaluate
+from edgpu.prior_impl import energy_distance as prior_energy_distance
 from edgpu.retrieve import retrieve, to_run
 from edgpu.timing import device_name, env_info, timed
-
-sys.path.insert(0, str(ROOT / "tests"))
-from prior_impl import energy_distance as prior_energy_distance  # noqa: E402
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--subsets", nargs="+", default=["tiny", "small", "report50k"])
@@ -117,16 +114,14 @@ for name in args.subsets:
             print(json.dumps(rows[-1]), flush=True)
             torch.cuda.empty_cache()
 
-out = ROOT / "results" / "benchmark" / f"{model_tag(args.model)}.json"
+out = ROOT / "results" / "benchmark" / f"{model_name(args.model)}.json"
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps({"model": args.model, "env": env_info(), "rows": rows}, indent=2))
 
 fmt = lambda v, p=3: "-" if v is None else f"{v:.{p}f}"
-lines = ["| subset | device | method | encode queries (s) | encode docs (s) | prepare (s) | score + top-k (s) | peak GPU GiB | NDCG@10 |",
-         "|---|---|---|---|---|---|---|---|---|"]
+print("\n| subset | device | method | encode queries (s) | encode docs (s) | prepare (s) | score + top-k (s) | peak GPU GiB | NDCG@10 |")
+print("|---|---|---|---|---|---|---|---|---|")
 for r in rows:
-    lines.append(f"| {r['subset']} | {r['device']} | {r['method']} | {fmt(r['encode_queries_s'], 2)} | "
-                 f"{fmt(r['encode_docs_s'], 2)} | {fmt(r['prepare_s'])} | {fmt(r['score_s'])} | "
-                 f"{fmt(r['peak_gib'], 2)} | {r['ndcg@10']:.5f} |")
-out.with_suffix(".md").write_text("\n".join(lines) + "\n")
-print("\n" + "\n".join(lines))
+    print(f"| {r['subset']} | {r['device']} | {r['method']} | {fmt(r['encode_queries_s'], 2)} | "
+          f"{fmt(r['encode_docs_s'], 2)} | {fmt(r['prepare_s'])} | {fmt(r['score_s'])} | "
+          f"{fmt(r['peak_gib'], 2)} | {r['ndcg@10']:.5f} |")
