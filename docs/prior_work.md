@@ -84,13 +84,15 @@ its evaluation is 13.8% slower on the full test set.
 | Queries shorter than 13 words | 0.55250 | **0.59209** |
 
 This is the pattern mentioned in the meeting: energy distance helps on long, detailed
-questions and costs accuracy on short ones.
+questions and costs accuracy on short ones. Note that the two models in this table were
+trained at different loss scales (100 and 20). Our experiments trace the pattern to that
+difference, not to energy distance: see `results/SUMMARY.md`, section 3.
 
 ## How the prior code computes the score
 
 Read from `gnatesan/mteb-evaluator`, `mteb/evaluation/evaluators/utils.py`
-(`energy_distance` and `ed_calc`), and copied unchanged into `tests/prior_impl.py` so our
-kernel is tested against it.
+(`energy_distance` and `ed_calc`), and copied unchanged into `src/edgpu/prior_impl.py` so
+our kernel is tested and timed against it.
 
 - Cross term: `‖x‖² + ‖y‖² − 2·x·y` through `torch.einsum`, clamp at 0, square root, masked
   mean over tokens. About five float32 tensors of shape [queries, tokens, documents] are alive
@@ -105,7 +107,8 @@ kernel is tested against it.
 ## Points to confirm with Gokul
 
 1. **Sequence length.** The report says 128. The public training script does not set it, and
-   the library default for this model is 512. We use 128.
+   the library default for this model is 512. We ran both, and accuracy does not tell them
+   apart.
 2. **Table VII timings.** 41,588 s and 46,913 s for energy distance on 50,000 passages cannot
    be compared with the 70 s cosine runs: the report's own full-corpus run, with 100 times as
    many passages, took 5,899 s, so the subset timings predate its optimisations. The

@@ -7,31 +7,12 @@ device and merged chunk by chunk, so the full [Q, N] score table never exists.
 
 from __future__ import annotations
 
-import time
-
 import torch
 from torch import Tensor
 
 from .encode import QueryCloud
 from .energy import cosine_scores, energy_scores, pooled, query_self_term, reference_scores
-
-
-class _Clock:
-    """Stopwatch that waits for queued GPU work before reading the time."""
-
-    def __init__(self, device: torch.device):
-        self.device = device
-        self.last = self._now()
-
-    def _now(self) -> float:
-        if self.device.type == "cuda":
-            torch.cuda.synchronize(self.device)
-        return time.perf_counter()
-
-    def lap(self) -> float:
-        now = self._now()
-        elapsed, self.last = now - self.last, now
-        return elapsed
+from .timing import Stopwatch
 
 
 def _doc_chunk(n_rows: int, dim: int, budget_gb: float, itemsize: int) -> int:
@@ -58,7 +39,7 @@ def retrieve(sim: str, queries: QueryCloud, docs: Tensor, k: int = 1000,
     device = torch.device(device)
     n_q, n_docs = len(queries), docs.shape[0]
     k = min(k, n_docs)
-    clock = _Clock(device)
+    clock = Stopwatch(device)
 
     order = torch.argsort(queries.lengths, descending=True, stable=True)
     batches = []

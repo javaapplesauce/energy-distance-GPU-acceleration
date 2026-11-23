@@ -5,21 +5,20 @@ The prior work's stored results show energy distance ahead on long queries (>20 
 behind on short ones (<13 words). This prints the same split for our models. Several models
 per method (training seeds) are averaged per query before the two methods are compared.
 
-For ``--subset full`` it reads the per-query scores that ``evaluate_full.py`` saved; for the
-other subsets it scores the cached embeddings.
+It reads the per-query scores that ``evaluate.py`` saves, and falls back to scoring the
+cached embeddings for results that predate them.
 
-    uv run python scripts/by_query_length.py --ed-model models/ed-lr2e-05-s100 --cos-model models/cos-lr2e-05-s100
+    uv run python scripts/by_query_length.py --subset full --name seed42 \
+        --ed-model models/ed-lr2e-05-s100 --cos-model models/cos-lr2e-05-s100
 """
 
 import argparse
 import json
 import statistics
-from pathlib import Path
-
-import pytrec_eval
 
 from edgpu.data import ROOT, load_queries, load_subset
-from edgpu.encode import embed_subset, model_tag
+from edgpu.encode import embed_subset, model_name
+from edgpu.metrics import per_query_ndcg10
 from edgpu.retrieve import retrieve, to_run
 
 parser = argparse.ArgumentParser()
@@ -31,19 +30,18 @@ parser.add_argument("--name", default=None, help="label for the output file (def
 args = parser.parse_args()
 
 
-def per_query_ndcg10(model, sim):
-    saved = ROOT / "results" / args.subset / model_tag(model) / f"{sim}_per_query_ndcg10.json"
+def scores(model, sim):
+    saved = ROOT / "results" / args.subset / model_name(model) / f"{sim}_per_query_ndcg10.json"
     if saved.exists():
         return json.loads(saved.read_text())
     subset = load_subset(args.subset)
     emb = embed_subset(subset, model, args.device)
     run = to_run(*retrieve(sim, emb.queries, emb.docs, 100, args.device), emb.query_ids, emb.doc_ids)
-    scores = pytrec_eval.RelevanceEvaluator(subset.qrels, {"ndcg_cut.10"}).evaluate(run)
-    return {q: s["ndcg_cut_10"] for q, s in scores.items()}
+    return per_query_ndcg10(subset.qrels, run)
 
 
 def seed_average(models, sim):
-    runs = [per_query_ndcg10(m, sim) for m in models]
+    runs = [scores(m, sim) for m in models]
     return {q: statistics.fmean(r[q] for r in runs) for q in runs[0]}
 
 
@@ -67,6 +65,6 @@ for name, keep in buckets.items():
     r = rows[-1]
     print(f"| {name} | {r['n']:,} | {r['ed']:.5f} | {r['cos']:.5f} | {mean:+.5f} | {mean - half:+.4f} to {mean + half:+.4f} |")
 
-label = args.name or "+".join(Path(m).name for m in args.ed_model)
+label = args.name or "+".join(model_name(m) for m in args.ed_model)
 out = ROOT / "results" / args.subset / f"by_query_length__{label}.json"
 out.write_text(json.dumps({"ed_models": args.ed_model, "cos_models": args.cos_model, "rows": rows}, indent=2))

@@ -18,3 +18,9 @@ def evaluate(qrels: dict[str, dict[str, int]], run: dict[str, dict[str, float]],
         for ours, theirs in (("ndcg", "ndcg_cut"), ("recall", "recall"), ("map", "map_cut")):
             out[f"{ours}@{k}"] = round(sum(s[f"{theirs}_{k}"] for s in per_query.values()) / len(per_query), 5)
     return out
+
+
+def per_query_ndcg10(qrels: dict[str, dict[str, int]], run: dict[str, dict[str, float]]) -> dict[str, float]:
+    """NDCG@10 of every query, unrounded: the input for paired comparisons between models."""
+    scores = pytrec_eval.RelevanceEvaluator(qrels, {"ndcg_cut.10"}).evaluate(run)
+    return {q: s["ndcg_cut_10"] for q, s in scores.items()}
