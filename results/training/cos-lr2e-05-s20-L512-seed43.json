@@ -1,0 +1,71 @@
+{
+  "config": {
+    "sim": "cos",
+    "out": "models/cos-lr2e-05-s20-L512-seed43",
+    "device": "cuda:1",
+    "base": "distilbert-base-uncased",
+    "scale": 20.0,
+    "lr": 2e-05,
+    "epochs": 10,
+    "batch_size": 16,
+    "max_seq_len": 512,
+    "seed": 43,
+    "limit_pairs": null,
+    "pairs": 170000,
+    "steps_per_epoch": 10625,
+    "total_steps": 106250
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "dev_ndcg@10": 0.88837,
+      "epoch_seconds": 768.0595109062269
+    },
+    {
+      "epoch": 2,
+      "dev_ndcg@10": 0.9089,
+      "epoch_seconds": 767.9596694558859
+    },
+    {
+      "epoch": 3,
+      "dev_ndcg@10": 0.91069,
+      "epoch_seconds": 767.8120164889842
+    },
+    {
+      "epoch": 4,
+      "dev_ndcg@10": 0.91615,
+      "epoch_seconds": 768.2434040559456
+    },
+    {
+      "epoch": 5,
+      "dev_ndcg@10": 0.91956,
+      "epoch_seconds": 769.6708884891123
+    },
+    {
+      "epoch": 6,
+      "dev_ndcg@10": 0.92143,
+      "epoch_seconds": 771.8244832148775
+    },
+    {
+      "epoch": 7,
+      "dev_ndcg@10": 0.92623,
+      "epoch_seconds": 770.7299358779564
+    },
+    {
+      "epoch": 8,
+      "dev_ndcg@10": 0.92977,
+      "epoch_seconds": 764.948041303549
+    },
+    {
+      "epoch": 9,
+      "dev_ndcg@10": 0.93107,
+      "epoch_seconds": 758.6644626469351
+    },
+    {
+      "epoch": 10,
+      "dev_ndcg@10": 0.92988,
+      "epoch_seconds": 757.6438937890343
+    }
+  ],
+  "best": 0.93107
+}

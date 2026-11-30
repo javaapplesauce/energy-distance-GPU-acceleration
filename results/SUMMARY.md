@@ -1,7 +1,7 @@
 # Results summary
 
 Energy distance (ED) against cosine similarity for retrieval on HotpotQA, and CPU against GPU
-for computing it. Run from 2026-11-14 to 2026-11-18 on one workstation: Intel i9-10920X
+for computing it. Run from 2026-11-14 to 2026-11-23 on one workstation: Intel i9-10920X
 (12 cores), NVIDIA RTX 2080 Ti (11 GB), NVIDIA TITAN V (12 GB), PyTorch 2.10.0+cu128, driver
 535.230.02.
 
@@ -15,12 +15,16 @@ first ten results.
 
 1. **The prior report replicates.** All of our models are within 0.006 NDCG@10 of the report
    on its 50,000-passage test subset.
-2. **ED and cosine are tied.** Compared seed by seed on the full 5.23M-passage corpus, ED
-   minus cosine is between 0.000 and +0.005, while two seeds of the same configuration differ
-   by up to 0.016.
-3. **The prior work's "ED wins on long questions" pattern comes from the loss scale.** It
-   compared ED trained at scale 100 with cosine trained at scale 20. Training cosine at scale
-   20 reproduces the pattern; with both at scale 100 it is absent.
+2. **At loss scale 100, ED and cosine are tied.** Compared seed by seed on the full
+   5.23M-passage corpus, ED minus cosine is between 0.000 and +0.005, while two seeds of the
+   same configuration differ by up to 0.016. At loss scale 20 cosine is ahead on the full
+   corpus, by 0.008 and 0.023 in the two seeds.
+3. **The prior work's "ED wins on long questions" pattern comes from the loss scale of the
+   cosine model.** It compared ED trained at scale 100 with cosine trained at scale 20. A
+   cosine model trained at scale 20 is 0.056 to 0.074 better on short questions and 0.029 to
+   0.044 worse on long ones than one trained at scale 100. ED changes far less with the
+   scale, so the pattern appears against either ED model and is absent when cosine is at
+   scale 100. Two seeds.
 4. **The GPU gives the same accuracy as the CPU.** The only differing top-10 lists are
    near-ties inside float32 round-off.
 5. **ED scoring is fast on the GPU:** 1.8 s for 7,405 queries × 50,000 passages, against
@@ -28,10 +32,13 @@ first ten results.
    costs 3 to 4% more than cosine, because encoding the text dominates both.
 6. **A 512-token limit is not reliably better than 128.** It is higher with one seed and
    lower with the other.
+7. **Out of domain, cosine transfers better.** On six other BEIR datasets, without
+   retraining, the cosine model is ahead of the ED model with the same seed in 20 of 22
+   pairs, by up to 0.069 NDCG@10.
 
 ## 1. Models
 
-Nine models, all fine-tuned from `distilbert-base-uncased` with the prior report's recipe:
+Fourteen models, all fine-tuned from `distilbert-base-uncased` with the prior report's recipe:
 in-batch negatives, batch 16, 10 epochs (106,250 steps), AdamW at lr 2e-5, weight decay 0.01,
 10% warm-up, gradient clip 1.0, float16 autocast with the distance math in float32. The best
 epoch is chosen on `dev20` (1,089 dev queries and their 2,155 relevant passages).
@@ -47,11 +54,33 @@ epoch is chosen on `dev20` (1,089 dev queries and their 2,155 relevant passages)
 | `cos-lr2e-05-s100-L512` | cosine | 100 | 512 | 42 | 2080 Ti | 2 h 07 | 0.93381 |
 | `cos-lr2e-05-s100-L512-seed43` | cosine | 100 | 512 | 43 | 2080 Ti | 2 h 05 | 0.93123 |
 | `cos-lr2e-05-s20-L512` | cosine | 20 | 512 | 42 | 2080 Ti | 2 h 07 | 0.92921 |
+| `ed-lr2e-05-s20-L512` | ED | 20 | 512 | 42 | TITAN V | 1 h 56 | 0.93113 |
+| `cos-lr2e-05-s20-L512-seed43` | cosine | 20 | 512 | 43 | 2080 Ti | 2 h 07 | 0.93107 |
+| `ed-lr2e-05-s20-L512-seed43` | ED | 20 | 512 | 43 | TITAN V | 1 h 55 | 0.93119 |
+| `cos-lr2e-05-s100-repeat` | cosine | 100 | 128 | 42 | 2080 Ti | 1 h 46 | 0.93367 |
+| `cos-lr2e-05-s100-titan` | cosine | 100 | 128 | 42 | TITAN V | 1 h 40 | 0.93304 |
 
 ED models were all trained on the TITAN V and cosine models on the 2080 Ti, so that two runs
-could go in parallel. Method and training GPU are therefore confounded; whether the GPU model
-changes a training outcome has not been tested. The prior report has 0.9274 (ED) and 0.9286
-(cosine) on its own dev sample for lr 2e-5, scale 100.
+could go in parallel. Method and training GPU are therefore confounded. Two controls address
+this:
+
+- **Same GPU, same seed: identical.** `cos-lr2e-05-s100-repeat` repeats `cos-lr2e-05-s100` on
+  the same 2080 Ti. The two weight files have the same SHA-256 hash, the dev score is the same
+  after every epoch, and all 7,405 per-query scores on the full corpus are equal. Training is
+  exactly reproducible on one card.
+- **Other GPU, same seed: like another seed.** `cos-lr2e-05-s100-titan` is the same cosine
+  model trained on the TITAN V. Its dev scores differ from the 2080 Ti run from epoch 2 on.
+  On the full corpus it scores NDCG@10 0.51171 against 0.51103, a difference of +0.0007 (95%
+  interval over queries −0.004 to +0.005), and 3,959 of the 7,405 queries get a different
+  score. A second seed on the same card moves the model about as much: +0.0010, with 4,003
+  queries changed.
+- **The comparison does not depend on the card.** With both models trained on the TITAN V
+  (seed 42, 128 tokens), ED minus cosine on the full corpus is +0.0016 overall, +0.0116 under
+  13 words, −0.0072 at 13 to 20 words and +0.0088 over 20 words. With cosine trained on the
+  2080 Ti the same four numbers are +0.0023, +0.0161, −0.0082 and +0.0075.
+
+The prior report has 0.9274 (ED) and 0.9286 (cosine) on its own dev sample for lr 2e-5,
+scale 100.
 
 ## 2. Accuracy
 
@@ -62,21 +91,27 @@ NDCG@10, seed 42 / seed 43.
 | 7,405 queries × 50,000 passages | Prior report, Table VII | 0.81002 | 0.80751 |
 | | Ours, 128 tokens | 0.80460 / 0.80707 | 0.80537 / 0.80391 |
 | | Ours, 512 tokens | 0.81069 / 0.80666 | 0.80944 / 0.80450 |
+| | Ours, 512 tokens, both at scale 20 | 0.80615 / 0.80219 | 0.79678 / 0.80120 |
 | 7,405 queries × 5,233,329 passages | Prior work, stored results | 0.52638 | 0.52899 (scale 20) |
 | | Ours, 128 tokens | 0.51329 / 0.51544 | 0.51103 / 0.51206 |
 | | Ours, 512 tokens | 0.52303 / 0.50673 | 0.51791 / 0.50677 |
-| | Ours, 512 tokens, cosine at scale 20 | | 0.51957 |
+| | Ours, 512 tokens, both at scale 20 | 0.51152 / 0.50318 | 0.51957 / 0.52602 |
 
-A seed fixes the order of the training batches, which is the same for both methods, so the
-methods are compared seed by seed. ED minus cosine:
+Unless a row says otherwise, both models are at loss scale 100. A seed fixes the order of the
+training batches, which is the same for both methods, so the methods are compared seed by
+seed. ED minus cosine:
 
-| Test set | 128 tokens, seed 42 | 128, seed 43 | 512, seed 42 | 512, seed 43 |
-|---|---|---|---|---|
-| 50,000 passages | −0.0008 | +0.0032 | +0.0013 | +0.0022 |
-| Full corpus | +0.0023 | +0.0034 | +0.0051 | −0.0000 |
+| Test set | 128 tokens, seed 42 | 128, seed 43 | 512, seed 42 | 512, seed 43 | 512, scale 20, seed 42 | 512, scale 20, seed 43 |
+|---|---|---|---|---|---|---|
+| 50,000 passages | −0.0008 | +0.0032 | +0.0013 | +0.0022 | +0.0094 | +0.0010 |
+| Full corpus | +0.0023 | +0.0034 | +0.0051 | −0.0000 | −0.0080 | −0.0228 |
 
-- **Tie.** No gap between the methods exceeds 0.005, and over the queries the 95% interval of
-  each full-corpus gap includes zero.
+- **Tie at scale 100.** No gap between the methods exceeds 0.005, and over the queries the
+  95% interval of each full-corpus gap includes zero.
+- **At scale 20 cosine is ahead on the full corpus** in both seeds, by 0.0080 (95% interval
+  0.0025 to 0.0136) and 0.0228 (0.0172 to 0.0285). On the 50,000-passage subset the order is the
+  other way round, so the subset and the full corpus disagree for these models. The lead comes
+  from short questions (section 3).
 - **Seeds move both methods together.** At 512 tokens seed 42 beats seed 43 by 0.016 (ED) and
   0.011 (cosine) on the full corpus. At 128 tokens the two seeds differ by 0.002 and 0.001.
 - **Token limit.** 512 minus 128 on the full corpus is +0.010 (ED) and +0.007 (cosine) with
@@ -99,6 +134,11 @@ All metrics (NDCG@1 / @5 / @10, Recall@100):
 | `cos-lr2e-05-s100-L512` | 0.86766 / 0.78820 / 0.80944, 0.95118 | 0.56286 / 0.49083 / 0.51791, 0.74639 |
 | `cos-lr2e-05-s100-L512-seed43` | 0.85861 / 0.78378 / 0.80450, 0.95361 | 0.54774 / 0.47821 / 0.50677, 0.74470 |
 | `cos-lr2e-05-s20-L512` | 0.83997 / 0.77502 / 0.79678, 0.94828 | 0.55827 / 0.49302 / 0.51957, 0.74308 |
+| `ed-lr2e-05-s20-L512` | 0.86293 / 0.78428 / 0.80615, 0.95267 | 0.55152 / 0.48416 / 0.51152, 0.74112 |
+| `cos-lr2e-05-s20-L512-seed43` | 0.84875 / 0.78104 / 0.80120, 0.94808 | 0.56462 / 0.49843 / 0.52602, 0.74693 |
+| `ed-lr2e-05-s20-L512-seed43` | 0.86185 / 0.78106 / 0.80219, 0.95152 | 0.54517 / 0.47568 / 0.50318, 0.73984 |
+| `cos-lr2e-05-s100-repeat` | 0.86482 / 0.78529 / 0.80537, 0.94936 | 0.55327 / 0.48442 / 0.51103, 0.74639 |
+| `cos-lr2e-05-s100-titan` | 0.85928 / 0.78193 / 0.80395, 0.94895 | 0.55463 / 0.48462 / 0.51171, 0.74409 |
 
 ## 3. By question length
 
@@ -118,23 +158,33 @@ Full corpus, ED minus cosine in NDCG@10, both models at loss scale 100, same see
   appear.
 
 **Loss scale.** The prior work's stored results compare ED trained at loss scale 100 with
-cosine trained at scale 20. NDCG@10 by question length for the 512-token, seed-42 models:
+cosine trained at scale 20. NDCG@10 by question length for the 512-token models, seed 42 /
+seed 43:
 
 | Model | All | Under 13 words | 13 to 20 words | Over 20 words |
 |---|---|---|---|---|
-| Cosine, scale 20 | 0.5196 | 0.5810 | 0.4913 | 0.4911 |
-| Cosine, scale 100 | 0.5179 | 0.5249 | 0.5076 | 0.5349 |
-| ED, scale 100 | 0.5230 | 0.5446 | 0.5028 | 0.5423 |
+| Cosine, scale 20 | 0.5196 / 0.5260 | 0.5810 / 0.5849 | 0.4913 / 0.5002 | 0.4911 / 0.4948 |
+| Cosine, scale 100 | 0.5179 / 0.5068 | 0.5249 / 0.5105 | 0.5076 / 0.4985 | 0.5349 / 0.5237 |
+| ED, scale 20 | 0.5115 / 0.5032 | 0.5241 / 0.5106 | 0.4943 / 0.4894 | 0.5384 / 0.5292 |
+| ED, scale 100 | 0.5230 / 0.5067 | 0.5446 / 0.5279 | 0.5028 / 0.4878 | 0.5423 / 0.5231 |
 | Prior work: cosine, scale 20 | 0.5290 | 0.5921 | | 0.4995 |
 | Prior work: ED, scale 100 | 0.5264 | 0.5525 | | 0.5424 |
 
-- Against cosine at scale 20, ED is 0.036 behind under 13 words (95% interval −0.047 to
-  −0.026) and 0.051 ahead over 20 words (+0.037 to +0.065). The prior work has −0.040 and
-  +0.043, so the pattern is reproduced.
-- The effect is in the cosine model: at scale 20 it is 0.056 better on short questions and
-  0.044 worse on long ones than at scale 100, with the same overall score.
-- The pattern therefore reflects the loss scale, not energy distance. ED at scale 20 has not
-  been trained, and the scale-20 cosine model has one seed.
+- **The prior work's pattern is reproduced in both seeds.** Against cosine at scale 20, ED at
+  scale 100 is 0.036 and 0.057 behind under 13 words and 0.051 and 0.028 ahead over 20 words.
+  The prior work has −0.040 and +0.043. The 95% interval over queries excludes zero each time.
+- **The effect is in the cosine model.** At scale 20 it is 0.056 and 0.074 better on short
+  questions and 0.044 and 0.029 worse on long ones than at scale 100.
+- **ED changes much less, and not in the same direction.** At scale 20 it is 0.020 and 0.017
+  lower on short questions than at scale 100, and within 0.007 of it on long ones.
+- **With both methods at scale 20,** ED is 0.057 and 0.074 behind under 13 words, 0.047 and
+  0.034 ahead over 20 words, and 0.008 and 0.023 behind overall. All of these intervals
+  exclude zero.
+- **ED's lead on short questions at scale 100 also depends on the scale.** ED at scale 20
+  against cosine at scale 100 is level under 13 words (−0.001 and +0.000).
+- A likely reason for the different behaviour: an ED score grows with the length of the
+  vectors, so the model can absorb a change of scale by learning longer or shorter vectors.
+  Cosine ignores vector length, so for cosine the scale is a fixed sharpness of the loss.
 
 ## 4. CPU vs GPU
 
@@ -195,15 +245,63 @@ cosine models on the 2080 Ti:
 | ED scoring + top-k | 185 s | 185 s |
 | Cosine scoring + top-k | 15 s | 15 s |
 
+## 6. Out of domain
+
+HotpotQA-trained models, unchanged, on the test sets of six other BEIR datasets
+(`evaluate.py --dataset <name>`). Each ED model is compared with the cosine model of the same
+seed and token limit. FEVER has a 5.4M-passage corpus (about 95 minutes of encoding per
+model), so only the 128-token models were run on it. The loader was checked against a
+published number: the public model `all-MiniLM-L6-v2` scores NDCG@10 0.50167 on ArguAna
+here, and 50.17 is the published value.
+
+NDCG@10, ED / cosine:
+
+| Dataset | Queries × passages | 128, seed 42 | 128, seed 43 | 512, seed 42 | 512, seed 43 |
+|---|---|---|---|---|---|
+| ArguAna | 1,406 × 8,674 | 0.3251 / 0.3562 | 0.2849 / 0.3248 | 0.3362 / 0.3313 | 0.3011 / 0.3265 |
+| SciFact | 300 × 5,183 | 0.3998 / 0.4203 | 0.4085 / 0.4078 | 0.3812 / 0.4375 | 0.3910 / 0.4112 |
+| NFCorpus | 323 × 3,633 | 0.2055 / 0.2158 | 0.2140 / 0.2299 | 0.1940 / 0.2141 | 0.1947 / 0.2169 |
+| FiQA | 648 × 57,638 | 0.1225 / 0.1450 | 0.1093 / 0.1374 | 0.1221 / 0.1275 | 0.1150 / 0.1257 |
+| SCIDOCS | 1,000 × 25,657 | 0.1026 / 0.1097 | 0.1062 / 0.1085 | 0.0979 / 0.1010 | 0.1000 / 0.1056 |
+| FEVER | 6,666 × 5,416,568 | 0.4029 / 0.4716 | 0.4211 / 0.4703 | not run | not run |
+
+ED minus cosine, with the 95% interval over queries. Bold where the interval excludes zero.
+
+| Dataset | 128, seed 42 | 128, seed 43 | 512, seed 42 | 512, seed 43 |
+|---|---|---|---|---|
+| ArguAna | **−0.0312** (−0.045 to −0.017) | **−0.0399** (−0.053 to −0.027) | +0.0048 (−0.008 to +0.018) | **−0.0254** (−0.038 to −0.013) |
+| SciFact | −0.0205 (−0.053 to +0.012) | +0.0007 (−0.029 to +0.030) | **−0.0564** (−0.089 to −0.023) | −0.0202 (−0.054 to +0.013) |
+| NFCorpus | −0.0103 (−0.024 to +0.003) | **−0.0159** (−0.029 to −0.003) | **−0.0201** (−0.035 to −0.005) | **−0.0222** (−0.034 to −0.010) |
+| FiQA | **−0.0225** (−0.036 to −0.009) | **−0.0281** (−0.042 to −0.014) | −0.0055 (−0.018 to +0.007) | −0.0107 (−0.024 to +0.003) |
+| SCIDOCS | **−0.0071** (−0.014 to −0.001) | −0.0023 (−0.008 to +0.004) | −0.0032 (−0.009 to +0.003) | −0.0056 (−0.012 to +0.001) |
+| FEVER | **−0.0687** (−0.076 to −0.061) | **−0.0491** (−0.056 to −0.042) | | |
+
+- **Cosine transfers better.** It is ahead in 20 of 22 pairs. The interval excludes zero in
+  12 pairs, every time in cosine's favour. On HotpotQA the same pairs are tied.
+- **FEVER has the largest gap,** 0.049 and 0.069. The prior work's stored FEVER results (ED
+  0.427, cosine 0.488) show a gap of the same size. Whether those were also HotpotQA-trained
+  models is not known from its files.
+- **Seeds matter more out of domain.** On ArguAna at 128 tokens the two seeds differ by 0.040
+  (ED) and 0.031 (cosine), and again both methods move together.
+- **Long queries do not favour ED here.** Every ArguAna query is over 20 words (median 174)
+  and cosine leads in three of the four pairs.
+- **Loss scale.** The cosine model trained at scale 20 (512 tokens, seed 42) scores 0.3067,
+  0.3977, 0.2216, 0.1258 and 0.1100 on the five small datasets, above the scale-100 model on
+  two and below it on three.
+- The absolute scores are low because the models saw only HotpotQA. They compare the two
+  methods; they are not competitive out-of-domain results.
+
+The split by query length is in `results/<dataset>/by_query_length__<name>.json`.
+
 ## Next steps
 
-1. **ED at loss scale 20**, to see whether the loss scale shifts ED across question lengths
-   the way it shifts cosine.
-2. **A training-GPU control:** one model retrained on the other GPU with the same seed, to
-   see whether the GPU model matters.
-3. **A second dataset:** ArguAna for long queries without retraining, or FEVER, where the
-   prior work has ED behind (0.427 vs 0.488).
-4. **Faster encoding,** since it is 96% of the time.
+Plans are in [`../docs/next_steps.md`](../docs/next_steps.md). As of 2026-11-23:
+
+1. **Faster encoding,** since it is 96% of the time: float16 autocast, two GPUs, tokenising
+   once.
+2. **FEVER in domain:** new models trained on FEVER, two seeds per method and both loss
+   scales, after the encoding work.
+3. **New models are trained on one GPU model,** or the card is treated as one more seed.
 
 ## Reproduce
 
@@ -217,6 +315,9 @@ uv run python scripts/benchmark.py --model models/ed-lr2e-05-s100 --methods ed e
 uv run python scripts/by_query_length.py --subset full --name both-seeds \
     --ed-model models/ed-lr2e-05-s100 models/ed-lr2e-05-s100-seed43 \
     --cos-model models/cos-lr2e-05-s100 models/cos-lr2e-05-s100-seed43
+uv run python scripts/evaluate.py --dataset arguana --model models/ed-lr2e-05-s100 --sim ed --device cuda:1
+uv run python scripts/by_query_length.py --dataset arguana --name seed42 \
+    --ed-model models/ed-lr2e-05-s100 --cos-model models/cos-lr2e-05-s100
 ```
 
 Other seeds, the 512-token limit and loss scale 20 use `--seed 43`, `--max-seq-len 512` (for

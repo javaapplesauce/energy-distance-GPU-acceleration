@@ -34,14 +34,14 @@ def _hf(repo: str, filename: str) -> str:
 
 
 @lru_cache(maxsize=None)
-def load_queries() -> dict[str, str]:
-    df = pd.read_parquet(_hf("BeIR/hotpotqa", "queries/queries-00000-of-00001.parquet"))
+def load_queries(dataset: str = "hotpotqa") -> dict[str, str]:
+    df = pd.read_parquet(_hf(f"BeIR/{dataset}", "queries/queries-00000-of-00001.parquet"))
     return dict(zip(df["_id"].astype(str), df["text"]))
 
 
 @lru_cache(maxsize=None)
-def load_qrels(split: str) -> dict[str, dict[str, int]]:
-    df = pd.read_csv(_hf("BeIR/hotpotqa-qrels", f"{split}.tsv"), sep="\t", dtype=str)
+def load_qrels(split: str, dataset: str = "hotpotqa") -> dict[str, dict[str, int]]:
+    df = pd.read_csv(_hf(f"BeIR/{dataset}-qrels", f"{split}.tsv"), sep="\t", dtype=str)
     df.columns = [c.strip() for c in df.columns]
     qrels: dict[str, dict[str, int]] = {}
     for qid, did, score in zip(df["query-id"], df["corpus-id"], df["score"].astype(int)):
@@ -50,8 +50,8 @@ def load_qrels(split: str) -> dict[str, dict[str, int]]:
 
 
 @lru_cache(maxsize=None)
-def load_corpus() -> pd.DataFrame:
-    df = pd.read_parquet(_hf("BeIR/hotpotqa", "corpus/corpus-00000-of-00001.parquet"))
+def load_corpus(dataset: str = "hotpotqa") -> pd.DataFrame:
+    df = pd.read_parquet(_hf(f"BeIR/{dataset}", "corpus/corpus-00000-of-00001.parquet"))
     df["_id"] = df["_id"].astype(str)
     df = df.set_index("_id")
     df["doc"] = (df["title"].fillna("") + " " + df["text"].fillna("")).str.strip()
