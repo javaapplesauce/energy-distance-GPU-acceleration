@@ -51,7 +51,7 @@ pass `--device` / `--gpu`. Set `CUDA_DEVICE_ORDER=PCI_BUS_ID` so indices match `
 | `energy.py` | The math. `cross_term` is the GPU kernel (one matrix multiplication, in-place sqrt, masked mean). `query_self_term` computes B in float64. `energy_scores` combines them. `reference_scores` is the slow float64 answer key that loops over pairs. `pooled` and `cosine_scores` are the cosine baseline |
 | `retrieve.py` | `retrieve` scores all queries against all documents: length-sorted query batches, document chunks sized from a memory budget, top-k merged on the device, optional stage timings. `retrieve_reference` does the same from the float64 formulas. `to_run` converts results to a `pytrec_eval` run |
 | `encode.py` | `Encoder` runs the model: queries to a `QueryCloud` (token vectors stored without padding), documents to mean-pooled vectors. `embed_subset` encodes a named sample and `embed_full_corpus` the whole test set (in resumable parts); both cache under `cache/emb/`. `model_name` names result files |
-| `data.py` | Downloads BEIR HotpotQA from the Hugging Face Hub. `SPECS` defines the named samples. `draw_ids` picks query and document IDs, `build_subset` / `load_subset` materialise their text, `load_train_pairs` builds the 170,000 training pairs. Defines `ROOT` and `CACHE` |
+| `data.py` | Downloads BEIR HotpotQA from the Hugging Face Hub; `load_queries`, `load_qrels` and `load_corpus` also take any other BEIR dataset name. `SPECS` defines the named samples. `draw_ids` picks query and document IDs, `build_subset` / `load_subset` materialise their text, `load_train_pairs` builds the 170,000 training pairs. Defines `ROOT` and `CACHE` |
 | `metrics.py` | `evaluate`: NDCG, recall and MAP at k through `pytrec_eval`, rounded to 5 decimals like BEIR. `per_query_ndcg10`: unrounded per-query scores for paired comparisons |
 | `timing.py` | `Stopwatch` and `timed` (wall clock that waits for the GPU), `device_name`, `env_info` |
 | `prior_impl.py` | The prior work's `ed_calc` and `energy_distance`, copied unchanged from `gnatesan/mteb-evaluator`. Test oracle and benchmark baseline: **do not edit** |
@@ -62,7 +62,7 @@ pass `--device` / `--gpu`. Set `CUDA_DEVICE_ORDER=PCI_BUS_ID` so indices match `
 |---|---|
 | `make_subset.py` | Builds the named samples and the training pairs |
 | `train.py` | Fine-tunes DistilBERT with in-batch negatives using `--sim ed` or `--sim cos`. Evaluates on `dev20` after each epoch, keeps the best epoch in `--out`, resumes from `--out/state.pt` |
-| `evaluate.py` | One model, one similarity, one device, on a named sample or on `--subset full` (7,405 queries against all 5.23M passages; about 80 min of encoding per model, resumable). Writes metrics, stage timings and per-query NDCG@10 to `results/<subset>/<model>/` |
+| `evaluate.py` | One model, one similarity, one device, on a named sample or on `--subset full` (7,405 queries against all 5.23M passages; about 80 min of encoding per model, resumable). `--dataset <name>` scores a HotpotQA-trained model out of domain on the whole test set of another BEIR dataset. Writes metrics, stage timings and per-query NDCG@10 to `results/<subset or dataset>/<model>/` |
 | `check_equivalence.py` | Scores a sample four ways (float64 reference, CPU kernel, GPU kernel, GPU end to end) and passes only if every ranking difference is explained by float32 round-off. Writes `results/equivalence/` |
 | `benchmark.py` | Times each stage for `cos`, `ed` (ours) and `ed-prior` (the prior work's scoring loop). Writes `results/benchmark/`. Run only when the GPUs and CPU are idle |
 | `by_query_length.py` | NDCG@10 split by query length, ED-trained models against cosine-trained models, averaging several seeds per method |
@@ -87,6 +87,7 @@ them if present and only draws new IDs if a file is missing.
 |---|---|
 | `prior_work.md` | Summary of the report, the numbers being replicated, how the prior code computes the score, open questions for its author |
 | `gpu_plan.md` | What runs on the GPU and why: the computation, the kernel design, the self-term result, precision choices |
+| `next_steps.md` | Plans not yet built: more datasets (FEVER), faster encoding, other distances inside energy distance. Also the rules every ED-against-cosine comparison follows |
 
 ### `results/`
 
@@ -95,6 +96,7 @@ them if present and only draws new IDs if a file is missing.
 | `SUMMARY.md` | Hand-written summary of every result; update it when numbers change |
 | `training/<model>.json` | Settings and per-epoch dev NDCG@10 from `train.py` |
 | `report50k/<model>/`, `full/<model>/` | Output of `evaluate.py`: `<sim>_cuda.json`, and per-query NDCG@10 where saved |
+| `arguana/`, `scifact/`, `nfcorpus/`, `fiqa/`, `scidocs/`, `fever/` | The same, for HotpotQA-trained models evaluated out of domain with `--dataset` |
 | `report50k/by_query_length__<name>.json`, `full/by_query_length__<name>.json` | Output of `by_query_length.py` |
 | `equivalence/<subset>__<model>.json` | Output of `check_equivalence.py` |
 | `benchmark/<model>.json` | Output of `benchmark.py` |

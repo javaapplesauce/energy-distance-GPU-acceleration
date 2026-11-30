@@ -139,15 +139,16 @@ def embed_subset(subset: Subset, model: str, device: str | torch.device, max_seq
 
 
 def embed_full_corpus(model: str, device: str | torch.device, max_seq_len: int = 128,
-                      part_size: int = 250_000) -> Embedded:
-    """Encode all 7,405 test queries and all 5.23M passages on ``device``.
+                      part_size: int = 250_000, dataset: str = "hotpotqa") -> Embedded:
+    """Encode a dataset's test queries and its whole corpus on ``device``.
 
-    Passages are encoded in parts that are saved as they finish, so an interrupted run
-    resumes where it stopped.
+    For HotpotQA that is 7,405 queries and 5.23M passages. Passages are encoded in parts
+    that are saved as they finish, so an interrupted run resumes where it stopped.
     """
-    corpus, queries_text = load_corpus(), load_queries()
-    query_ids = sorted(load_qrels("test"))
-    part_dir = CACHE / "emb" / f"{_cache_tag(model)}__full__L{max_seq_len}"
+    corpus, queries_text = load_corpus(dataset), load_queries(dataset)
+    query_ids = sorted(load_qrels("test", dataset))
+    name = "full" if dataset == "hotpotqa" else dataset
+    part_dir = CACHE / "emb" / f"{_cache_tag(model)}__{name}__L{max_seq_len}"
     part_dir.mkdir(parents=True, exist_ok=True)
 
     encoder = Encoder(model, device, max_seq_len)

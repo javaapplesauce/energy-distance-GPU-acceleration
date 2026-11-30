@@ -10,6 +10,8 @@ cached embeddings for results that predate them.
 
     uv run python scripts/by_query_length.py --subset full --name seed42 \
         --ed-model models/ed-lr2e-05-s100 --cos-model models/cos-lr2e-05-s100
+    uv run python scripts/by_query_length.py --dataset arguana --name seed42 \
+        --ed-model models/ed-lr2e-05-s100 --cos-model models/cos-lr2e-05-s100
 """
 
 import argparse
@@ -22,16 +24,18 @@ from edgpu.metrics import per_query_ndcg10
 from edgpu.retrieve import retrieve, to_run
 
 parser = argparse.ArgumentParser()
+parser.add_argument("--dataset", default="hotpotqa", help="BEIR dataset name; others than hotpotqa have no samples")
 parser.add_argument("--subset", default="report50k")
 parser.add_argument("--ed-model", nargs="+", required=True)
 parser.add_argument("--cos-model", nargs="+", required=True)
 parser.add_argument("--device", default="cuda:1")
 parser.add_argument("--name", default=None, help="label for the output file (default: the ED model names)")
 args = parser.parse_args()
+folder = ROOT / "results" / (args.subset if args.dataset == "hotpotqa" else args.dataset)
 
 
 def scores(model, sim):
-    saved = ROOT / "results" / args.subset / model_name(model) / f"{sim}_per_query_ndcg10.json"
+    saved = folder / model_name(model) / f"{sim}_per_query_ndcg10.json"
     if saved.exists():
         return json.loads(saved.read_text())
     subset = load_subset(args.subset)
@@ -46,7 +50,7 @@ def seed_average(models, sim):
 
 
 ed, cos = seed_average(args.ed_model, "ed"), seed_average(args.cos_model, "cos")
-queries = load_queries()
+queries = load_queries(args.dataset)
 words = {q: len(queries[q].split()) for q in ed}
 buckets = {"all": lambda w: True, "< 13 words": lambda w: w < 13, "13-20 words": lambda w: 13 <= w <= 20,
            "> 20 words": lambda w: w > 20}
@@ -56,6 +60,8 @@ print("| queries | n | ED NDCG@10 | cosine NDCG@10 | ED - cosine | 95% interval 
 print("|---|---|---|---|---|---|")
 for name, keep in buckets.items():
     qs = [q for q in ed if keep(words[q])]
+    if len(qs) < 2:  # e.g. ArguAna has no query under 13 words
+        continue
     diffs = [ed[q] - cos[q] for q in qs]
     mean = statistics.fmean(diffs)
     # Paired over queries: how much the difference would move with a different sample of questions.
@@ -66,5 +72,5 @@ for name, keep in buckets.items():
     print(f"| {name} | {r['n']:,} | {r['ed']:.5f} | {r['cos']:.5f} | {mean:+.5f} | {mean - half:+.4f} to {mean + half:+.4f} |")
 
 label = args.name or "+".join(model_name(m) for m in args.ed_model)
-out = ROOT / "results" / args.subset / f"by_query_length__{label}.json"
+out = folder / f"by_query_length__{label}.json"
 out.write_text(json.dumps({"ed_models": args.ed_model, "cos_models": args.cos_model, "rows": rows}, indent=2))

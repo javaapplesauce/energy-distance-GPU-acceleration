@@ -10,6 +10,8 @@ the negated energy distance between the two, compared against plain cosine simil
 - [`results/SUMMARY.md`](results/SUMMARY.md): all results. Start here.
 - [`docs/gpu_plan.md`](docs/gpu_plan.md): what is computed on the GPU and why.
 - [`docs/prior_work.md`](docs/prior_work.md): what the report did and the numbers we replicate.
+- [`docs/next_steps.md`](docs/next_steps.md): plans for more datasets, faster encoding and
+  other distances.
 - [`AGENTS.md`](AGENTS.md): what every file does, and the rules for changing the code.
 - [W&B dashboard](https://forge.coreweave.com/wandb/rjl2194-columbia-university/energy-distance-gpu):
   one run per trained model.
@@ -41,6 +43,8 @@ uv run python scripts/train.py --sim cos --scale 100 --device cuda:1 --out model
 #    (the full corpus takes about 80 min of encoding per model and resumes if interrupted)
 uv run python scripts/evaluate.py --subset report50k --model models/ed-lr2e-05-s100 --sim ed --device cuda:1
 uv run python scripts/evaluate.py --subset full      --model models/ed-lr2e-05-s100 --sim ed --device cuda:0
+#    The same model on another BEIR dataset's test set, without retraining
+uv run python scripts/evaluate.py --dataset arguana  --model models/ed-lr2e-05-s100 --sim ed --device cuda:1
 
 # 5. Time every stage (run with idle GPUs)
 uv run python scripts/benchmark.py --model models/ed-lr2e-05-s100 --methods ed ed-prior

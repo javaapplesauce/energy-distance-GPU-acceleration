@@ -90,6 +90,11 @@ def retrieve_reference(sim: str, queries: QueryCloud, docs: Tensor, k: int = 100
 
 
 def to_run(scores: Tensor, indices: Tensor, query_ids: list[str], doc_ids: list[str]) -> dict[str, dict[str, float]]:
-    """pytrec_eval run: {query id: {doc id: score}}."""
+    """pytrec_eval run: {query id: {doc id: score}}.
+
+    A document with the query's own id is dropped, as BEIR does: in datasets such as ArguAna
+    the query is itself a corpus entry and would otherwise always rank first.
+    """
     scores, indices = scores.tolist(), indices.tolist()
-    return {q: {doc_ids[j]: s for j, s in zip(indices[r], scores[r])} for r, q in enumerate(query_ids)}
+    return {q: {doc_ids[j]: s for j, s in zip(indices[r], scores[r]) if doc_ids[j] != q}
+            for r, q in enumerate(query_ids)}
