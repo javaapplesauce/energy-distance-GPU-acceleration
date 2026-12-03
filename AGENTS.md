@@ -22,7 +22,7 @@ The baseline is cosine similarity between mean-pooled vectors. Both use
 
 ```bash
 uv sync                                                    # Python 3.12, torch 2.10.0+cu128
-uv run pytest                                              # 19 tests, a few seconds
+uv run pytest                                              # 24 tests, a few seconds
 uv run python scripts/make_subset.py tiny small report50k dev20 train_pairs   # downloads ~1 GB once
 uv run python scripts/check_equivalence.py --subset tiny small                # CPU vs GPU
 uv run python scripts/evaluate.py --subset report50k --model <dir> --sim ed --device cuda:1
@@ -54,6 +54,7 @@ pass `--device` / `--gpu`. Set `CUDA_DEVICE_ORDER=PCI_BUS_ID` so indices match `
 | `data.py` | Downloads BEIR HotpotQA from the Hugging Face Hub; `load_queries`, `load_qrels` and `load_corpus` also take any other BEIR dataset name. `SPECS` defines the named samples. `draw_ids` picks query and document IDs, `build_subset` / `load_subset` materialise their text, `load_train_pairs` builds the 170,000 training pairs. Defines `ROOT` and `CACHE` |
 | `metrics.py` | `evaluate`: NDCG, recall and MAP at k through `pytrec_eval`, rounded to 5 decimals like BEIR. `per_query_ndcg10`: unrounded per-query scores for paired comparisons |
 | `timing.py` | `Stopwatch` and `timed` (wall clock that waits for the GPU), `device_name`, `env_info` |
+| `svd.py` | SVD of each query's token cloud (uncentred and centred): top singular values and vectors, with signs aligned across queries. Features for `predict_winner.py` |
 | `prior_impl.py` | The prior work's `ed_calc` and `energy_distance`, copied unchanged from `gnatesan/mteb-evaluator`. Test oracle and benchmark baseline: **do not edit** |
 
 ### `scripts/` (entry points, each has a usage line in its docstring)
@@ -66,6 +67,8 @@ pass `--device` / `--gpu`. Set `CUDA_DEVICE_ORDER=PCI_BUS_ID` so indices match `
 | `check_equivalence.py` | Scores a sample four ways (float64 reference, CPU kernel, GPU kernel, GPU end to end) and passes only if every ranking difference is explained by float32 round-off. Writes `results/equivalence/` |
 | `benchmark.py` | Times each stage for `cos`, `ed` (ours) and `ed-prior` (the prior work's scoring loop). Writes `results/benchmark/`. Run only when the GPUs and CPU are idle |
 | `by_query_length.py` | NDCG@10 split by query length, ED-trained models against cosine-trained models, averaging several seeds per method |
+| `svd_features.py` | Encodes the 7,405 test queries with one model and caches their SVD features in `cache/svd/` |
+| `predict_winner.py` | Logistic regression on SVD features to predict per query whether ED or cosine wins on the full corpus, with length-only and other-seed baselines and a routing test. Needs `uv run --group analysis`. Writes `results/full/winner_classifier__<name>.json` |
 | `log_to_wandb.py` | Uploads every trained model's settings, loss curve, dev and test metrics, plus summary tables, to the W&B dashboard. It replaces runs by name, so run it again after new experiments. Needs `uv run --group tracking` and a W&B login |
 
 ### `tests/`
@@ -73,6 +76,7 @@ pass `--device` / `--gpu`. Set `CUDA_DEVICE_ORDER=PCI_BUS_ID` so indices match `
 | File | What it does |
 |---|---|
 | `test_energy.py` | Kernel equals the float64 reference and the prior implementation, on CPU and GPU; padding and token order do not matter; the self term does not change rankings; `retrieve` does not depend on batch or chunk size |
+| `test_svd.py` | SVD features: values, centring, padding of short clouds, sign alignment |
 | `test_data.py` | Sampling rules, checked on a small fake corpus (no download) |
 
 ### `data/subsets/`
