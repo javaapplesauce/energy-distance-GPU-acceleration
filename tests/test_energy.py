@@ -2,7 +2,8 @@ import pytest
 import torch
 
 from edgpu.encode import QueryCloud
-from edgpu.energy import cross_term, energy_scores, query_self_term, reference_scores
+from edgpu.energy import (cross_term, energy_scores, energy_scores_clouds, query_self_term, reference_scores,
+                          self_term, training_scores_clouds)
 from edgpu.prior_impl import energy_distance as prior_energy_distance
 from edgpu.retrieve import retrieve, retrieve_reference
 
@@ -18,6 +19,17 @@ def data():
     flat = shared + 0.6 * torch.randn(int(lengths.sum()), DIM, generator=g)
     docs = shared + 0.3 * torch.randn(N_DOCS, DIM, generator=g)
     return QueryCloud(flat, lengths), docs
+
+
+@pytest.fixture(scope="module")
+def doc_clouds():
+    g = torch.Generator().manual_seed(2)
+    shared = torch.randn(DIM, generator=torch.Generator().manual_seed(0))
+    lengths = torch.randint(1, 40, (60,), generator=g)
+    lengths[:3] = 1
+    centres = shared + 0.3 * torch.randn(len(lengths), DIM, generator=g)
+    flat = centres.repeat_interleave(lengths, 0) + 0.4 * torch.randn(int(lengths.sum()), DIM, generator=g)
+    return QueryCloud(flat, lengths)
 
 
 def padded_all(cloud):
@@ -101,5 +113,96 @@ def test_retrieve_does_not_depend_on_chunking(data, sim):
     cloud, docs = data
     one_s, one_i = retrieve(sim, cloud, docs, k=20, batch_queries=64, budget_gb=1.0)
     many_s, many_i = retrieve(sim, cloud, docs, k=20, batch_queries=3, budget_gb=1e-5)
+    assert torch.equal(one_i, many_i)
+    assert torch.allclose(one_s, many_s, rtol=0, atol=1e-5)
+
+
+@pytest.mark.parametrize("device", DEVICES)
+def test_cloud_kernel_matches_reference(data, doc_clouds, device):
+    cloud, _ = data
+    (x, mask), (y, y_mask) = padded_all(cloud), padded_all(doc_clouds)
+    got = energy_scores_clouds(x.to(device), mask.to(device), y.to(device), y_mask.to(device)).cpu().double()
+    want = reference_scores(cloud.clouds(), doc_clouds.clouds())
+    assert torch.allclose(got, want, rtol=0, atol=1e-4)
+    assert torch.equal(got.argsort(1, descending=True)[:, :10], want.argsort(1, descending=True)[:, :10])
+
+
+def test_one_token_documents_give_the_single_vector_score(data):
+    cloud, docs = data
+    x, mask = padded_all(cloud)
+    as_clouds = energy_scores_clouds(x, mask, docs[:, None, :], torch.ones(len(docs), 1, dtype=torch.bool))
+    assert torch.allclose(as_clouds, energy_scores(x, mask, docs), rtol=0, atol=1e-5)
+    assert torch.equal(reference_scores(cloud.clouds(), list(docs[:, None, :])), reference_scores(cloud.clouds(), docs))
+
+
+def test_cloud_distance_is_symmetric_nonnegative_and_zero_for_equal_clouds(data, doc_clouds):
+    cloud, _ = data
+    d2 = -reference_scores(cloud.clouds(), doc_clouds.clouds())
+    assert d2.min() >= -1e-12
+    assert torch.allclose(d2, -reference_scores(doc_clouds.clouds(), cloud.clouds()).T, rtol=0, atol=1e-10)
+    same = -reference_scores(doc_clouds.clouds()[:10], doc_clouds.clouds()[:10])
+    assert same.diagonal().abs().max() < 1e-12
+    y, y_mask = doc_clouds.padded(torch.arange(10))
+    assert energy_scores_clouds(y, y_mask, y, y_mask).diagonal().abs().max() < 5e-2
+
+
+def test_document_padding_and_token_order_are_ignored(data, doc_clouds):
+    cloud, _ = data
+    (x, mask), (y, y_mask) = padded_all(cloud), padded_all(doc_clouds)
+    want = energy_scores_clouds(x, mask, y, y_mask)
+    garbage = y.clone()
+    garbage[~y_mask] = 1e3
+    assert torch.allclose(energy_scores_clouds(x, mask, garbage, y_mask), want, rtol=0, atol=1e-4)
+    shuffled = [c[torch.randperm(len(c), generator=torch.Generator().manual_seed(1))] for c in doc_clouds.clouds()]
+    a = reference_scores(cloud.clouds(), doc_clouds.clouds())
+    assert torch.allclose(a, reference_scores(cloud.clouds(), shuffled), rtol=0, atol=1e-10)
+
+
+def test_document_self_term_changes_rankings(data, doc_clouds):
+    cloud, _ = data
+    (x, mask), (y, y_mask) = padded_all(cloud), padded_all(doc_clouds)
+    zero = torch.zeros(len(doc_clouds), dtype=torch.float64)
+    full = energy_scores_clouds(x, mask, y, y_mask)
+    without = energy_scores_clouds(x, mask, y, y_mask, y_self=zero)
+    assert torch.allclose((full - without).double(), self_term(y, y_mask).expand_as(full), rtol=0, atol=1e-4)
+    assert not torch.equal(full.argsort(1), without.argsort(1))
+
+
+def test_training_scores_are_the_reference_without_the_query_self_term(data, doc_clouds):
+    cloud, _ = data
+    (x, mask), (y, y_mask) = padded_all(cloud), padded_all(doc_clouds)
+    got = training_scores_clouds(x, mask, y, y_mask).double()
+    want = reference_scores(cloud.clouds(), doc_clouds.clouds()) - self_term(x, mask)[:, None]
+    assert torch.allclose(got, want, rtol=0, atol=1e-4)
+
+
+def test_training_scores_have_finite_gradients(data, doc_clouds):
+    cloud, _ = data
+    x, mask = cloud.padded(torch.arange(4))
+    y, y_mask = doc_clouds.padded(torch.arange(2, 6))
+    y = y.clone()
+    y[3, 1] = y[3, 0]
+    x[0, 0] = y[3, 0]
+    x, y = x.requires_grad_(), y.requires_grad_()
+    scores = training_scores_clouds(x, mask, y, y_mask)
+    torch.nn.functional.cross_entropy(100 * scores, torch.arange(4)).backward()
+    assert torch.isfinite(x.grad).all() and torch.isfinite(y.grad).all()
+    assert x.grad[~mask].abs().max() == 0 and y.grad[~y_mask].abs().max() == 0
+    assert y.grad[y_mask].abs().max() > 0
+
+
+@pytest.mark.parametrize("device", DEVICES)
+def test_cloud_retrieve_matches_reference(data, doc_clouds, device):
+    cloud, _ = data
+    want_s, want_i = retrieve_reference("ed-cloud", cloud, doc_clouds, k=10)
+    got_s, got_i = retrieve("ed-cloud", cloud, doc_clouds, k=10, device=device, batch_queries=5, budget_gb=1e-5)
+    assert torch.equal(got_i, want_i)
+    assert torch.allclose(got_s.double(), want_s, rtol=0, atol=1e-4)
+
+
+def test_cloud_retrieve_does_not_depend_on_chunking(data, doc_clouds):
+    cloud, _ = data
+    one_s, one_i = retrieve("ed-cloud", cloud, doc_clouds, k=20, batch_queries=64, budget_gb=1.0)
+    many_s, many_i = retrieve("ed-cloud", cloud, doc_clouds, k=20, batch_queries=3, budget_gb=1e-5)
     assert torch.equal(one_i, many_i)
     assert torch.allclose(one_s, many_s, rtol=0, atol=1e-5)

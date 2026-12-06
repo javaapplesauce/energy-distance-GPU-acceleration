@@ -12,6 +12,8 @@ parser.add_argument("--dataset", default="hotpotqa", help="BEIR dataset name; ot
 parser.add_argument("--subset", default="report50k")
 parser.add_argument("--ed-model", nargs="+", required=True)
 parser.add_argument("--cos-model", nargs="+", required=True)
+parser.add_argument("--ed-sim", default="ed", choices=["ed", "ed-cloud"],
+                    help="how the ED models were scored: single-vector documents or document clouds")
 parser.add_argument("--device", default="cuda:1")
 parser.add_argument("--name", default=None, help="label for the output file (default: the ED model names)")
 args = parser.parse_args()
@@ -23,8 +25,9 @@ def scores(model, sim):
     if saved.exists():
         return json.loads(saved.read_text())
     subset = load_subset(args.subset)
-    emb = embed_subset(subset, model, args.device)
-    run = to_run(*retrieve(sim, emb.queries, emb.docs, 100, args.device), emb.query_ids, emb.doc_ids)
+    emb = embed_subset(subset, model, args.device, doc_clouds=sim == "ed-cloud")
+    docs = emb.doc_clouds if sim == "ed-cloud" else emb.docs
+    run = to_run(*retrieve(sim, emb.queries, docs, 100, args.device), emb.query_ids, emb.doc_ids)
     return per_query_ndcg10(subset.qrels, run)
 
 
@@ -33,7 +36,7 @@ def seed_average(models, sim):
     return {q: statistics.fmean(r[q] for r in runs) for q in runs[0]}
 
 
-ed, cos = seed_average(args.ed_model, "ed"), seed_average(args.cos_model, "cos")
+ed, cos = seed_average(args.ed_model, args.ed_sim), seed_average(args.cos_model, "cos")
 queries = load_queries(args.dataset)
 words = {q: len(queries[q].split()) for q in ed}
 buckets = {"all": lambda w: True, "< 13 words": lambda w: w < 13, "13-20 words": lambda w: 13 <= w <= 20,
@@ -56,4 +59,5 @@ for name, keep in buckets.items():
 
 label = args.name or "+".join(model_name(m) for m in args.ed_model)
 out = folder / f"by_query_length__{label}.json"
-out.write_text(json.dumps({"ed_models": args.ed_model, "cos_models": args.cos_model, "rows": rows}, indent=2))
+out.write_text(json.dumps({"ed_models": args.ed_model, "ed_sim": args.ed_sim, "cos_models": args.cos_model,
+                           "rows": rows}, indent=2))

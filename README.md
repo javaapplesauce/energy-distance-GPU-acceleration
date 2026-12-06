@@ -7,6 +7,10 @@ Computational Cost of LLMs*.
 A question is kept as a cloud of token vectors and each document as one vector. The score is
 the negated energy distance between the two, compared against plain cosine similarity.
 
+`--sim ed-cloud` keeps each document as a cloud of token vectors as well, so the score is the
+energy distance between two clouds. It is implemented and tested but has no results yet; see
+[`docs/gpu_plan.md`](docs/gpu_plan.md), section 7.
+
 - [`results/SUMMARY.md`](results/SUMMARY.md): all results. Start here.
 - [`docs/gpu_plan.md`](docs/gpu_plan.md): what is computed on the GPU and why.
 - [`docs/prior_work.md`](docs/prior_work.md): what the report did and the numbers we replicate.
@@ -44,6 +48,11 @@ uv run python scripts/evaluate.py --subset report50k --model models/ed-lr2e-05-s
 uv run python scripts/evaluate.py --subset full      --model models/ed-lr2e-05-s100 --sim ed --device cuda:0
 #    The same model on another BEIR dataset's test set, without retraining
 uv run python scripts/evaluate.py --dataset arguana  --model models/ed-lr2e-05-s100 --sim ed --device cuda:1
+
+#    Documents as clouds too: train with that loss, then check and evaluate on the 50,000-passage subset
+uv run python scripts/train.py --sim ed-cloud --scale 100 --device cuda:0 --out models/edcloud-lr2e-05-s100
+uv run python scripts/check_equivalence.py --subset tiny small --sims ed-cloud --model models/edcloud-lr2e-05-s100
+uv run python scripts/evaluate.py --subset report50k --model models/edcloud-lr2e-05-s100 --sim ed-cloud --device cuda:1
 
 # 5. Time every stage (run with idle GPUs)
 uv run python scripts/benchmark.py --model models/ed-lr2e-05-s100 --methods ed ed-prior
