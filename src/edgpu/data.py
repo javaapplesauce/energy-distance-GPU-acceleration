@@ -58,8 +58,13 @@ def load_corpus(dataset: str = "hotpotqa") -> pd.DataFrame:
     return df[["doc"]]
 
 
-def _gold(qrels: dict[str, dict[str, int]], query_ids: list[str]) -> set[str]:
-    return {d for q in query_ids for d, s in qrels[q].items() if s >= 1}
+def query_set(name: str) -> tuple[list[str], dict[str, dict[str, int]]]:
+    # "dev" is the held-out part: the dev queries outside dev20
+    qrels = load_qrels(name)
+    if name != "dev":
+        return sorted(qrels), qrels
+    dev20 = set(json.loads((SUBSET_IDS / "dev20.ids.json").read_text())["query_ids"])
+    return sorted(q for q in qrels if q not in dev20), qrels
 
 
 def draw_ids(split: str, n_queries: int | None = None, n_docs: int | None = None,
@@ -70,11 +75,10 @@ def draw_ids(split: str, n_queries: int | None = None, n_docs: int | None = None
         n_queries = int(len(query_ids) * query_fraction)
     if n_queries is not None and n_queries < len(query_ids):
         query_ids = sorted(random.Random(seed).sample(query_ids, n_queries))
-    gold = _gold(qrels, query_ids)
+    gold = {d for q in query_ids for d, s in qrels[q].items() if s >= 1}
     doc_ids = sorted(gold)
     if n_docs is not None and n_docs > len(doc_ids):
-        distractors = sorted(set(load_corpus().index) - gold)
-        doc_ids += distractors[: n_docs - len(doc_ids)]
+        doc_ids += sorted(set(load_corpus().index) - gold)[: n_docs - len(doc_ids)]
     return query_ids, doc_ids
 
 
@@ -86,16 +90,11 @@ def build_subset(name: str) -> Subset:
         query_ids, doc_ids = ids["query_ids"], ids["doc_ids"]
     else:
         query_ids, doc_ids = draw_ids(**spec)
-        ids_path.parent.mkdir(parents=True, exist_ok=True)
         ids_path.write_text(json.dumps({"spec": spec, "query_ids": query_ids, "doc_ids": doc_ids}))
 
     queries, qrels, corpus = load_queries(), load_qrels(spec["split"]), load_corpus()
-    subset = Subset(
-        name=name,
-        queries={q: queries[q] for q in query_ids},
-        corpus=dict(zip(doc_ids, corpus.loc[doc_ids, "doc"])),
-        qrels={q: qrels[q] for q in query_ids},
-    )
+    subset = Subset(name, {q: queries[q] for q in query_ids}, dict(zip(doc_ids, corpus.loc[doc_ids, "doc"])),
+                    {q: qrels[q] for q in query_ids})
     out = CACHE / "subsets" / f"{name}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"queries": subset.queries, "corpus": subset.corpus, "qrels": subset.qrels}))
@@ -107,7 +106,7 @@ def load_subset(name: str) -> Subset:
     if not path.exists():
         return build_subset(name)
     d = json.loads(path.read_text())
-    return Subset(name=name, queries=d["queries"], corpus=d["corpus"], qrels=d["qrels"])
+    return Subset(name, d["queries"], d["corpus"], d["qrels"])
 
 
 def load_train_pairs() -> pd.DataFrame:

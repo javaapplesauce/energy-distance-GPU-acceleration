@@ -1,0 +1,1919 @@
+{
+ "name": "col545-no-special",
+ "encoder": "distilbert-base-uncased",
+ "max_seq_len": 128,
+ "z_transform": "mean and standard deviation of every column over the tokens of the test questions",
+ "special_tokens_included": false,
+ "sets": {
+  "test": {
+   "questions": 7405,
+   "tokens": 145065
+  },
+  "dev": {
+   "questions": 4358,
+   "tokens": 97579
+  },
+  "train": {
+   "questions": 85000,
+   "tokens": 1908098
+  }
+ },
+ "question_mix": {
+  "test": {
+   "questions": 7405,
+   "type": {
+    "bridge": 5918,
+    "comparison": 1487
+   },
+   "level": {
+    "hard": 7405
+   },
+   "type_by_level": {
+    "bridge / hard": 5918,
+    "comparison / hard": 1487
+   }
+  },
+  "dev": {
+   "questions": 4358,
+   "type": {
+    "bridge": 3501,
+    "comparison": 857
+   },
+   "level": {
+    "easy": 867,
+    "hard": 735,
+    "medium": 2756
+   },
+   "type_by_level": {
+    "bridge / easy": 684,
+    "bridge / hard": 576,
+    "bridge / medium": 2241,
+    "comparison / easy": 183,
+    "comparison / hard": 159,
+    "comparison / medium": 515
+   }
+  },
+  "train": {
+   "questions": 85000,
+   "type": {
+    "bridge": 68603,
+    "comparison": 16397
+   },
+   "level": {
+    "easy": 16899,
+    "hard": 14743,
+    "medium": 53358
+   },
+   "type_by_level": {
+    "bridge / easy": 13612,
+    "bridge / hard": 11731,
+    "bridge / medium": 43260,
+    "comparison / easy": 3287,
+    "comparison / hard": 3012,
+    "comparison / medium": 10098
+   }
+  }
+ },
+ "direction": {
+  "column": 545,
+  "scale": 1.000000000000005,
+  "largest_weights": [
+   [
+    545,
+    0.9999999999999949
+   ]
+  ]
+ },
+ "values": {
+  "mean": -0.04402022978115048,
+  "sd": 1.0311588323840895,
+  "min": -5.709970198525659,
+  "max": 4.69572120494254
+ },
+ "tokens": {
+  "highest": [
+   {
+    "z": 4.69572120494254,
+    "piece": "dr",
+    "set": "train",
+    "question_id": "5a87b71f5542996e4f3088dc",
+    "position": 8,
+    "question": "Which American rapper worked with Dr. [[Dr]]e on a song with a similar theme to \"Forgot About Dre?\""
+   },
+   {
+    "z": 4.649138396417847,
+    "piece": "##rh",
+    "set": "test",
+    "question_id": "5a7785af55429949eeb29ec2",
+    "position": 11,
+    "question": "Who is older, James Kerwin or Paul Ve[[rh]]oeven?"
+   },
+   {
+    "z": 4.612197602073456,
+    "piece": "##eve",
+    "set": "train",
+    "question_id": "5a89358e55429951533612e3",
+    "position": 8,
+    "question": "Which film was directed by Vincent Mc[[Eve]]ety, Charley and the Angel orThe Haunted Mansion?"
+   },
+   {
+    "z": 4.6078858331589725,
+    "piece": "##ke",
+    "set": "test",
+    "question_id": "5adefdd75542995ec70e8f4e",
+    "position": 9,
+    "question": "How many times has the team Jack Mc[[Ke]]on managed won the World Series?"
+   },
+   {
+    "z": 4.6034252352808895,
+    "piece": "dr",
+    "set": "train",
+    "question_id": "5ae764b25542995703ce8c0d",
+    "position": 11,
+    "question": "This album by American hip hop recording artist Dr. [[Dr]]e won an award at the 2016 Guild of Music Supervisors Awards?"
+   },
+   {
+    "z": 4.5882512518090515,
+    "piece": "##eve",
+    "set": "train",
+    "question_id": "5a79052855429974737f7945",
+    "position": 11,
+    "question": "Who is older Frances-Anne Solomon or Vincent Mc[[Eve]]ety?"
+   },
+   {
+    "z": 4.548103571120994,
+    "piece": "dr",
+    "set": "train",
+    "question_id": "5ae2058d5542994d89d5b30c",
+    "position": 3,
+    "question": "Dr. [[Dr]]e's album Music & Me features a collaboration with what artist whom he has also produced?"
+   },
+   {
+    "z": 4.539143279014567,
+    "piece": "##rh",
+    "set": "train",
+    "question_id": "5ac35b935542995ef918c180",
+    "position": 14,
+    "question": "Jan Wolkers wrote which film that was directed by Paul Ve[[rh]]oeven?"
+   },
+   {
+    "z": 4.480047010080326,
+    "piece": "##eve",
+    "set": "train",
+    "question_id": "5adea9bd55429975fa854f5c",
+    "position": 10,
+    "question": "Were Khady Sylla and Bernard Mc[[Eve]]ety of the same nationality?"
+   },
+   {
+    "z": 4.407355724559572,
+    "piece": "##rh",
+    "set": "train",
+    "question_id": "5abbd1825542992ccd8e7fa7",
+    "position": 10,
+    "question": "What is Rob Houwer and Paul Ve[[rh]]oeven's nationality?"
+   },
+   {
+    "z": 4.405344069495309,
+    "piece": "##rdi",
+    "set": "train",
+    "question_id": "5ae5ba325542992663a4f211",
+    "position": 6,
+    "question": "While Gordon Robert \"Go[[rdi]]e\" Tapp was known as as a  radio and television presenter, comedian and a CBS broadcaster, the actress who played his wife on the show \"Hee Haw\" was also a?"
+   },
+   {
+    "z": 4.371023059159156,
+    "piece": "dr",
+    "set": "train",
+    "question_id": "5ae12a1f55429920d52342de",
+    "position": 18,
+    "question": "What is the release date of this third studio album by American hip hop artist Dr. [[Dr]]e, which featured King Mez?"
+   },
+   {
+    "z": 4.356430592829854,
+    "piece": "##ke",
+    "set": "test",
+    "question_id": "5a7c64bc5542996dd594b913",
+    "position": 10,
+    "question": "Who is older, Simon Neil or Michael Mc[[Ke]]an?"
+   },
+   {
+    "z": 4.352621819816624,
+    "piece": "dr",
+    "set": "train",
+    "question_id": "5a87b71f5542996e4f3088dc",
+    "position": 21,
+    "question": "Which American rapper worked with Dr. Dre on a song with a similar theme to \"Forgot About [[Dr]]e?\""
+   },
+   {
+    "z": 4.280920427601215,
+    "piece": "##ke",
+    "set": "train",
+    "question_id": "5a85acdd5542997175ce1fee",
+    "position": 12,
+    "question": "Who has more job titles, Marilyn Manson or Michael Mc[[Ke]]an?"
+   },
+   {
+    "z": 4.267951938241152,
+    "piece": "##eve",
+    "set": "train",
+    "question_id": "5adc34015542996e685252dc",
+    "position": 5,
+    "question": "What were Vincent Mc[[Eve]]ety and Peer Raben known for?"
+   },
+   {
+    "z": 4.266632518555038,
+    "piece": "bro",
+    "set": "dev",
+    "question_id": "5ab5b2975542992aa134a391",
+    "position": 4,
+    "question": "Jacques van den [[Bro]]ek is the CEO of a firm headquartered in what country?"
+   },
+   {
+    "z": 4.257720850480869,
+    "piece": "du",
+    "set": "train",
+    "question_id": "5a7b8a48554299294a54a9e5",
+    "position": 7,
+    "question": "Jan Julius Lodewijk [[Du]]yvendak translated The Book of Lord Shang which is attributed to which major Qin reformer?"
+   },
+   {
+    "z": 4.247308736762653,
+    "piece": "di",
+    "set": "train",
+    "question_id": "5a7ced03554299683c1c63e2",
+    "position": 6,
+    "question": "Edsger Wybe [[Di]]jkstra (] ; 11 May 1930 \u2013 6 August 2002) was a Dutch computer scientist and an early pioneer in many research areas of computing science who held the Schlumberger Centennial Chair in Computer Sciences at the University of Texas at Austin from 1984 until his retirement in 1999, he was a professor of mathematics (1962\u20131984), at which university of technology located in Eindhoven, Netherlands?"
+   },
+   {
+    "z": 4.245470222678117,
+    "piece": "dr",
+    "set": "train",
+    "question_id": "5a7b7d7c5542997c3ec971c3",
+    "position": 11,
+    "question": "The producer of the single by American rappers Dr. [[Dr]]e and Eminem is from where?"
+   },
+   {
+    "z": 4.240107780417966,
+    "piece": "can",
+    "set": "train",
+    "question_id": "5ac51b595542994611c8b39e",
+    "position": 1,
+    "question": "[[Can]] you name the second studio album by the contemporary American singer-songwriter Taylor Swift, which include a promotional track about an ex-boyfriend who was the opposite of what he appeared to be?"
+   },
+   {
+    "z": 4.22783612600667,
+    "piece": "##eve",
+    "set": "train",
+    "question_id": "5adfe56c55429942ec259b71",
+    "position": 7,
+    "question": "Both Jack Hill and Bernard Mc[[Eve]]ety are involved in what occupation?"
+   },
+   {
+    "z": 4.219937020550181,
+    "piece": "##ld",
+    "set": "train",
+    "question_id": "5ade8be555429939a52fe8ef",
+    "position": 7,
+    "question": "The aviation accident that Jacob Ve[[ld]]huyzen van Zanten was involved in killed how many people?"
+   },
+   {
+    "z": 4.1679411744885275,
+    "piece": "##eve",
+    "set": "train",
+    "question_id": "5ae5065355429960a22e0242",
+    "position": 4,
+    "question": "Were Bernard Mc[[Eve]]ety and Jean-Jacques Beineix both film directors?"
+   },
+   {
+    "z": 4.138293984982721,
+    "piece": "ronnie",
+    "set": "train",
+    "question_id": "5ac07e295542996f0d89cbfa",
+    "position": 4,
+    "question": "Ronald Joseph \"[[Ronnie]]\" McFall, is a former football player and manager, at the time of his resignation he was the longest-serving manager in European club football, having held the record ever since Alex Ferguson stood down as Manchester United manager in 2013, Ferguson is a Scottish former football manager and player who managed which organization, from 1986 to 2013?"
+   },
+   {
+    "z": 4.129951678043023,
+    "piece": "##ren",
+    "set": "train",
+    "question_id": "5abfb62b5542997ec76fd43b",
+    "position": 23,
+    "question": "Anton Janssen, is a retired Dutch footballer who played for PSV Eindhoven, the Philips Sport Ve[[ren]]iging, abbreviated as PSV and internationally known as PSV Eindhoven ] is a sports club from Eindhoven, in which country?"
+   },
+   {
+    "z": 4.090556684232677,
+    "piece": "dr",
+    "set": "train",
+    "question_id": "5a83a34b5542993344746066",
+    "position": 16,
+    "question": "In regards to the record label founded by Eazy-E and Dr. [[Dr]]e in 1986, what is their most recent release, as of 2017?"
+   },
+   {
+    "z": 4.076897930739017,
+    "piece": ",",
+    "set": "test",
+    "question_id": "5a8cd291554299441c6b9f14",
+    "position": 14,
+    "question": "What is the name of the basketball team that trained under assistant coach[[,]] Steven Michael Henson at the University of Oklahoma ?"
+   },
+   {
+    "z": 4.068933774212346,
+    "piece": "##hu",
+    "set": "train",
+    "question_id": "5ade8be555429939a52fe8ef",
+    "position": 8,
+    "question": "The aviation accident that Jacob Veld[[hu]]yzen van Zanten was involved in killed how many people?"
+   },
+   {
+    "z": 4.055722493231756,
+    "piece": "##rke",
+    "set": "train",
+    "question_id": "5a7e06ed5542995f4f40239e",
+    "position": 5,
+    "question": "Weer en Ve[[rke]]er is a channel that provided weather forecasts from a town in what province?"
+   }
+  ],
+  "lowest": [
+   {
+    "z": -5.709970198525659,
+    "piece": "american",
+    "set": "train",
+    "question_id": "5ac0335a5542996f0d89cb5a",
+    "position": 23,
+    "question": "Roger Calvin Ellis, was an American football linebacker and center who played four seasons with the New York Titans of the [[American]] Football League, he played college football at the University of Maine, a public research university, for which football team?"
+   },
+   {
+    "z": -5.295965475442168,
+    "piece": "angeles",
+    "set": "train",
+    "question_id": "5ae0d5f455429945ae95947a",
+    "position": 30,
+    "question": "William Frederick Truax, is a former professional American football tight end in the National Football League (NFL) from 1964 to 1973 for the Los [[Angeles]] Rams and the Dallas Cowboys, following the 1970 NFL season, Truax was traded by the Rams to the Cowboys for wide receiver Lance Rentzel, a former American football flanker, in which organization?"
+   },
+   {
+    "z": -5.179460979990831,
+    "piece": "francisco",
+    "set": "train",
+    "question_id": "5a8e86e55542990e94052b31",
+    "position": 25,
+    "question": "Which American football quarterback has played for Detroit Lions, Oakland Raiders, Miami Dolphins, Carolina Panthers, Hartford Colonials, San [[Francisco]] 49ers, Chicago Bears, Tampa Bay Buccaneers, Cleveland Browns and New York Jets, and has and is the younger brother of a former quarterback for Texas A&M and the Houston Marshals of the Spring Football League?"
+   },
+   {
+    "z": -5.1325611296341895,
+    "piece": "american",
+    "set": "train",
+    "question_id": "5a7d37815542995ed0d1663a",
+    "position": 55,
+    "question": "Daniel Hubert Federkeil (born November 9, 1983) is a professional Canadian football offensive tackle for the Calgary Stampeders of the Canadian Football League (CFL), he would later assist the Colts in winning over the Chicago Bears, in Super Bowl XLI, an [[American]] football game between the American Football Conference (AFC) champion Indianapolis Colts and the National Football Conference (NFC) champion Chicago Bears to decide the National Football League (NFL) champion for which season?"
+   },
+   {
+    "z": -5.066558605415631,
+    "piece": "-",
+    "set": "train",
+    "question_id": "5a7aa3c0554299042af8f67d",
+    "position": 24,
+    "question": "Fox is a brevity code used by NATO pilots to signal the simulated or actual release of an air-to[[-]]air munition or other combat function,  'Fox' is short for 'foxtrot', the phonetic designation for the letter 'F', which is short for 'fire', the International Radiotelephony Spelling Alphabet, commonly known as the ICAO phonetic alphabet, sometimes called ?"
+   },
+   {
+    "z": -5.036881518700802,
+    "piece": "england",
+    "set": "train",
+    "question_id": "5a8a539e5542996c9b8d5eb7",
+    "position": 27,
+    "question": "Reginald Dewayne Grimes (born November 7, 1976) is a former American football defensive lineman, he briefly played for the New [[England]] Patriots during the 2000 New England Patriots season was during which season for the team in the National Football League?"
+   },
+   {
+    "z": -5.019275676534585,
+    "piece": "supporting",
+    "set": "train",
+    "question_id": "5abe3d3a55429976d4830a97",
+    "position": 16,
+    "question": "The actor who won the awards for Best Danish Film and Best Actor in a [[Supporting]] Role for \"King's Game\" was born in what city?"
+   },
+   {
+    "z": -5.012247532628866,
+    "piece": "american",
+    "set": "train",
+    "question_id": "5ac3bf6b554299657fa29121",
+    "position": 41,
+    "question": "Marques E. Colston, is a former American football wide receiver, he helped the Saints achieve victory in which American football game between the National Football Conference (NFC) champion New Orleans Saints and the [[American]] Football Conference (AFC) champion Indianapolis Colts to decide the National Football League (NFL) champion for the 2009 season?"
+   },
+   {
+    "z": -5.001261786746318,
+    "piece": "australian",
+    "set": "train",
+    "question_id": "5ac19a945542994ab5c67d91",
+    "position": 22,
+    "question": "Craig Bolton, is an Australian rules footballer who has played with the Brisbane Lions and the Sydney Swans in the [[Australian]] Football League (AFL), he is unrelated to former Swans teammate Jude Bolton, a retired Australian rules football player who represented the Sydney Swans in the AFL, between which time span?"
+   },
+   {
+    "z": -5.0002873348566235,
+    "piece": "supporting",
+    "set": "test",
+    "question_id": "5ac43530554299204fd21f0a",
+    "position": 16,
+    "question": "Annette Crosbie was nominated for the BAFTA Award for Best Actress in a [[Supporting]] Role for a 1976 film that is a retelling of what classic fairy tale?"
+   },
+   {
+    "z": -4.998806273117329,
+    "piece": "supporting",
+    "set": "test",
+    "question_id": "5a7f7e3a5542992097ad2f89",
+    "position": 21,
+    "question": "What actor appeared in \"Evening in Byzantium\" and was nominated for the Academy Award for Best [[Supporting]] Actor in 1973 for \"The Heartbreak Kid\"?"
+   },
+   {
+    "z": -4.979555755914088,
+    "piece": "major",
+    "set": "train",
+    "question_id": "5ae1363255429920d5234321",
+    "position": 16,
+    "question": "James M. Long, was an American baseball player who played outfielder in the [[Major]] Leagues from 1891 to 1893, and was born in which city in Kentucky?"
+   },
+   {
+    "z": -4.978150915630764,
+    "piece": "american",
+    "set": "train",
+    "question_id": "5ac30464554299218029dbc4",
+    "position": 29,
+    "question": "In what city was an American football game between the National Football Conference (NFC) champion team with defensive captain John Gary Fencik and the [[American]] Football Conference (AFC) champion New England Patriots to decide the National Football League (NFL) champion for the 1985 season played?"
+   },
+   {
+    "z": -4.942103423608723,
+    "piece": "los",
+    "set": "train",
+    "question_id": "5ae0d5f455429945ae95947a",
+    "position": 29,
+    "question": "William Frederick Truax, is a former professional American football tight end in the National Football League (NFL) from 1964 to 1973 for the [[Los]] Angeles Rams and the Dallas Cowboys, following the 1970 NFL season, Truax was traded by the Rams to the Cowboys for wide receiver Lance Rentzel, a former American football flanker, in which organization?"
+   },
+   {
+    "z": -4.930958006917547,
+    "piece": "supporting",
+    "set": "test",
+    "question_id": "5ae5e8c85542996de7b71a69",
+    "position": 22,
+    "question": "Name the actor who has acted in the film Arrival and who has been nominated for the Academy Award for Best [[Supporting]] Actor for the film `The Town' ?"
+   },
+   {
+    "z": -4.9241565561351885,
+    "piece": "los",
+    "set": "train",
+    "question_id": "5a8b503955429950cd6afc98",
+    "position": 46,
+    "question": "What did a broadcast reporter, and eventual 10,000-hour commercial pilot create that noteworthy reporting included finding the crashsite of a British Aerospace 146-200A, registration N350PS, on a scheduled flight from [[Los]] Angeles, California to San Francisco ?"
+   },
+   {
+    "z": -4.921100469999671,
+    "piece": "american",
+    "set": "train",
+    "question_id": "5ae7d2035542993210983f5b",
+    "position": 32,
+    "question": "Kenneth Maurice Clarke, is a former professional American football defensive tackle who played fourteen seasons in the National Football League, he played in which American football game between the [[American]] Football Conference (AFC) champion Oakland Raiders and the National Football Conference (NFC) champion Philadelphia Eagles to decide the National Football League (NFL) champion for the 1980 season, for the Philadelphia Eagles?"
+   },
+   {
+    "z": -4.913040051030761,
+    "piece": "york",
+    "set": "train",
+    "question_id": "5a7a0e095542996c55b2dcf0",
+    "position": 20,
+    "question": "Ronald Jerry Blye, former American football running back in the National Football League for the New [[York]] Giants and the Philadelphia Eagles, was born in what Florida county?"
+   },
+   {
+    "z": -4.90940836148636,
+    "piece": "american",
+    "set": "train",
+    "question_id": "5ac3bf6b554299657fa29121",
+    "position": 24,
+    "question": "Marques E. Colston, is a former American football wide receiver, he helped the Saints achieve victory in which [[American]] football game between the National Football Conference (NFC) champion New Orleans Saints and the American Football Conference (AFC) champion Indianapolis Colts to decide the National Football League (NFL) champion for the 2009 season?"
+   },
+   {
+    "z": -4.87975098721704,
+    "piece": "bay",
+    "set": "train",
+    "question_id": "5adeb13f55429939a52fe95e",
+    "position": 21,
+    "question": "David Afrasiab Assad Bakhtiari, is an American football offensive tackle for the Green [[Bay]] Packers of the National Football League (NFL), and he played college football at Colorado, for which sports team?"
+   },
+   {
+    "z": -4.871337715473507,
+    "piece": "american",
+    "set": "train",
+    "question_id": "5ae7d2035542993210983f5b",
+    "position": 27,
+    "question": "Kenneth Maurice Clarke, is a former professional American football defensive tackle who played fourteen seasons in the National Football League, he played in which [[American]] football game between the American Football Conference (AFC) champion Oakland Raiders and the National Football Conference (NFC) champion Philadelphia Eagles to decide the National Football League (NFL) champion for the 1980 season, for the Philadelphia Eagles?"
+   },
+   {
+    "z": -4.864235321356367,
+    "piece": "to",
+    "set": "train",
+    "question_id": "5ae05b0a554299603e418404",
+    "position": 14,
+    "question": "Name the term used to describe military aircraft designed primarily for air-[[to]]-air combat against other aircraft, an example being the Albatros Dr.II, a German prototype single-seat triplane, fitted with twin machine guns?"
+   },
+   {
+    "z": -4.845330429031063,
+    "piece": "arab",
+    "set": "train",
+    "question_id": "5abd477655429933744ab764",
+    "position": 17,
+    "question": "Grosvenor House is a twin tower complex in Dubai Marina in Dubai, United [[Arab]] Emirates, the complex, which is owned by Sheikh Ahmed bin Saeed Al Maktoum,   is president of the Dubai Civil Aviation Authority, CEO and chairman of which organization, chairman of Dubai World, and Noor Takaful insurance company?"
+   },
+   {
+    "z": -4.83757621004907,
+    "piece": "motion",
+    "set": "train",
+    "question_id": "5ae50ec855429908b63264fe",
+    "position": 24,
+    "question": "David G. Arnold, is a British film composer, he received a Grammy Award for Best Instrumental Composition Written for a [[Motion]] Picture or for Television and for \"Sherlock\", a a crime drama television series based on who's author?"
+   },
+   {
+    "z": -4.812181980661977,
+    "piece": "brooklyn",
+    "set": "train",
+    "question_id": "5ac3a01e554299657fa29103",
+    "position": 27,
+    "question": "Adolph Louis Camilli, was an American first baseman in Major League Baseball who spent most of his career with the Philadelphia Phillies and [[Brooklyn]] Dodgers, his brother, who boxed under which name, was an Italian-American boxer who fought professionally as a heavyweight, died of cerebral hemorrhaging following a 1930 match with Max Baer?"
+   },
+   {
+    "z": -4.81019956572522,
+    "piece": "angeles",
+    "set": "train",
+    "question_id": "5ade20ff55429939a52fe834",
+    "position": 22,
+    "question": "Kenneth Moore Whisenhunt, is an American football coach who is the offensive coordinator for the Los [[Angeles]] Chargers of the National Football League (NFL), previously, he was known for his offensive background, including the success he had with the Pittsburgh Steelers in his three years as their offensive coordinator under which former professional American football coach and player in the National Football League (NFL), and in  15 seasons as head coach of the Pittsburgh Steelers, the team won eight division titles and made 10 playoff appearances?"
+   },
+   {
+    "z": -4.804557206738831,
+    "piece": "supporting",
+    "set": "train",
+    "question_id": "5a8c7ca55542995e66a4761b",
+    "position": 22,
+    "question": "What year featured a romantic comedy film that had a supporting performance from a 1977 Primetime Emmy Award winner for Outstanding [[Supporting]] Actress - Comedy Series?"
+   },
+   {
+    "z": -4.804450759533079,
+    "piece": "american",
+    "set": "train",
+    "question_id": "5a86d673554299211dda2b51",
+    "position": 21,
+    "question": "What was the first name of the manager of the sixth-place team in the 1891 season of the [[American]] Association baseball league?"
+   },
+   {
+    "z": -4.8027397192628385,
+    "piece": "diego",
+    "set": "train",
+    "question_id": "5ac52f685542994611c8b402",
+    "position": 18,
+    "question": "Don Orsillo is the sports commentator play-by-play announcer for the San [[Diego]] Padres on Fox Sports San Diego, Orsillo was the television voice of the Boston Red Sox  from 2001 to 2015, on the NESN (New England Sports Network) is an American regional sports cable and satellite television network, that is owned by a joint venture of which organization?"
+   },
+   {
+    "z": -4.80248411455273,
+    "piece": "los",
+    "set": "train",
+    "question_id": "5a7a666855429941d65f261b",
+    "position": 18,
+    "question": "What is the birthday of the left-handed hitter who hit 28 home runs for the [[Los]] Angeles Dodgers in 1991?"
+   }
+  ]
+ },
+ "word_pieces": {
+  "min_count": 20,
+  "pieces": 8573,
+  "highest": [
+   {
+    "piece": "##ij",
+    "mean_z": 2.095268411144915,
+    "count": 46
+   },
+   {
+    "piece": "##rdi",
+    "mean_z": 2.0417481844636676,
+    "count": 39
+   },
+   {
+    "piece": "mc",
+    "mean_z": 1.9985203506505786,
+    "count": 452
+   },
+   {
+    "piece": "mcc",
+    "mean_z": 1.9770106718015887,
+    "count": 218
+   },
+   {
+    "piece": "##dr",
+    "mean_z": 1.9373037756726597,
+    "count": 28
+   },
+   {
+    "piece": "ronnie",
+    "mean_z": 1.9259649997210984,
+    "count": 26
+   },
+   {
+    "piece": "dug",
+    "mean_z": 1.9022861188675373,
+    "count": 31
+   },
+   {
+    "piece": "der",
+    "mean_z": 1.8841921435020976,
+    "count": 172
+   },
+   {
+    "piece": "##rma",
+    "mean_z": 1.876687793720093,
+    "count": 47
+   },
+   {
+    "piece": "##jk",
+    "mean_z": 1.8706478721556596,
+    "count": 27
+   },
+   {
+    "piece": "##trom",
+    "mean_z": 1.8309860100107658,
+    "count": 30
+   },
+   {
+    "piece": "##rh",
+    "mean_z": 1.8182196293168509,
+    "count": 46
+   },
+   {
+    "piece": "remix",
+    "mean_z": 1.812995346043524,
+    "count": 60
+   },
+   {
+    "piece": "##yd",
+    "mean_z": 1.7878542341280634,
+    "count": 26
+   },
+   {
+    "piece": "rid",
+    "mean_z": 1.7837542272011988,
+    "count": 21
+   },
+   {
+    "piece": "lass",
+    "mean_z": 1.7698724642007626,
+    "count": 24
+   },
+   {
+    "piece": "dem",
+    "mean_z": 1.7649049468345577,
+    "count": 43
+   },
+   {
+    "piece": "##hri",
+    "mean_z": 1.754069680791607,
+    "count": 38
+   },
+   {
+    "piece": "dogg",
+    "mean_z": 1.749944256219775,
+    "count": 26
+   },
+   {
+    "piece": "rig",
+    "mean_z": 1.7453461139152604,
+    "count": 32
+   },
+   {
+    "piece": "##ych",
+    "mean_z": 1.7339940748449565,
+    "count": 20
+   },
+   {
+    "piece": "##hli",
+    "mean_z": 1.7095972576869858,
+    "count": 26
+   },
+   {
+    "piece": "ron",
+    "mean_z": 1.7072888809944127,
+    "count": 155
+   },
+   {
+    "piece": "dr",
+    "mean_z": 1.6738941058307968,
+    "count": 377
+   },
+   {
+    "piece": "ramon",
+    "mean_z": 1.6447629528602394,
+    "count": 48
+   },
+   {
+    "piece": "##tl",
+    "mean_z": 1.6439636145409848,
+    "count": 43
+   },
+   {
+    "piece": "lynn",
+    "mean_z": 1.6437015781404272,
+    "count": 42
+   },
+   {
+    "piece": "kn",
+    "mean_z": 1.6243738292285215,
+    "count": 88
+   },
+   {
+    "piece": "remixed",
+    "mean_z": 1.6208609927890023,
+    "count": 34
+   },
+   {
+    "piece": "dee",
+    "mean_z": 1.6158839660343212,
+    "count": 59
+   }
+  ],
+  "lowest": [
+   {
+    "piece": "hampshire",
+    "mean_z": -3.0827009952335884,
+    "count": 216
+   },
+   {
+    "piece": "los",
+    "mean_z": -2.989497990770095,
+    "count": 252
+   },
+   {
+    "piece": "angeles",
+    "mean_z": -2.8770611496972265,
+    "count": 224
+   },
+   {
+    "piece": "hong",
+    "mean_z": -2.7977340336153764,
+    "count": 307
+   },
+   {
+    "piece": "kong",
+    "mean_z": -2.729208245138104,
+    "count": 310
+   },
+   {
+    "piece": "newark",
+    "mean_z": -2.7073286752519885,
+    "count": 25
+   },
+   {
+    "piece": "vietnam",
+    "mean_z": -2.6971322759201213,
+    "count": 45
+   },
+   {
+    "piece": "cavaliers",
+    "mean_z": -2.697115767124639,
+    "count": 29
+   },
+   {
+    "piece": "portsmouth",
+    "mean_z": -2.542058346918429,
+    "count": 27
+   },
+   {
+    "piece": "nassau",
+    "mean_z": -2.5304965054736,
+    "count": 37
+   },
+   {
+    "piece": "staten",
+    "mean_z": -2.4775231178860584,
+    "count": 21
+   },
+   {
+    "piece": "wales",
+    "mean_z": -2.467213974916668,
+    "count": 230
+   },
+   {
+    "piece": "newcastle",
+    "mean_z": -2.465091232297915,
+    "count": 33
+   },
+   {
+    "piece": "infantry",
+    "mean_z": -2.457308475683608,
+    "count": 65
+   },
+   {
+    "piece": "diego",
+    "mean_z": -2.450871823357997,
+    "count": 95
+   },
+   {
+    "piece": "connecticut",
+    "mean_z": -2.407198952283739,
+    "count": 39
+   },
+   {
+    "piece": "virginia",
+    "mean_z": -2.3779373672423167,
+    "count": 250
+   },
+   {
+    "piece": "francisco",
+    "mean_z": -2.3512651867285443,
+    "count": 127
+   },
+   {
+    "piece": "jets",
+    "mean_z": -2.3356328999065554,
+    "count": 30
+   },
+   {
+    "piece": "afl",
+    "mean_z": -2.3342048541971923,
+    "count": 49
+   },
+   {
+    "piece": "handed",
+    "mean_z": -2.331016223048447,
+    "count": 41
+   },
+   {
+    "piece": "adelaide",
+    "mean_z": -2.328512057998855,
+    "count": 193
+   },
+   {
+    "piece": "berkeley",
+    "mean_z": -2.315531433858595,
+    "count": 37
+   },
+   {
+    "piece": "patriots",
+    "mean_z": -2.275758630406794,
+    "count": 29
+   },
+   {
+    "piece": "dodgers",
+    "mean_z": -2.2706806359769844,
+    "count": 23
+   },
+   {
+    "piece": "denver",
+    "mean_z": -2.262998369298553,
+    "count": 68
+   },
+   {
+    "piece": "buccaneers",
+    "mean_z": -2.2539301338039754,
+    "count": 27
+   },
+   {
+    "piece": "dolphins",
+    "mean_z": -2.252208442033747,
+    "count": 28
+   },
+   {
+    "piece": "nets",
+    "mean_z": -2.248774843792961,
+    "count": 20
+   },
+   {
+    "piece": "2017",
+    "mean_z": -2.245782345485062,
+    "count": 691
+   }
+  ]
+ },
+ "probes": {
+  "share_of_tokens": {
+   "pos:ADJ": 0.050473743480262845,
+   "pos:ADP": 0.10096608519336536,
+   "pos:ADV": 0.011608086883497556,
+   "pos:AUX": 0.04531273393096602,
+   "pos:CCONJ": 0.024746343354974328,
+   "pos:DET": 0.09439253987733306,
+   "pos:INTJ": 0.0001897019726215415,
+   "pos:NOUN": 0.16196642833005895,
+   "pos:NUM": 0.02116432375429991,
+   "pos:PART": 0.010420124775537647,
+   "pos:PRON": 0.04890498255960271,
+   "pos:PROPN": 0.2509966327876634,
+   "pos:PUNCT": 0.09861805832634293,
+   "pos:SCONJ": 0.006515425839080771,
+   "pos:SYM": 0.0006876696507531111,
+   "pos:VERB": 0.07271304507957964,
+   "pos:X": 0.00032407420322846676,
+   "entity": 0.2935028934167294,
+   "entity:CARDINAL": 0.005613411557498687,
+   "entity:DATE": 0.026473654208622494,
+   "entity:EVENT": 0.003973047441301991,
+   "entity:FAC": 0.006117888617043306,
+   "entity:GPE": 0.02678377973739324,
+   "entity:LANGUAGE": 0.0006304800854774927,
+   "entity:LAW": 0.000908988618811602,
+   "entity:LOC": 0.0048936599554940145,
+   "entity:MONEY": 0.00027711366588833026,
+   "entity:NORP": 0.015079911955958081,
+   "entity:ORDINAL": 0.004272943942137271,
+   "entity:ORG": 0.06907941538338552,
+   "entity:PERCENT": 0.00011856373288846344,
+   "entity:PERSON": 0.10597365932362904,
+   "entity:PRODUCT": 0.002150420645526246,
+   "entity:QUANTITY": 0.001002444737676637,
+   "entity:TIME": 0.0004263644825832195,
+   "entity:WORK_OF_ART": 0.019727145329366806,
+   "capitalised": 0.3075775708998016,
+   "function word": 0.3539192520487666,
+   "punctuation": 0.11140155351088049,
+   "number": 0.027864337052030747,
+   "question word": 0.05234054107849949,
+   "continuation piece": 0.08131891226407828
+  },
+  "auc": {
+   "pos:ADJ": 0.3262931876014866,
+   "pos:ADP": 0.5362374151627728,
+   "pos:ADV": 0.4839960023147833,
+   "pos:AUX": 0.5549718468067156,
+   "pos:CCONJ": 0.5270830105480145,
+   "pos:DET": 0.3621107919664696,
+   "pos:INTJ": 0.6394509213908347,
+   "pos:NOUN": 0.40005917547586695,
+   "pos:NUM": 0.33569845079768207,
+   "pos:PART": 0.5063777740348943,
+   "pos:PRON": 0.47735643664781063,
+   "pos:PROPN": 0.5371465195993146,
+   "pos:PUNCT": 0.8241372751482864,
+   "pos:SCONJ": 0.6266800470287361,
+   "pos:SYM": 0.30252928735046797,
+   "pos:VERB": 0.43148979820791805,
+   "pos:X": 0.6330632104183412,
+   "entity": 0.48300158091947326,
+   "entity:CARDINAL": 0.44837568473496675,
+   "entity:DATE": 0.30703347611019566,
+   "entity:EVENT": 0.24397070074239496,
+   "entity:FAC": 0.3470164978193569,
+   "entity:GPE": 0.31263877043472116,
+   "entity:LANGUAGE": 0.29473699485700966,
+   "entity:LAW": 0.423126313944634,
+   "entity:LOC": 0.3052450986120342,
+   "entity:MONEY": 0.47501854946613054,
+   "entity:NORP": 0.27369448873410607,
+   "entity:ORDINAL": 0.3468727050548914,
+   "entity:ORG": 0.418719007917494,
+   "entity:PERCENT": 0.6337988083811786,
+   "entity:PERSON": 0.6978650925513054,
+   "entity:PRODUCT": 0.5073652214800157,
+   "entity:QUANTITY": 0.5315308261146826,
+   "entity:TIME": 0.4753347149899257,
+   "entity:WORK_OF_ART": 0.5082189380301843,
+   "capitalised": 0.5502235340534716,
+   "function word": 0.4654705631659032,
+   "punctuation": 0.8067655933512646,
+   "number": 0.3260580327567043,
+   "question word": 0.5168663980060396,
+   "continuation piece": 0.6400238759468969
+  },
+  "spearman": {
+   "relative position": 0.007617474795723162,
+   "rarity": -0.07740646183106391
+  },
+  "share_of_columns_as_strong": {
+   "pos:ADJ": 0.0013020833333333333,
+   "pos:ADP": 0.7252604166666666,
+   "pos:ADV": 0.8489583333333334,
+   "pos:AUX": 0.6627604166666666,
+   "pos:CCONJ": 0.8984375,
+   "pos:DET": 0.2591145833333333,
+   "pos:INTJ": 0.24479166666666666,
+   "pos:NOUN": 0.13151041666666666,
+   "pos:NUM": 0.07291666666666667,
+   "pos:PART": 0.96484375,
+   "pos:PRON": 0.8463541666666666,
+   "pos:PROPN": 0.6770833333333334,
+   "pos:PUNCT": 0.015625,
+   "pos:SCONJ": 0.4244791666666667,
+   "pos:SYM": 0.203125,
+   "pos:VERB": 0.3385416666666667,
+   "pos:X": 0.22135416666666666,
+   "entity": 0.8255208333333334,
+   "entity:CARDINAL": 0.51953125,
+   "entity:DATE": 0.015625,
+   "entity:EVENT": 0.0026041666666666665,
+   "entity:FAC": 0.032552083333333336,
+   "entity:GPE": 0.024739583333333332,
+   "entity:LANGUAGE": 0.3489583333333333,
+   "entity:LAW": 0.20572916666666666,
+   "entity:LOC": 0.020833333333333332,
+   "entity:MONEY": 0.8216145833333334,
+   "entity:NORP": 0.0390625,
+   "entity:ORDINAL": 0.2552083333333333,
+   "entity:ORG": 0.16276041666666666,
+   "entity:PERCENT": 0.3216145833333333,
+   "entity:PERSON": 0.024739583333333332,
+   "entity:PRODUCT": 0.8984375,
+   "entity:QUANTITY": 0.8046875,
+   "entity:TIME": 0.796875,
+   "entity:WORK_OF_ART": 0.9205729166666666,
+   "capitalised": 0.5325520833333334,
+   "function word": 0.7213541666666666,
+   "punctuation": 0.018229166666666668,
+   "number": 0.048177083333333336,
+   "question word": 0.9322916666666666,
+   "continuation piece": 0.125
+  }
+ },
+ "questions": {
+  "all": {
+   "questions": 96763,
+   "summaries": [
+    "mean",
+    "std",
+    "max",
+    "min",
+    "tail"
+   ],
+   "share_of_questions": {
+    "question word: what": 0.39330115850051733,
+    "question word: which": 0.2844579022972927,
+    "question word: who": 0.15215526595911547,
+    "question word: whom": 0.00668644006490078,
+    "question word: whose": 0.0068414579953080595,
+    "question word: when": 0.029453406777383208,
+    "question word: where": 0.02628070646838089,
+    "question word: why": 0.0005167264346909455,
+    "question word: how": 0.027303824809068934,
+    "question word: none": 0.07300311069314194,
+    "type: comparison": 0.1936794022508508,
+    "level: easy": 0.18360323677438442,
+    "level: medium": 0.579911743124675,
+    "level: hard": 0.2364850201006188
+   },
+   "auc": {
+    "question word: what": [
+     0.47275261532623114,
+     0.4969944416716626,
+     0.48671910590400586,
+     0.4920796524427928,
+     0.47985360758626094
+    ],
+    "question word: which": [
+     0.46371151367504665,
+     0.537368671537701,
+     0.49262779997827133,
+     0.44904670430960153,
+     0.5145606864227665
+    ],
+    "question word: who": [
+     0.5157783978162243,
+     0.5007599329904127,
+     0.5071491458734817,
+     0.489420326733831,
+     0.5105895910977273
+    ],
+    "question word: whom": [
+     0.4381891024517451,
+     0.5017671283083173,
+     0.40726939427841025,
+     0.47029673476079875,
+     0.4669711389438432
+    ],
+    "question word: whose": [
+     0.4293118132166526,
+     0.540884824378028,
+     0.4974024448912651,
+     0.4111674380469113,
+     0.5333790393798619
+    ],
+    "question word: when": [
+     0.5340750948853185,
+     0.42444839484696645,
+     0.4193589456908699,
+     0.5499830320746656,
+     0.44068705246232937
+    ],
+    "question word: where": [
+     0.4989402213993187,
+     0.4672037745512903,
+     0.4344887526979176,
+     0.5204792345589213,
+     0.4648486803878407
+    ],
+    "question word: why": [
+     0.7175519320050044,
+     0.6953007351648692,
+     0.8455086699823188,
+     0.6305040687394663,
+     0.7857880533123779
+    ],
+    "question word: how": [
+     0.49196691751845745,
+     0.5830036570654967,
+     0.5735061000005622,
+     0.47812695459155,
+     0.5309266304255814
+    ],
+    "question word: none": [
+     0.6758033863588349,
+     0.4027271103191387,
+     0.5920866356774918,
+     0.6919115635598039,
+     0.5309733973823642
+    ],
+    "type: comparison": [
+     0.6994871412142465,
+     0.3805411907841968,
+     0.5668252335976224,
+     0.7101093037573196,
+     0.48803663024663874
+    ],
+    "level: easy": [
+     0.4700295003343813,
+     0.6232127677344826,
+     0.6088985190552204,
+     0.3892675158067946,
+     0.5970101266861122
+    ],
+    "level: medium": [
+     0.5069992889444748,
+     0.44699823858799836,
+     0.4456110542225987,
+     0.5435920202256612,
+     0.4549488330747967
+    ],
+    "level: hard": [
+     0.5154366826152036,
+     0.469224802809783,
+     0.48297949165904824,
+     0.5331103647326655,
+     0.48025005399870685
+    ]
+   },
+   "spearman": {
+    "n_tokens": [
+     -0.2480823669500162,
+     0.29795677697524453,
+     0.11285822358077635,
+     -0.44244654480739665,
+     0.2115289877141625
+    ],
+    "n_words": [
+     -0.3258433494727985,
+     0.307615211209145,
+     0.054166458710504135,
+     -0.48601916823281355,
+     0.20248508508775923
+    ],
+    "n_entities": [
+     -0.18615892235764328,
+     0.3076780919516461,
+     0.10326055054462725,
+     -0.3595737469437986,
+     0.22192599703221078
+    ],
+    "n_PERSON": [
+     0.25087947480270756,
+     0.03440926002879046,
+     0.24013982427184852,
+     0.11041050154818664,
+     0.05951421287036325
+    ],
+    "n_ORG": [
+     -0.13327228230492072,
+     0.15176643753910987,
+     0.01782483143740041,
+     -0.19178297754939158,
+     0.128154526286869
+    ],
+    "n_GPE": [
+     -0.17175705334596827,
+     0.1698543915322384,
+     -0.03516828014399136,
+     -0.22781921334876773,
+     0.11474777480840466
+    ],
+    "n_DATE": [
+     -0.21282650660879027,
+     0.19321758058350627,
+     -0.017603765586036223,
+     -0.27419863219540386,
+     0.09708188150916018
+    ],
+    "n_NORP": [
+     -0.11657511790764254,
+     0.14976384662326514,
+     0.055693423629142494,
+     -0.19661666592684932,
+     0.08781462739884305
+    ],
+    "n_WORK_OF_ART": [
+     -0.002384647470038248,
+     -0.039369483340135125,
+     0.035513822384412516,
+     -0.005026578510966751,
+     -0.02220188938368977
+    ],
+    "n_ORDINAL": [
+     -0.010065500609855197,
+     0.0604006489746868,
+     0.03921423632152081,
+     -0.04657827746774686,
+     0.03453410364447653
+    ],
+    "n_CARDINAL": [
+     -0.10174524663889897,
+     0.07334824336225414,
+     0.004686030481233601,
+     -0.12304131331475927,
+     0.05302940097514793
+    ]
+   }
+  },
+  "test": {
+   "questions": 7405,
+   "summaries": [
+    "mean",
+    "std",
+    "max",
+    "min",
+    "tail"
+   ],
+   "share_of_questions": {
+    "question word: what": 0.41796083727208394,
+    "question word: which": 0.25307224848074344,
+    "question word: who": 0.13896016205266587,
+    "question word: whom": 0.006482106684672525,
+    "question word: whose": 0.007832545577312635,
+    "question word: when": 0.028089128966914286,
+    "question word: where": 0.03187035786630659,
+    "question word: why": 0.001350438892640108,
+    "question word: how": 0.03700202565833901,
+    "question word: none": 0.0773801485482783,
+    "type: comparison": 0.20081026333557656,
+    "level: easy": 0.0,
+    "level: medium": 0.0,
+    "level: hard": 0.9999999999999116
+   },
+   "auc": {
+    "question word: what": [
+     0.4684266592700599,
+     0.5306562489457961,
+     0.5137720820573561,
+     0.4649775290585444,
+     0.49570874361386713
+    ],
+    "question word: which": [
+     0.4623052140192843,
+     0.5038897379994817,
+     0.45246574705448883,
+     0.46763729301441936,
+     0.486511458555031
+    ],
+    "question word: who": [
+     0.5462295287356742,
+     0.4601113657508173,
+     0.49816770676723815,
+     0.5294479236397911,
+     0.5045673584006106
+    ],
+    "question word: whom": [
+     0.3854718861854923,
+     0.46958112455258033,
+     0.3452239363871143,
+     0.42891407276516696,
+     0.46459579312219657
+    ],
+    "question word: whose": [
+     0.47380586962541593,
+     0.4983197458028846,
+     0.4935699769551729,
+     0.47442775141624777,
+     0.5268887606013245
+    ],
+    "question word: when": [
+     0.5072426010837849,
+     0.4592595338869828,
+     0.43136663513643503,
+     0.5071644435181325,
+     0.45131485073909
+    ],
+    "question word: where": [
+     0.5027419137482239,
+     0.4571081705365143,
+     0.42669237370883584,
+     0.5263298193020325,
+     0.4566832005031078
+    ],
+    "question word: why": [
+     0.7558079783637593,
+     0.7900473292765382,
+     0.8918728870858689,
+     0.6408384043272481,
+     0.8593238674780257
+    ],
+    "question word: how": [
+     0.5084784537953441,
+     0.5972140760962468,
+     0.6269644105565604,
+     0.48977170716528123,
+     0.5560823668018838
+    ],
+    "question word: none": [
+     0.6300765875400027,
+     0.4351345786791242,
+     0.5838166354001905,
+     0.6531944938304908,
+     0.5455070278046846
+    ],
+    "type: comparison": [
+     0.6902140847580007,
+     0.3996017757139549,
+     0.5861871376873764,
+     0.6992422556830824,
+     0.5108767366062936
+    ],
+    "level: easy": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "level: medium": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "level: hard": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "spearman": {
+    "n_tokens": [
+     -0.21741221482167794,
+     0.19059644409560933,
+     0.02516956801000322,
+     -0.360177675225761,
+     0.13234676569463832
+    ],
+    "n_words": [
+     -0.3109561034438024,
+     0.20797751007674287,
+     -0.0413840066015207,
+     -0.41765441703517164,
+     0.11960814663302038
+    ],
+    "n_entities": [
+     -0.12069901654427337,
+     0.19259087213048223,
+     0.026421464026219924,
+     -0.24070942940718118,
+     0.15445270362931207
+    ],
+    "n_PERSON": [
+     0.30056170815132455,
+     -0.030011062136100185,
+     0.23251383867027833,
+     0.18868243846959984,
+     0.04290082672942403
+    ],
+    "n_ORG": [
+     -0.11956311504734109,
+     0.10192184392673015,
+     -0.0383620154523091,
+     -0.13952088307971217,
+     0.07231177696909731
+    ],
+    "n_GPE": [
+     -0.17212514990888386,
+     0.13523839719157943,
+     -0.09584993293546822,
+     -0.19255096723716497,
+     0.07955995765276917
+    ],
+    "n_DATE": [
+     -0.17454482741568397,
+     0.12156106576631315,
+     -0.06445892200658968,
+     -0.2126676273655395,
+     0.03779477703800104
+    ],
+    "n_NORP": [
+     -0.0904831446790598,
+     0.02795592850511331,
+     -0.03915382062606395,
+     -0.10773565708866673,
+     0.0026030483771470924
+    ],
+    "n_WORK_OF_ART": [
+     0.007541196359542405,
+     -0.06513675878944314,
+     0.016528095844217838,
+     0.020176855850122414,
+     -0.034826521343201446
+    ],
+    "n_ORDINAL": [
+     0.014190823577562156,
+     0.03876591037522647,
+     0.017173659669284094,
+     -0.017031814798278495,
+     0.015591684412960799
+    ],
+    "n_CARDINAL": [
+     -0.08075273043740441,
+     0.042915190236229625,
+     -0.013803286397316447,
+     -0.09042328706093426,
+     0.029886470400277247
+    ]
+   }
+  },
+  "dev": {
+   "questions": 4358,
+   "summaries": [
+    "mean",
+    "std",
+    "max",
+    "min",
+    "tail"
+   ],
+   "share_of_questions": {
+    "question word: what": 0.39352914180815635,
+    "question word: which": 0.27879761358421273,
+    "question word: who": 0.15396971087655048,
+    "question word: whom": 0.00803120697567691,
+    "question word: whose": 0.005277650298301972,
+    "question word: when": 0.028682882055988946,
+    "question word: where": 0.025470399265718185,
+    "question word: why": 0.0004589261128958238,
+    "question word: how": 0.029830197338228504,
+    "question word: none": 0.07595227168425939,
+    "type: comparison": 0.19664983937586267,
+    "level: easy": 0.19894446994034182,
+    "level: medium": 0.632400183570407,
+    "level: hard": 0.16865534648921704
+   },
+   "auc": {
+    "question word: what": [
+     0.4651373505458613,
+     0.49126544731724375,
+     0.4763192061322664,
+     0.49001874140283647,
+     0.4838413588234061
+    ],
+    "question word: which": [
+     0.4688074223337772,
+     0.5343944149190375,
+     0.49939744601956926,
+     0.4512382994936818,
+     0.50519293642283
+    ],
+    "question word: who": [
+     0.5233662236956932,
+     0.506320794413206,
+     0.5289543920578081,
+     0.4914277699428895,
+     0.5290780795456062
+    ],
+    "question word: whom": [
+     0.42915964442682,
+     0.4465285350781534,
+     0.3697762796999438,
+     0.48605796239384025,
+     0.4956148177522223
+    ],
+    "question word: whose": [
+     0.4263978737274961,
+     0.6036708289453889,
+     0.5599217692191967,
+     0.3841432225063939,
+     0.5316834662253648
+    ],
+    "question word: when": [
+     0.5468575478384124,
+     0.43208126624143633,
+     0.4329468462083629,
+     0.5824049137727381,
+     0.4334788566028821
+    ],
+    "question word: where": [
+     0.4694994028641309,
+     0.466054469821835,
+     0.4077409172770604,
+     0.510055852886086,
+     0.4659134057532927
+    ],
+    "question word: why": [
+     0.6213269054178145,
+     0.8468778696051423,
+     0.886248852157943,
+     0.696969696969697,
+     0.909263085399449
+    ],
+    "question word: how": [
+     0.5079815879484754,
+     0.5773742813477912,
+     0.5640346408558329,
+     0.4859580816534459,
+     0.49400152827305144
+    ],
+    "question word: none": [
+     0.66619727714063,
+     0.42254285086241883,
+     0.5691311742415432,
+     0.6680338230539028,
+     0.5224894349845491
+    ],
+    "type: comparison": [
+     0.7021254470717985,
+     0.3746414176712971,
+     0.5566267614153916,
+     0.7118306254889002,
+     0.4752151160678546
+    ],
+    "level: easy": [
+     0.4627787320633681,
+     0.6223097323584091,
+     0.6007809833623914,
+     0.38158229912013,
+     0.597185149355882
+    ],
+    "level: medium": [
+     0.5099619216907748,
+     0.4356154498458929,
+     0.43734213311010006,
+     0.5586540047002205,
+     0.4537205398186954
+    ],
+    "level: hard": [
+     0.5257893165546649,
+     0.4677309179260995,
+     0.48933795985962697,
+     0.5373466195752383,
+     0.4662695439754704
+    ]
+   },
+   "spearman": {
+    "n_tokens": [
+     -0.2582948426548153,
+     0.32507668106900434,
+     0.1296046314054053,
+     -0.4622310028668963,
+     0.2339511195293796
+    ],
+    "n_words": [
+     -0.33324149238811684,
+     0.33548715676833857,
+     0.07673566455029933,
+     -0.5026715175327928,
+     0.2224538392246451
+    ],
+    "n_entities": [
+     -0.175765022673488,
+     0.32664788100919817,
+     0.13302344964760923,
+     -0.36654932541032803,
+     0.23699017079179688
+    ],
+    "n_PERSON": [
+     0.26105043113684584,
+     0.040513898747800314,
+     0.24662518148191,
+     0.09812938267260948,
+     0.06884192377183998
+    ],
+    "n_ORG": [
+     -0.13599801895381652,
+     0.17305127229069653,
+     0.030699552086379943,
+     -0.20554173283124935,
+     0.1448539965655126
+    ],
+    "n_GPE": [
+     -0.16532192543435184,
+     0.16208994612167352,
+     -0.033682220604472596,
+     -0.22675203879454978,
+     0.10749745461972429
+    ],
+    "n_DATE": [
+     -0.20241227866869835,
+     0.18830695073645942,
+     0.011944075768064449,
+     -0.2604961201904181,
+     0.09888746768421791
+    ],
+    "n_NORP": [
+     -0.11661647557717078,
+     0.1761348411551056,
+     0.07715032239062489,
+     -0.19946846037368854,
+     0.11058428722094171
+    ],
+    "n_WORK_OF_ART": [
+     0.004416888836535489,
+     -0.04613827895560748,
+     0.028838339533223088,
+     -0.0024925220348062313,
+     -0.03348794751458623
+    ],
+    "n_ORDINAL": [
+     -0.03416519412984148,
+     0.07762928459966617,
+     0.025215042511324306,
+     -0.0766567145439062,
+     0.051253025893021796
+    ],
+    "n_CARDINAL": [
+     -0.1140244458974266,
+     0.0821092299892418,
+     0.02394742291173667,
+     -0.1370093901304756,
+     0.04865638617492707
+    ]
+   }
+  },
+  "train": {
+   "questions": 85000,
+   "summaries": [
+    "mean",
+    "std",
+    "max",
+    "min",
+    "tail"
+   ],
+   "share_of_questions": {
+    "question word: what": 0.39114117647083263,
+    "question word: which": 0.2874823529412021,
+    "question word: who": 0.15321176470585302,
+    "question word: whom": 0.00663529411764701,
+    "question word: whose": 0.0068352941176470046,
+    "question word: when": 0.029611764705883274,
+    "question word: where": 0.025835294117647806,
+    "question word: why": 0.0004470588235294118,
+    "question word: how": 0.026329411764706653,
+    "question word: none": 0.07247058823528486,
+    "type: comparison": 0.19290588235290196,
+    "level: easy": 0.19881176470584166,
+    "level: medium": 0.6277411764713319,
+    "level: hard": 0.17344705882349504
+   },
+   "auc": {
+    "question word: what": [
+     0.473384205199286,
+     0.49455450639706255,
+     0.4850479994359235,
+     0.49435897359181435,
+     0.4783965602787633
+    ],
+    "question word: which": [
+     0.46374064018664346,
+     0.5398516011612304,
+     0.49527951030975065,
+     0.4477603743829123,
+     0.5170550715077259
+    ],
+    "question word: who": [
+     0.5130687293244279,
+     0.5034625871804538,
+     0.5065518990800246,
+     0.4864342249790688,
+     0.5099573911193493
+    ],
+    "question word: whom": [
+     0.44326993939595527,
+     0.5078267450205267,
+     0.41461379830592243,
+     0.4727816216672059,
+     0.46536437308344497
+    ],
+    "question word: whose": [
+     0.42493307346791337,
+     0.543189349804788,
+     0.49542276814901587,
+     0.40574676080437144,
+     0.5344005626878908
+    ],
+    "question word: when": [
+     0.535692631930883,
+     0.4211816252660744,
+     0.41762883384583105,
+     0.5518618490827725,
+     0.4401642681348369
+    ],
+    "question word: where": [
+     0.4997932963077644,
+     0.4687477177435441,
+     0.43694295069384553,
+     0.5197528938791883,
+     0.4660321680252857
+    ],
+    "question word: why": [
+     0.7106601217386349,
+     0.6658156154020559,
+     0.8332316366821576,
+     0.6201258395394101,
+     0.7602909783816666
+    ],
+    "question word: how": [
+     0.48855752357195786,
+     0.5828124241785596,
+     0.568160884752404,
+     0.47529220118656296,
+     0.5306495137634129
+    ],
+    "question word: none": [
+     0.6804942413782311,
+     0.3987494625807982,
+     0.5941589698353397,
+     0.6966058919676215,
+     0.5301477418921768
+    ],
+    "type: comparison": [
+     0.7001644168644321,
+     0.3791976123149995,
+     0.5656968038565341,
+     0.7109953008453656,
+     0.48668733744331727
+    ],
+    "level: easy": [
+     0.4710114930701081,
+     0.622916176551326,
+     0.6097164178073562,
+     0.3901555864211005,
+     0.5970400338405691
+    ],
+    "level: medium": [
+     0.5104658402304243,
+     0.434014746420726,
+     0.43512284500770965,
+     0.5549901549191611,
+     0.4446899734470115
+    ],
+    "level: hard": [
+     0.5151487477225684,
+     0.4709883380640728,
+     0.48384791084809664,
+     0.5324101255051378,
+     0.48233774953880987
+    ]
+   },
+   "spearman": {
+    "n_tokens": [
+     -0.24988508125153877,
+     0.30490328414988166,
+     0.11902565559941503,
+     -0.4477747642019987,
+     0.21645903844104525
+    ],
+    "n_words": [
+     -0.32654411885007295,
+     0.3139229777425924,
+     0.06064341420219467,
+     -0.4904527260780743,
+     0.20784177321810524
+    ],
+    "n_entities": [
+     -0.19182153322595344,
+     0.31545846076265693,
+     0.10771081471177378,
+     -0.368306601551251,
+     0.22623535206530998
+    ],
+    "n_PERSON": [
+     0.24634395190400343,
+     0.03914558300753582,
+     0.24017976236437494,
+     0.10492827183671179,
+     0.06003052691854826
+    ],
+    "n_ORG": [
+     -0.1342126402122057,
+     0.15458135017604738,
+     0.02164724122667069,
+     -0.195253844900062,
+     0.13169665412247586
+    ],
+    "n_GPE": [
+     -0.17197089771115798,
+     0.17287231661331248,
+     -0.030517028858726942,
+     -0.23055429560617377,
+     0.11774872805420405
+    ],
+    "n_DATE": [
+     -0.21621959151436823,
+     0.19845142405988775,
+     -0.01593643085411529,
+     -0.27915488011623624,
+     0.10105201505741394
+    ],
+    "n_NORP": [
+     -0.11829243832933932,
+     0.1569182984969949,
+     0.06130393429606096,
+     -0.20253036640226194,
+     0.09239060346829855
+    ],
+    "n_WORK_OF_ART": [
+     -0.0034162709904715155,
+     -0.03731799724981029,
+     0.03724009601828108,
+     -0.006858124566037297,
+     -0.02089718448434063
+    ],
+    "n_ORDINAL": [
+     -0.010911296777449269,
+     0.06137230879219593,
+     0.04178844459071578,
+     -0.04753303557072953,
+     0.03524929231222312
+    ],
+    "n_CARDINAL": [
+     -0.10281789897574582,
+     0.0751458217687781,
+     0.005028557408178305,
+     -0.12484939045719623,
+     0.054979381359010225
+    ]
+   }
+  }
+ },
+ "description": {
+  "rule": "pos:PUNCT & last third of the question",
+  "share_of_tokens": 0.06149766996405726,
+  "choosing_auc": 0.8636032338954974,
+  "held_out_auc": 0.8638858269397837,
+  "held_out_variance_explained": 0.09238431058714602,
+  "mean_when_true": 1.1820295143487873,
+  "mean_when_false": -0.12286680612879212,
+  "verdict": "clear",
+  "candidates": 123,
+  "tokens_choosing": 1077368,
+  "tokens_held_out": 1073374,
+  "runners_up": [
+   {
+    "rule": "punctuation & last third of the question",
+    "share_of_tokens": 0.06535373504482128,
+    "choosing_auc": 0.8516042902462551,
+    "held_out_auc": 0.8523837328915094,
+    "held_out_variance_explained": 0.0912012985633055,
+    "mean_when_true": 1.1353003141748355,
+    "mean_when_false": -0.12498294080192542
+   },
+   {
+    "rule": "pos:PUNCT & punctuation",
+    "share_of_tokens": 0.09854906118463834,
+    "choosing_auc": 0.8239214212034479,
+    "held_out_auc": 0.8246511226899057,
+    "held_out_variance_explained": 0.1146777456502055,
+    "mean_when_true": 1.0137303176872556,
+    "mean_when_false": -0.15810166459477737
+   },
+   {
+    "rule": "pos:PUNCT",
+    "share_of_tokens": 0.09862172923883009,
+    "choosing_auc": 0.8237657653870178,
+    "held_out_auc": 0.8245106473991822,
+    "held_out_variance_explained": 0.11464558554120508,
+    "mean_when_true": 1.0131498858804362,
+    "mean_when_false": -0.15813263002006409
+   },
+   {
+    "rule": "punctuation",
+    "share_of_tokens": 0.11133863872238381,
+    "choosing_auc": 0.8062855131366183,
+    "held_out_auc": 0.8072495356326557,
+    "held_out_variance_explained": 0.11309585202066175,
+    "mean_when_true": 0.9373089769000791,
+    "mean_when_false": -0.16539194211591118
+   }
+  ],
+  "most_variance": {
+   "rule": "pos:PUNCT & punctuation",
+   "share_of_tokens": 0.09854906118463834,
+   "choosing_auc": 0.8239214212034479,
+   "held_out_auc": 0.8246511226899057,
+   "held_out_variance_explained": 0.1146777456502055,
+   "mean_when_true": 1.0137303176872556,
+   "mean_when_false": -0.15810166459477737
+  },
+  "thresholds": {
+   "clear": 0.8,
+   "partial": 0.65,
+   "min_share": 0.01
+  },
+  "seed": 0,
+  "share_of_columns_as_strong": 0.036458333333333336,
+  "verdicts_of_all_columns": {
+   "clear": 339,
+   "partial": 427,
+   "no clear meaning": 2
+  }
+ }
+}

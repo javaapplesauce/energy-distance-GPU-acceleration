@@ -1,0 +1,1955 @@
+{
+ "name": "classifier-direction-no-special",
+ "encoder": "distilbert-base-uncased",
+ "max_seq_len": 128,
+ "z_transform": "mean and standard deviation of every column over the tokens of the test questions",
+ "special_tokens_included": false,
+ "sets": {
+  "test": {
+   "questions": 7405,
+   "tokens": 145065
+  },
+  "dev": {
+   "questions": 4358,
+   "tokens": 97579
+  },
+  "train": {
+   "questions": 85000,
+   "tokens": 1908098
+  }
+ },
+ "question_mix": {
+  "test": {
+   "questions": 7405,
+   "type": {
+    "bridge": 5918,
+    "comparison": 1487
+   },
+   "level": {
+    "hard": 7405
+   },
+   "type_by_level": {
+    "bridge / hard": 5918,
+    "comparison / hard": 1487
+   }
+  },
+  "dev": {
+   "questions": 4358,
+   "type": {
+    "bridge": 3501,
+    "comparison": 857
+   },
+   "level": {
+    "easy": 867,
+    "hard": 735,
+    "medium": 2756
+   },
+   "type_by_level": {
+    "bridge / easy": 684,
+    "bridge / hard": 576,
+    "bridge / medium": 2241,
+    "comparison / easy": 183,
+    "comparison / hard": 159,
+    "comparison / medium": 515
+   }
+  },
+  "train": {
+   "questions": 85000,
+   "type": {
+    "bridge": 68603,
+    "comparison": 16397
+   },
+   "level": {
+    "easy": 16899,
+    "hard": 14743,
+    "medium": 53358
+   },
+   "type_by_level": {
+    "bridge / easy": 13612,
+    "bridge / hard": 11731,
+    "bridge / medium": 43260,
+    "comparison / easy": 3287,
+    "comparison / hard": 3012,
+    "comparison / medium": 10098
+   }
+  }
+ },
+ "direction": {
+  "column": null,
+  "scale": 0.11743525659721775,
+  "largest_weights": [
+   [
+    163,
+    -0.05457292637080326
+   ],
+   [
+    539,
+    -0.05135675775906084
+   ],
+   [
+    179,
+    0.050302651901652874
+   ],
+   [
+    180,
+    0.048277274551106156
+   ],
+   [
+    151,
+    0.04355180591019479
+   ],
+   [
+    285,
+    -0.04300235223312672
+   ],
+   [
+    149,
+    0.04296997861931421
+   ],
+   [
+    123,
+    -0.042100322314837284
+   ],
+   [
+    87,
+    0.041220401418431155
+   ],
+   [
+    308,
+    -0.0411188783598982
+   ]
+  ]
+ },
+ "values": {
+  "mean": -0.030970763728432053,
+  "sd": 1.0225384859168565,
+  "min": -4.497406501057485,
+  "max": 4.33045231939841
+ },
+ "tokens": {
+  "highest": [
+   {
+    "z": 4.33045231939841,
+    "piece": "gu",
+    "set": "test",
+    "question_id": "5ae74fc45542997b22f6a6b4",
+    "position": 14,
+    "question": "What is the full name of the viral respiratory disease in which Yi [[Gu]]an's research helped to prevent the outbreak of?"
+   },
+   {
+    "z": 4.326366309261906,
+    "piece": "##shu",
+    "set": "train",
+    "question_id": "5ab7eea755429928e1fe3942",
+    "position": 8,
+    "question": "What do Larry Cohen and Wang Xiao[[shu]]ai have in common?"
+   },
+   {
+    "z": 4.311617392714586,
+    "piece": "shu",
+    "set": "train",
+    "question_id": "5ab58aec554299494045f006",
+    "position": 6,
+    "question": "Who is older, Wang [[Shu]]ang or Lionel Messi?"
+   },
+   {
+    "z": 4.288828611861058,
+    "piece": "##shu",
+    "set": "train",
+    "question_id": "5ae570295542990ba0bbb2ac",
+    "position": 14,
+    "question": "Who has more scope of profession, Gordon Wiles or Wang Xiao[[shu]]ai?"
+   },
+   {
+    "z": 4.268681306420207,
+    "piece": "##ju",
+    "set": "dev",
+    "question_id": "5a8b4c3f55429949d91db537",
+    "position": 8,
+    "question": "What country of origin does Angel Ce[[ju]]do and Dave Schultz have in common?"
+   },
+   {
+    "z": 4.221623305959926,
+    "piece": "##shu",
+    "set": "train",
+    "question_id": "5ac07059554299294b218fdd",
+    "position": 7,
+    "question": "Are Patrick Tam and Wang Xiao[[shu]]ai both film directors?"
+   },
+   {
+    "z": 4.165392707256625,
+    "piece": "##shu",
+    "set": "train",
+    "question_id": "5ae527115542990ba0bbb1d5",
+    "position": 8,
+    "question": "Pupi Avati and Wang Xiao[[shu]]ai, have which occupations in common?"
+   },
+   {
+    "z": 4.150459755800443,
+    "piece": "gu",
+    "set": "dev",
+    "question_id": "5a8b63bf55429949d91db58d",
+    "position": 2,
+    "question": "Yi [[Gu]]an's research on the viral respiratory disease allowed the Chinese government to successfully avert which outbreak?"
+   },
+   {
+    "z": 4.099976362841205,
+    "piece": "##you",
+    "set": "train",
+    "question_id": "5ab2e3115542991669774123",
+    "position": 4,
+    "question": "Between Dennis De[[You]]ng and Justin Hayward who has more diverse job experience?"
+   },
+   {
+    "z": 4.082209309124379,
+    "piece": "##shu",
+    "set": "train",
+    "question_id": "5a77e4765542995d83181322",
+    "position": 12,
+    "question": "Which film director is younger, Del Lord or Wang Xiao[[shu]]ai?"
+   },
+   {
+    "z": 4.0658493502820425,
+    "piece": "xiao",
+    "set": "train",
+    "question_id": "5ab7eea755429928e1fe3942",
+    "position": 7,
+    "question": "What do Larry Cohen and Wang [[Xiao]]shuai have in common?"
+   },
+   {
+    "z": 4.040030193479831,
+    "piece": "yi",
+    "set": "train",
+    "question_id": "5a81285f55429903bc27b936",
+    "position": 12,
+    "question": "What profession is practiced by both Craig Serling and Zhang [[Yi]]mou?"
+   },
+   {
+    "z": 4.036721364176287,
+    "piece": "shu",
+    "set": "train",
+    "question_id": "5a7b658755429927d897bfab",
+    "position": 11,
+    "question": "Who was born first, Chanda Rubin or Peng [[Shu]]ai?"
+   },
+   {
+    "z": 4.017345412556492,
+    "piece": "lou",
+    "set": "train",
+    "question_id": "5a7650a45542992d0ec060a1",
+    "position": 14,
+    "question": "Who is older, Claudie Haigner\u00e9 or Jean-[[Lou]]p Chr\u00e9tien?"
+   },
+   {
+    "z": 4.013631460936583,
+    "piece": "yi",
+    "set": "train",
+    "question_id": "5a87b3265542993e715abfd7",
+    "position": 7,
+    "question": "Do Mrinal Sen and Zhang [[Yi]]mou share the same nationality?"
+   },
+   {
+    "z": 4.01084948666824,
+    "piece": "##shu",
+    "set": "train",
+    "question_id": "5add20ac5542990d50227df8",
+    "position": 5,
+    "question": "Were both Wang Xiao[[shu]]ai and Justin Reardon producers?"
+   },
+   {
+    "z": 4.006670151296286,
+    "piece": "##shu",
+    "set": "train",
+    "question_id": "5a77e92755429949eeb29fa2",
+    "position": 10,
+    "question": "Was Erich von Stroheim or Wang Xiao[[shu]]ai born first?"
+   },
+   {
+    "z": 3.9929256884812916,
+    "piece": "##shu",
+    "set": "dev",
+    "question_id": "5abd601055429933744ab79f",
+    "position": 4,
+    "question": "Are Guang[[shu]]i and Yixing in the same country?"
+   },
+   {
+    "z": 3.959807988389878,
+    "piece": "kai",
+    "set": "train",
+    "question_id": "5add114a5542994734353825",
+    "position": 5,
+    "question": "Donald Crisp and Chen [[Kai]]ge, are in which shared professional industry?"
+   },
+   {
+    "z": 3.9498416184377985,
+    "piece": "chi",
+    "set": "train",
+    "question_id": "5ae7ebed5542994a481bbe2a",
+    "position": 2,
+    "question": "Raymond [[Chi]]ao is a faculty member in the physics department of the college that is located in what California county?"
+   },
+   {
+    "z": 3.9299029595085146,
+    "piece": "##ies",
+    "set": "train",
+    "question_id": "5a76df715542994aec3b718f",
+    "position": 3,
+    "question": "Matt Th[[ies]]sen and Lowell George, both are Americans of which common occupation?"
+   },
+   {
+    "z": 3.926400099766903,
+    "piece": "##shu",
+    "set": "train",
+    "question_id": "5a829ed255429954d2e2eb80",
+    "position": 4,
+    "question": "Between Wang Xiao[[shu]]ai and John English, who co-directed \"Drums of Fu Machu\"?"
+   },
+   {
+    "z": 3.924269054786169,
+    "piece": "##zh",
+    "set": "train",
+    "question_id": "5a7c77f45542990527d554b8",
+    "position": 10,
+    "question": "Who was born first out of Tian Zhuang[[zh]]uang and Anthony Mann?"
+   },
+   {
+    "z": 3.9127813595638767,
+    "piece": "##ig",
+    "set": "train",
+    "question_id": "5ab3f5215542992ade7c6ef5",
+    "position": 2,
+    "question": "Dr[[ig]]gers is a surname, it arrives from Celtic descent, and is thought to be a name given to \"Dredge Diggers\", Driggers can be found in descendants of tri-racial isolate groups such as the Brass Ankles, Lumbee, and which term traditionally applied to one of numerous \"tri-racial isolate\" groups of the Southeastern United States?"
+   },
+   {
+    "z": 3.8956323437308997,
+    "piece": "##shu",
+    "set": "train",
+    "question_id": "5a8544d55542997b5ce3ffdc",
+    "position": 5,
+    "question": "Are both Wang Xiao[[shu]]ai and Jean-Luc Godard a film director?"
+   },
+   {
+    "z": 3.8928968147864946,
+    "piece": "fang",
+    "set": "train",
+    "question_id": "5abdb12e55429965af743dcb",
+    "position": 2,
+    "question": "Li [[Fang]]hua is an editor of what peer reviewed journal of physics?"
+   },
+   {
+    "z": 3.892743166088238,
+    "piece": "jo",
+    "set": "train",
+    "question_id": "5a77be675542997042120b0f",
+    "position": 12,
+    "question": "Who was born first, Antonius Divitis or [[Jo]]squin des Prez?"
+   },
+   {
+    "z": 3.873701296480315,
+    "piece": "##ig",
+    "set": "train",
+    "question_id": "5ab3f5215542992ade7c6ef5",
+    "position": 31,
+    "question": "Driggers is a surname, it arrives from Celtic descent, and is thought to be a name given to \"Dredge Diggers\", Dr[[ig]]gers can be found in descendants of tri-racial isolate groups such as the Brass Ankles, Lumbee, and which term traditionally applied to one of numerous \"tri-racial isolate\" groups of the Southeastern United States?"
+   },
+   {
+    "z": 3.859198610773735,
+    "piece": "##ich",
+    "set": "train",
+    "question_id": "5ab8a1a155429919ba4e233a",
+    "position": 8,
+    "question": "Billy on the Street with Billy E[[ich]]ner is an American comedy game show hosted by Billy Eichner, is an American comedian, actor, writer, and television personality, he's known for playing Craig Middlebrooks, on which comedy sitcom?"
+   },
+   {
+    "z": 3.848240588579356,
+    "piece": "xiao",
+    "set": "train",
+    "question_id": "5ae570295542990ba0bbb2ac",
+    "position": 13,
+    "question": "Who has more scope of profession, Gordon Wiles or Wang [[Xiao]]shuai?"
+   }
+  ],
+  "lowest": [
+   {
+    "z": -4.497406501057485,
+    "piece": "the",
+    "set": "train",
+    "question_id": "5a8630315542991e771815b0",
+    "position": 9,
+    "question": "The 26th Battalion was an infantry battalion of [[the]] Australian Army, the battalion fought at Gallipoli in the latter stages of that campaign, what is the title of the campaign of the First World War that took place on the Gallipoli peninsula (Gelibolu in modern Turkey) in the Ottoman Empire between 25 April 1915 and 9 January 1916?"
+   },
+   {
+    "z": -4.4053848018650275,
+    "piece": "the",
+    "set": "train",
+    "question_id": "5adc355655429944faac2462",
+    "position": 16,
+    "question": "Paulo Sevciuc, is a Brazilian former volleyball player who competed in [[the]] 1972 Summer Olympics, and played on the team which won a silver medal at which event, were held in Winnipeg, Manitoba, Canada, from July 23 to August 6, 1967?"
+   },
+   {
+    "z": -4.313863469252875,
+    "piece": "the",
+    "set": "train",
+    "question_id": "5ac1992e55429964131be24c",
+    "position": 12,
+    "question": "Which of the following tennis players captured the singles title at [[the]] 2003 French Open: Mary Joe Fern\u00e1ndez or Juan Carlos Ferrero?"
+   },
+   {
+    "z": -4.2159378260892515,
+    "piece": "the",
+    "set": "train",
+    "question_id": "5a7be8435542996dd594b842",
+    "position": 2,
+    "question": "At [[the]] 2008 french open Katarina Srebotnik defeated an American professional tennis player who was born on what date?"
+   },
+   {
+    "z": -4.165423962792853,
+    "piece": "the",
+    "set": "train",
+    "question_id": "5a751c7755429916b0164268",
+    "position": 20,
+    "question": "Vivian Anderson was an infielder who played in which women's professional baseball league, during [[the]] 1944 season?"
+   },
+   {
+    "z": -4.165122164750861,
+    "piece": "the",
+    "set": "train",
+    "question_id": "5adfaccd55429942ec259ae9",
+    "position": 21,
+    "question": "How many Grand Slam singles titles did the tennis player, who defeated Hana Mandl\u00edkov\u00e1, during [[the]] 1988 Australian Open \u2013 Women's Singles, win?"
+   },
+   {
+    "z": -4.163661111808294,
+    "piece": "world",
+    "set": "train",
+    "question_id": "5a8630315542991e771815b0",
+    "position": 38,
+    "question": "The 26th Battalion was an infantry battalion of the Australian Army, the battalion fought at Gallipoli in the latter stages of that campaign, what is the title of the campaign of the First [[World]] War that took place on the Gallipoli peninsula (Gelibolu in modern Turkey) in the Ottoman Empire between 25 April 1915 and 9 January 1916?"
+   },
+   {
+    "z": -4.138669145700647,
+    "piece": "the",
+    "set": "train",
+    "question_id": "5ab3ff2855429976abd1bd1e",
+    "position": 20,
+    "question": "Ray Shaw (born 27 April 1954) is a former Australian rules footballer who played for Collingwood in [[the]] Victorian Football League (VFL), his two sons also played for Collingwood, one son is Heath Shaw,   a professional Australian rules footballer playing for the Greater Western Sydney Giants in which organization?"
+   },
+   {
+    "z": -4.135591141134092,
+    "piece": "the",
+    "set": "train",
+    "question_id": "5add5d655542992ae4cec526",
+    "position": 13,
+    "question": "How many Grand Slam titles were won by the defending champion of [[the]] 1981 US Open - Women's Doubles?"
+   },
+   {
+    "z": -4.132820491841466,
+    "piece": "the",
+    "set": "train",
+    "question_id": "5a8630315542991e771815b0",
+    "position": 59,
+    "question": "The 26th Battalion was an infantry battalion of the Australian Army, the battalion fought at Gallipoli in the latter stages of that campaign, what is the title of the campaign of the First World War that took place on the Gallipoli peninsula (Gelibolu in modern Turkey) in [[the]] Ottoman Empire between 25 April 1915 and 9 January 1916?"
+   },
+   {
+    "z": -4.122455709496725,
+    "piece": "tournament",
+    "set": "train",
+    "question_id": "5a77d7255542995d83181304",
+    "position": 14,
+    "question": "The 2012 Aircel Chennai Open was a 2012 ATP World Tour tennis [[tournament]], played on outdoor hard courts, doubles title went to the Indo-Serb pair of Janko Tipsarevi\u0107, and which Indian professional tennis player, born on 17 June 1973?"
+   },
+   {
+    "z": -4.109913466360621,
+    "piece": "the",
+    "set": "train",
+    "question_id": "5a76257e554299109176e665",
+    "position": 10,
+    "question": "Who did Dimitri Lauwers play for in [[the]] 37th men's European Basketball Championship, held by FIBA Europe?"
+   },
+   {
+    "z": -4.1004006443282375,
+    "piece": "the",
+    "set": "dev",
+    "question_id": "5ab305bf55429976abd1bc29",
+    "position": 25,
+    "question": "Alan Rait (9 November 1908 \u2013 24 March 1965) was an Australian rules footballer who played for Footscray in [[the]] Victorian Football League (VFL), and also played with which Australian rules football club which last played in the Tasmanian State League, nicknamed \"The Demons\"?"
+   },
+   {
+    "z": -4.09877041803894,
+    "piece": "the",
+    "set": "train",
+    "question_id": "5a776f8455429972597f1533",
+    "position": 6,
+    "question": "Which team that participated in [[the]] 1922 SAFL Grand Final has the home base located in an inner-western suburb of Adelaide?"
+   },
+   {
+    "z": -4.075795301640566,
+    "piece": "war",
+    "set": "train",
+    "question_id": "5adc263555429944faac243f",
+    "position": 19,
+    "question": "Josef \"Pips\" Priller, was a German military aviator in the Luftwaffe during World [[War]] II, a fighter ace credited with 101 enemy aircraft shot down in 307 combat missions, all of his victories were claimed over which location, including 11 four-engine bombers and at least 68 Supermarine Spitfire fighters, a British single-seat fighter aircraft that was used by the Royal Air Force and many other Allied countries before, during and after World War II?"
+   },
+   {
+    "z": -4.053464478133582,
+    "piece": "the",
+    "set": "train",
+    "question_id": "5ab2b46c5542992953946832",
+    "position": 10,
+    "question": "What was the nationality of the defending champion at [[the]] Men's Singles tournament of the 2013 BWF World Championships?"
+   },
+   {
+    "z": -4.052289677836042,
+    "piece": "tournament",
+    "set": "train",
+    "question_id": "5a8d776f554299441c6b9fec",
+    "position": 8,
+    "question": "The 1994 US Open was a tennis [[tournament]] played at the USTA National Tennis Center in a city that is the most populous city in the United States, that had a 2016 population of 8,537,673, that was distributed over a land area of what size?"
+   },
+   {
+    "z": -4.046149597958709,
+    "piece": "tennis",
+    "set": "train",
+    "question_id": "5a77d7255542995d83181304",
+    "position": 13,
+    "question": "The 2012 Aircel Chennai Open was a 2012 ATP World Tour [[tennis]] tournament, played on outdoor hard courts, doubles title went to the Indo-Serb pair of Janko Tipsarevi\u0107, and which Indian professional tennis player, born on 17 June 1973?"
+   },
+   {
+    "z": -4.020919546883229,
+    "piece": "in",
+    "set": "train",
+    "question_id": "5adc355655429944faac2462",
+    "position": 15,
+    "question": "Paulo Sevciuc, is a Brazilian former volleyball player who competed [[in]] the 1972 Summer Olympics, and played on the team which won a silver medal at which event, were held in Winnipeg, Manitoba, Canada, from July 23 to August 6, 1967?"
+   },
+   {
+    "z": -4.0090361728347474,
+    "piece": "the",
+    "set": "train",
+    "question_id": "5a775c9b5542994aec3b72ae",
+    "position": 12,
+    "question": "Which round spectacle wearing basketball player played with the Lakers during [[the]] 1947-48 National Basketball League championship ?"
+   },
+   {
+    "z": -4.00346848511033,
+    "piece": "the",
+    "set": "train",
+    "question_id": "5a74562855429979e288290a",
+    "position": 18,
+    "question": "What professional road bicycle racer from the country known informally as Holland, won one stage in [[the]] 1954 Tour de France?"
+   },
+   {
+    "z": -4.001904376319163,
+    "piece": "the",
+    "set": "train",
+    "question_id": "5ab94d8a5542996be2020471",
+    "position": 11,
+    "question": "What is the full name for the team that won [[the]] 1990/1991 Eredivisie football championship?"
+   },
+   {
+    "z": -4.001558746237802,
+    "piece": "beauty",
+    "set": "train",
+    "question_id": "5ac2cda7554299657fa2906f",
+    "position": 6,
+    "question": "Leighton Jordan is an American [[beauty]] pageant titleholder from a city located in this county in Georgia?"
+   },
+   {
+    "z": -3.990084137626059,
+    "piece": "the",
+    "set": "train",
+    "question_id": "5a8dd8c1554299068b959e02",
+    "position": 17,
+    "question": "What team is nicknamed El Alma Argentina and was one of three teams to compete in [[the]] 1935 South American Basketball Championship?"
+   },
+   {
+    "z": -3.9892013274151874,
+    "piece": "miss",
+    "set": "train",
+    "question_id": "5ac028835542996f0d89cb41",
+    "position": 10,
+    "question": "In what city was the Miss Universe pageant that [[Miss]] Ecuador 1969 competed in?"
+   },
+   {
+    "z": -3.985879810010649,
+    "piece": "miss",
+    "set": "train",
+    "question_id": "5adfbaca55429942ec259b1f",
+    "position": 12,
+    "question": "What is the 2010 census population of the town at which  [[Miss]] America 2007 was held?"
+   },
+   {
+    "z": -3.9829379058946515,
+    "piece": "open",
+    "set": "train",
+    "question_id": "5ac1992e55429964131be24c",
+    "position": 15,
+    "question": "Which of the following tennis players captured the singles title at the 2003 French [[Open]]: Mary Joe Fern\u00e1ndez or Juan Carlos Ferrero?"
+   },
+   {
+    "z": -3.9820504281161018,
+    "piece": "the",
+    "set": "train",
+    "question_id": "5abbca545542992ccd8e7fa2",
+    "position": 17,
+    "question": "What nationality was the woman who was first-seeded and won the singles title in [[The]] 1997 Porsche Tennis Grand Prix?"
+   },
+   {
+    "z": -3.97235323681581,
+    "piece": "the",
+    "set": "train",
+    "question_id": "5a7fab2f55429969796c1b19",
+    "position": 11,
+    "question": "The athlete that defeated Martina Hingis in the [[The]] 1999 Italian Open current holds what WTA singles rating?"
+   },
+   {
+    "z": -3.969988807058537,
+    "piece": "open",
+    "set": "train",
+    "question_id": "5a7fab595542994857a767b1",
+    "position": 14,
+    "question": "Who won one women's grand slam singles title at the US [[Open]] in 1990, Brian Gottfried or Gabriela Sabatini?"
+   }
+  ]
+ },
+ "word_pieces": {
+  "min_count": 20,
+  "pieces": 8573,
+  "highest": [
+   {
+    "piece": "##zh",
+    "mean_z": 2.9649225140500217,
+    "count": 59
+   },
+   {
+    "piece": "yue",
+    "mean_z": 2.9142245120393477,
+    "count": 28
+   },
+   {
+    "piece": "##shu",
+    "mean_z": 2.8506275859158765,
+    "count": 43
+   },
+   {
+    "piece": "##eis",
+    "mean_z": 2.6443943960334577,
+    "count": 33
+   },
+   {
+    "piece": "yi",
+    "mean_z": 2.64065948291288,
+    "count": 60
+   },
+   {
+    "piece": "##lick",
+    "mean_z": 2.59137525372286,
+    "count": 22
+   },
+   {
+    "piece": "ping",
+    "mean_z": 2.566044970061803,
+    "count": 26
+   },
+   {
+    "piece": "gel",
+    "mean_z": 2.5420409172170984,
+    "count": 44
+   },
+   {
+    "piece": "sis",
+    "mean_z": 2.503871975396242,
+    "count": 32
+   },
+   {
+    "piece": "hug",
+    "mean_z": 2.497894229577285,
+    "count": 21
+   },
+   {
+    "piece": "liu",
+    "mean_z": 2.4969596305598576,
+    "count": 24
+   },
+   {
+    "piece": "xu",
+    "mean_z": 2.48044421020411,
+    "count": 21
+   },
+   {
+    "piece": "##aud",
+    "mean_z": 2.436942502515673,
+    "count": 37
+   },
+   {
+    "piece": "wen",
+    "mean_z": 2.435652929695299,
+    "count": 42
+   },
+   {
+    "piece": "##cks",
+    "mean_z": 2.427055046675599,
+    "count": 24
+   },
+   {
+    "piece": "mei",
+    "mean_z": 2.4232903765510856,
+    "count": 49
+   },
+   {
+    "piece": "jing",
+    "mean_z": 2.4197469359193384,
+    "count": 24
+   },
+   {
+    "piece": "zhu",
+    "mean_z": 2.4132637684232203,
+    "count": 30
+   },
+   {
+    "piece": "shen",
+    "mean_z": 2.39197664564149,
+    "count": 20
+   },
+   {
+    "piece": "##cker",
+    "mean_z": 2.388600945189601,
+    "count": 39
+   },
+   {
+    "piece": "tian",
+    "mean_z": 2.3880102828376275,
+    "count": 21
+   },
+   {
+    "piece": "gui",
+    "mean_z": 2.3787781857807713,
+    "count": 68
+   },
+   {
+    "piece": "dug",
+    "mean_z": 2.377910046997777,
+    "count": 31
+   },
+   {
+    "piece": "wei",
+    "mean_z": 2.375739954002882,
+    "count": 122
+   },
+   {
+    "piece": "hs",
+    "mean_z": 2.374902314269962,
+    "count": 28
+   },
+   {
+    "piece": "##chua",
+    "mean_z": 2.3719684469903277,
+    "count": 21
+   },
+   {
+    "piece": "##lho",
+    "mean_z": 2.3693593348359214,
+    "count": 20
+   },
+   {
+    "piece": "##els",
+    "mean_z": 2.365274992294208,
+    "count": 43
+   },
+   {
+    "piece": "jo",
+    "mean_z": 2.347237786686887,
+    "count": 275
+   },
+   {
+    "piece": "##uil",
+    "mean_z": 2.332010228821935,
+    "count": 38
+   }
+  ],
+  "lowest": [
+   {
+    "piece": ")",
+    "mean_z": -3.044866028781444,
+    "count": 2860
+   },
+   {
+    "piece": "ufc",
+    "mean_z": -2.686956309140979,
+    "count": 93
+   },
+   {
+    "piece": "pageant",
+    "mean_z": -2.660462163731473,
+    "count": 79
+   },
+   {
+    "piece": "slam",
+    "mean_z": -2.359022506649633,
+    "count": 74
+   },
+   {
+    "piece": "tennis",
+    "mean_z": -2.2638740767629146,
+    "count": 351
+   },
+   {
+    "piece": "middleweight",
+    "mean_z": -2.232855969381999,
+    "count": 45
+   },
+   {
+    "piece": "mma",
+    "mean_z": -2.1819134515298333,
+    "count": 37
+   },
+   {
+    "piece": "draft",
+    "mean_z": -2.1672406512358937,
+    "count": 288
+   },
+   {
+    "piece": "champion",
+    "mean_z": -2.145071626690075,
+    "count": 279
+   },
+   {
+    "piece": "boxing",
+    "mean_z": -2.1337760999673914,
+    "count": 127
+   },
+   {
+    "piece": "welterweight",
+    "mean_z": -2.1218092717956227,
+    "count": 28
+   },
+   {
+    "piece": "register",
+    "mean_z": -2.0378631477447815,
+    "count": 34
+   },
+   {
+    "piece": "heavyweight",
+    "mean_z": -2.032526240607717,
+    "count": 89
+   },
+   {
+    "piece": "uefa",
+    "mean_z": -2.0294576389126227,
+    "count": 67
+   },
+   {
+    "piece": "tournament",
+    "mean_z": -1.993792269028196,
+    "count": 205
+   },
+   {
+    "piece": "eurovision",
+    "mean_z": -1.9801441760762573,
+    "count": 31
+   },
+   {
+    "piece": "confederate",
+    "mean_z": -1.9520763794791087,
+    "count": 39
+   },
+   {
+    "piece": "nba",
+    "mean_z": -1.9382750923577696,
+    "count": 470
+   },
+   {
+    "piece": "archaeological",
+    "mean_z": -1.9034002497146711,
+    "count": 26
+   },
+   {
+    "piece": "afl",
+    "mean_z": -1.8943180756315494,
+    "count": 49
+   },
+   {
+    "piece": "snooker",
+    "mean_z": -1.8710221674212748,
+    "count": 22
+   },
+   {
+    "piece": "finals",
+    "mean_z": -1.8671983627979054,
+    "count": 60
+   },
+   {
+    "piece": "fighter",
+    "mean_z": -1.861942737334245,
+    "count": 198
+   },
+   {
+    "piece": "vfl",
+    "mean_z": -1.8476280104488059,
+    "count": 26
+   },
+   {
+    "piece": "championship",
+    "mean_z": -1.845694387420121,
+    "count": 467
+   },
+   {
+    "piece": "contest",
+    "mean_z": -1.8239348209884498,
+    "count": 73
+   },
+   {
+    "piece": "boxer",
+    "mean_z": -1.8199792495220002,
+    "count": 297
+   },
+   {
+    "piece": "wales",
+    "mean_z": -1.7856148891390677,
+    "count": 230
+   },
+   {
+    "piece": "historic",
+    "mean_z": -1.78050811094133,
+    "count": 334
+   },
+   {
+    "piece": "australia",
+    "mean_z": -1.7632822663010406,
+    "count": 525
+   }
+  ]
+ },
+ "probes": {
+  "share_of_tokens": {
+   "pos:ADJ": 0.050473743480262845,
+   "pos:ADP": 0.10096608519336536,
+   "pos:ADV": 0.011608086883497556,
+   "pos:AUX": 0.04531273393096602,
+   "pos:CCONJ": 0.024746343354974328,
+   "pos:DET": 0.09439253987733306,
+   "pos:INTJ": 0.0001897019726215415,
+   "pos:NOUN": 0.16196642833005895,
+   "pos:NUM": 0.02116432375429991,
+   "pos:PART": 0.010420124775537647,
+   "pos:PRON": 0.04890498255960271,
+   "pos:PROPN": 0.2509966327876634,
+   "pos:PUNCT": 0.09861805832634293,
+   "pos:SCONJ": 0.006515425839080771,
+   "pos:SYM": 0.0006876696507531111,
+   "pos:VERB": 0.07271304507957964,
+   "pos:X": 0.00032407420322846676,
+   "entity": 0.2935028934167294,
+   "entity:CARDINAL": 0.005613411557498687,
+   "entity:DATE": 0.026473654208622494,
+   "entity:EVENT": 0.003973047441301991,
+   "entity:FAC": 0.006117888617043306,
+   "entity:GPE": 0.02678377973739324,
+   "entity:LANGUAGE": 0.0006304800854774927,
+   "entity:LAW": 0.000908988618811602,
+   "entity:LOC": 0.0048936599554940145,
+   "entity:MONEY": 0.00027711366588833026,
+   "entity:NORP": 0.015079911955958081,
+   "entity:ORDINAL": 0.004272943942137271,
+   "entity:ORG": 0.06907941538338552,
+   "entity:PERCENT": 0.00011856373288846344,
+   "entity:PERSON": 0.10597365932362904,
+   "entity:PRODUCT": 0.002150420645526246,
+   "entity:QUANTITY": 0.001002444737676637,
+   "entity:TIME": 0.0004263644825832195,
+   "entity:WORK_OF_ART": 0.019727145329366806,
+   "capitalised": 0.3075775708998016,
+   "function word": 0.3539192520487666,
+   "punctuation": 0.11140155351088049,
+   "number": 0.027864337052030747,
+   "question word": 0.05234054107849949,
+   "continuation piece": 0.08131891226407828
+  },
+  "auc": {
+   "pos:ADJ": 0.4503315924986009,
+   "pos:ADP": 0.3932991870806956,
+   "pos:ADV": 0.5743655739226939,
+   "pos:AUX": 0.3907436747942512,
+   "pos:CCONJ": 0.7114453134831102,
+   "pos:DET": 0.22792401062473455,
+   "pos:INTJ": 0.7988091537608284,
+   "pos:NOUN": 0.4487967943949936,
+   "pos:NUM": 0.43427282849266435,
+   "pos:PART": 0.5205367686632985,
+   "pos:PRON": 0.5083280032371393,
+   "pos:PROPN": 0.7580393506249746,
+   "pos:PUNCT": 0.4570136175318484,
+   "pos:SCONJ": 0.6467689300168001,
+   "pos:SYM": 0.3982678274421976,
+   "pos:VERB": 0.4428384521996756,
+   "pos:X": 0.6051540137762222,
+   "entity": 0.6789753203329059,
+   "entity:CARDINAL": 0.5406180955766196,
+   "entity:DATE": 0.370371237275294,
+   "entity:EVENT": 0.23450248089185957,
+   "entity:FAC": 0.5016626281334168,
+   "entity:GPE": 0.4967074073569015,
+   "entity:LANGUAGE": 0.5190204311952686,
+   "entity:LAW": 0.419836091977888,
+   "entity:LOC": 0.4676667063430513,
+   "entity:MONEY": 0.49768626137995925,
+   "entity:NORP": 0.40274453788612935,
+   "entity:ORDINAL": 0.4230980600175799,
+   "entity:ORG": 0.5475907417475973,
+   "entity:PERCENT": 0.542715277525327,
+   "entity:PERSON": 0.8925943373763168,
+   "entity:PRODUCT": 0.6054352000077978,
+   "entity:QUANTITY": 0.5330250396098187,
+   "entity:TIME": 0.5720517648585963,
+   "entity:WORK_OF_ART": 0.6443827131048353,
+   "capitalised": 0.7338028615882197,
+   "function word": 0.3722386053068051,
+   "punctuation": 0.44592698224354294,
+   "number": 0.43201379982243127,
+   "question word": 0.4571895866744083,
+   "continuation piece": 0.8325039568606267
+  },
+  "spearman": {
+   "relative position": -0.0030054584833217636,
+   "rarity": 0.3710455200741681
+  },
+  "share_of_columns_as_strong": {
+   "pos:ADJ": 0.4557291666666667,
+   "pos:ADP": 0.2513020833333333,
+   "pos:ADV": 0.3541666666666667,
+   "pos:AUX": 0.3841145833333333,
+   "pos:CCONJ": 0.203125,
+   "pos:DET": 0.0078125,
+   "pos:INTJ": 0.0013020833333333333,
+   "pos:NOUN": 0.4739583333333333,
+   "pos:NUM": 0.47265625,
+   "pos:PART": 0.8606770833333334,
+   "pos:PRON": 0.9375,
+   "pos:PROPN": 0.0026041666666666665,
+   "pos:PUNCT": 0.8229166666666666,
+   "pos:SCONJ": 0.33203125,
+   "pos:SYM": 0.5169270833333334,
+   "pos:VERB": 0.4427083333333333,
+   "pos:X": 0.3333333333333333,
+   "entity": 0.014322916666666666,
+   "entity:CARDINAL": 0.6158854166666666,
+   "entity:DATE": 0.13411458333333334,
+   "entity:EVENT": 0.0026041666666666665,
+   "entity:FAC": 0.9856770833333334,
+   "entity:GPE": 0.96875,
+   "entity:LANGUAGE": 0.9348958333333334,
+   "entity:LAW": 0.18229166666666666,
+   "entity:LOC": 0.6796875,
+   "entity:MONEY": 0.984375,
+   "entity:NORP": 0.45703125,
+   "entity:ORDINAL": 0.5911458333333334,
+   "entity:ORG": 0.4127604166666667,
+   "entity:PERCENT": 0.765625,
+   "entity:PERSON": 0.0,
+   "entity:PRODUCT": 0.109375,
+   "entity:QUANTITY": 0.7916666666666666,
+   "entity:TIME": 0.484375,
+   "entity:WORK_OF_ART": 0.059895833333333336,
+   "capitalised": 0.006510416666666667,
+   "function word": 0.14713541666666666,
+   "punctuation": 0.7395833333333334,
+   "number": 0.4127604166666667,
+   "question word": 0.8268229166666666,
+   "continuation piece": 0.0
+  }
+ },
+ "questions": {
+  "all": {
+   "questions": 96763,
+   "summaries": [
+    "mean",
+    "std",
+    "max",
+    "min",
+    "tail"
+   ],
+   "share_of_questions": {
+    "question word: what": 0.39330115850051733,
+    "question word: which": 0.2844579022972927,
+    "question word: who": 0.15215526595911547,
+    "question word: whom": 0.00668644006490078,
+    "question word: whose": 0.0068414579953080595,
+    "question word: when": 0.029453406777383208,
+    "question word: where": 0.02628070646838089,
+    "question word: why": 0.0005167264346909455,
+    "question word: how": 0.027303824809068934,
+    "question word: none": 0.07300311069314194,
+    "type: comparison": 0.1936794022508508,
+    "level: easy": 0.18360323677438442,
+    "level: medium": 0.579911743124675,
+    "level: hard": 0.2364850201006188
+   },
+   "auc": {
+    "question word: what": [
+     0.42574868988217435,
+     0.46624705424385604,
+     0.4354925462881601,
+     0.497336196574054,
+     0.452017430876817
+    ],
+    "question word: which": [
+     0.4643137754466888,
+     0.5672662854203822,
+     0.5003727303306561,
+     0.41050055857825263,
+     0.5279676084169286
+    ],
+    "question word: who": [
+     0.544520368466629,
+     0.5509303931072598,
+     0.5698947143467471,
+     0.48826420040247215,
+     0.5466117783122776
+    ],
+    "question word: whom": [
+     0.5144586770249215,
+     0.6209729398331987,
+     0.5573819852402716,
+     0.4746704185302111,
+     0.49524569037297345
+    ],
+    "question word: whose": [
+     0.5250128413174068,
+     0.4924368970950785,
+     0.5338533562577715,
+     0.5048902320824287,
+     0.4796961709249059
+    ],
+    "question word: when": [
+     0.4173552434961735,
+     0.4702608928270865,
+     0.4097199423654704,
+     0.4723383306797015,
+     0.449350808260202
+    ],
+    "question word: where": [
+     0.45286945663853634,
+     0.46170732223418004,
+     0.43635622879760416,
+     0.5115080559191918,
+     0.4452836827455058
+    ],
+    "question word: why": [
+     0.580963055638849,
+     0.3900602814513044,
+     0.4363824925294428,
+     0.6018237465490679,
+     0.49652497595979855
+    ],
+    "question word: how": [
+     0.509207016696283,
+     0.5023367692790895,
+     0.4802896521953343,
+     0.5093539738710396,
+     0.44874521933252265
+    ],
+    "question word: none": [
+     0.8288436562979974,
+     0.3354592336605007,
+     0.6544837118647356,
+     0.8058307228452243,
+     0.5609441516541979
+    ],
+    "type: comparison": [
+     0.8521339244400974,
+     0.39965755008064496,
+     0.6710033814274139,
+     0.7904532958898548,
+     0.5691919680511183
+    ],
+    "level: easy": [
+     0.49806993384557197,
+     0.599977847830042,
+     0.572796883343015,
+     0.3655758820099831,
+     0.5973412520958495
+    ],
+    "level: medium": [
+     0.4951313686198811,
+     0.464371696264148,
+     0.4712125520706362,
+     0.5529667461683253,
+     0.4581417823468639
+    ],
+    "level: hard": [
+     0.5081710903569844,
+     0.46507290765924186,
+     0.47840759759498785,
+     0.5401296249339375,
+     0.4756671919094286
+    ]
+   },
+   "spearman": {
+    "n_tokens": [
+     -0.23127403985834832,
+     0.3499368311115039,
+     0.09516773365522664,
+     -0.5418718730997726,
+     0.1975783004444296
+    ],
+    "n_words": [
+     -0.34645548052808767,
+     0.25203491646749454,
+     -0.036002688709305626,
+     -0.5470115615909664,
+     0.11317621855447049
+    ],
+    "n_entities": [
+     -0.15137954274756915,
+     0.3294656495609449,
+     0.12856204635656682,
+     -0.4039518133094004,
+     0.2731617476218018
+    ],
+    "n_PERSON": [
+     0.37408590180890916,
+     0.3502552352028445,
+     0.5378272614141191,
+     0.08025225564433193,
+     0.2962912768299866
+    ],
+    "n_ORG": [
+     -0.15718425297611224,
+     0.010326157728323062,
+     -0.09599178556928369,
+     -0.169044385313206,
+     0.005500746586654263
+    ],
+    "n_GPE": [
+     -0.15623798442075842,
+     0.08163719727532386,
+     -0.05595656874359332,
+     -0.21008367874882303,
+     0.07763703668332662
+    ],
+    "n_DATE": [
+     -0.2876460307290817,
+     0.1479888081196854,
+     -0.09489672479506867,
+     -0.3263159220775279,
+     0.08657938140563468
+    ],
+    "n_NORP": [
+     -0.1262568992718167,
+     0.1280832087867493,
+     0.022121412128381087,
+     -0.22886032412557653,
+     0.06413109350657045
+    ],
+    "n_WORK_OF_ART": [
+     -0.004683649691792854,
+     0.014039866007451435,
+     -0.0065133222755171276,
+     -0.06326969925443146,
+     -0.0431292105455668
+    ],
+    "n_ORDINAL": [
+     -0.067041535791381,
+     -0.005238834121634167,
+     -0.044081002414930806,
+     -0.06268112343783405,
+     0.02867307909329607
+    ],
+    "n_CARDINAL": [
+     -0.08813611524730101,
+     0.020411812418139372,
+     -0.05006525485406031,
+     -0.12815563765099341,
+     0.011310793215713042
+    ]
+   }
+  },
+  "test": {
+   "questions": 7405,
+   "summaries": [
+    "mean",
+    "std",
+    "max",
+    "min",
+    "tail"
+   ],
+   "share_of_questions": {
+    "question word: what": 0.41796083727208394,
+    "question word: which": 0.25307224848074344,
+    "question word: who": 0.13896016205266587,
+    "question word: whom": 0.006482106684672525,
+    "question word: whose": 0.007832545577312635,
+    "question word: when": 0.028089128966914286,
+    "question word: where": 0.03187035786630659,
+    "question word: why": 0.001350438892640108,
+    "question word: how": 0.03700202565833901,
+    "question word: none": 0.0773801485482783,
+    "type: comparison": 0.20081026333557656,
+    "level: easy": 0.0,
+    "level: medium": 0.0,
+    "level: hard": 0.9999999999999116
+   },
+   "auc": {
+    "question word: what": [
+     0.4127825360116047,
+     0.485044735727485,
+     0.4424224761890483,
+     0.4658201050268189,
+     0.4712025983080262
+    ],
+    "question word: which": [
+     0.463053880649804,
+     0.5541572994899998,
+     0.4796184675218575,
+     0.4274110779892589,
+     0.5033979913737396
+    ],
+    "question word: who": [
+     0.5830278876203645,
+     0.5213336454854393,
+     0.5809409800844518,
+     0.5361727591197798,
+     0.5611864614998177
+    ],
+    "question word: whom": [
+     0.46877690181686377,
+     0.6262346518055367,
+     0.5851853110416384,
+     0.4599332834941779,
+     0.5352413800915228
+    ],
+    "question word: whose": [
+     0.5154273618601071,
+     0.4432304060301413,
+     0.4869404823925318,
+     0.5253469631048093,
+     0.46086603492863615
+    ],
+    "question word: when": [
+     0.40578539669306657,
+     0.5247719402315068,
+     0.44682346276760615,
+     0.41574146813308965,
+     0.4671093591346822
+    ],
+    "question word: where": [
+     0.44752418014473805,
+     0.49623614857756204,
+     0.4512578876566006,
+     0.49256686628634117,
+     0.44764475578703977
+    ],
+    "question word: why": [
+     0.49628127112914133,
+     0.3888438133874239,
+     0.3529817444219067,
+     0.5666666666666667,
+     0.47915483434753214
+    ],
+    "question word: how": [
+     0.5362665528426823,
+     0.5282246631598234,
+     0.5251927689014859,
+     0.5141645350259533,
+     0.45599121549070726
+    ],
+    "question word: none": [
+     0.797678055429536,
+     0.34677165969812523,
+     0.6398469781870348,
+     0.7759974108088004,
+     0.545228848126668
+    ],
+    "type: comparison": [
+     0.8331954555795377,
+     0.408713923281939,
+     0.6692088445700294,
+     0.7691787766137208,
+     0.5793660524818791
+    ],
+    "level: easy": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "level: medium": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "level: hard": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "spearman": {
+    "n_tokens": [
+     -0.21196545586821852,
+     0.2922243294544896,
+     0.047264716649824304,
+     -0.4560976119486239,
+     0.14308564084132602
+    ],
+    "n_words": [
+     -0.3467858079167264,
+     0.17843204062994747,
+     -0.11012777078276553,
+     -0.46998289783998526,
+     0.044853066174931955
+    ],
+    "n_entities": [
+     -0.11819102755924389,
+     0.2356719315372587,
+     0.07153544016164284,
+     -0.2864190477080462,
+     0.22567128195451813
+    ],
+    "n_PERSON": [
+     0.39913383700072336,
+     0.31848472688004653,
+     0.5296487984027999,
+     0.14482134501616375,
+     0.2910252154445614
+    ],
+    "n_ORG": [
+     -0.14670505091866173,
+     -0.04602040573832249,
+     -0.14465164543145836,
+     -0.10923131207646479,
+     -0.04049457421030473
+    ],
+    "n_GPE": [
+     -0.15671860009459315,
+     0.037402095929063524,
+     -0.08754395500576202,
+     -0.16323083701814603,
+     0.028276086309234286
+    ],
+    "n_DATE": [
+     -0.2775206384145975,
+     0.08405466044100039,
+     -0.15497528557212004,
+     -0.27743268180960434,
+     0.044686280490348805
+    ],
+    "n_NORP": [
+     -0.1046848420529529,
+     0.04848776095832863,
+     -0.028902720304719725,
+     -0.13209293461141777,
+     0.0009745650433353559
+    ],
+    "n_WORK_OF_ART": [
+     -0.0026731807931880324,
+     0.0027217187165692333,
+     -0.018503247570594322,
+     -0.0427811995582027,
+     -0.061914413801314426
+    ],
+    "n_ORDINAL": [
+     -0.023508393170062432,
+     -0.05288973799930008,
+     -0.04599157296130196,
+     0.010606160854758906,
+     0.010688746985417245
+    ],
+    "n_CARDINAL": [
+     -0.08950611670895793,
+     -0.02362844795135838,
+     -0.0834025465434693,
+     -0.088250453643824,
+     -0.024018984812634155
+    ]
+   }
+  },
+  "dev": {
+   "questions": 4358,
+   "summaries": [
+    "mean",
+    "std",
+    "max",
+    "min",
+    "tail"
+   ],
+   "share_of_questions": {
+    "question word: what": 0.39352914180815635,
+    "question word: which": 0.27879761358421273,
+    "question word: who": 0.15396971087655048,
+    "question word: whom": 0.00803120697567691,
+    "question word: whose": 0.005277650298301972,
+    "question word: when": 0.028682882055988946,
+    "question word: where": 0.025470399265718185,
+    "question word: why": 0.0004589261128958238,
+    "question word: how": 0.029830197338228504,
+    "question word: none": 0.07595227168425939,
+    "type: comparison": 0.19664983937586267,
+    "level: easy": 0.19894446994034182,
+    "level: medium": 0.632400183570407,
+    "level: hard": 0.16865534648921704
+   },
+   "auc": {
+    "question word: what": [
+     0.42309704163812434,
+     0.4578845710491104,
+     0.4329927008909612,
+     0.5026433209898197,
+     0.45563108006296404
+    ],
+    "question word: which": [
+     0.46443006799354236,
+     0.5577706812054746,
+     0.48957707309600407,
+     0.4152222785234416,
+     0.5183295821009258
+    ],
+    "question word: who": [
+     0.5525823400945118,
+     0.5807572180339591,
+     0.5969067214448639,
+     0.4733912239281125,
+     0.5619290316765273
+    ],
+    "question word: whom": [
+     0.5098509632860778,
+     0.5246819338422392,
+     0.5250652655232808,
+     0.538792505204719,
+     0.43973761607349393
+    ],
+    "question word: whose": [
+     0.5730805877338148,
+     0.5689483977734316,
+     0.651712552028484,
+     0.49409758788425856,
+     0.585286595456597
+    ],
+    "question word: when": [
+     0.4036475313016773,
+     0.44359272383652254,
+     0.38910276399716515,
+     0.48407465154736595,
+     0.4428301441058351
+    ],
+    "question word: where": [
+     0.45258232095999934,
+     0.4528580853045181,
+     0.42858658045849,
+     0.5221831202523456,
+     0.44706915533381275
+    ],
+    "question word: why": [
+     0.5953856749311295,
+     0.18847566574839303,
+     0.2460973370064279,
+     0.6934113865932048,
+     0.24380165289256198
+    ],
+    "question word: how": [
+     0.4828196637799287,
+     0.5230714649588821,
+     0.4833327268757732,
+     0.4954970526162579,
+     0.48294429080852924
+    ],
+    "question word: none": [
+     0.8207184585618075,
+     0.3514479679084608,
+     0.6414789296118271,
+     0.778385625127069,
+     0.5340072336502025
+    ],
+    "type: comparison": [
+     0.8490706272620225,
+     0.385330812300003,
+     0.6557313013084777,
+     0.7975360932049086,
+     0.5388022158696448
+    ],
+    "level: easy": [
+     0.5024298765287705,
+     0.5987130525453985,
+     0.579742868215748,
+     0.3730885516455727,
+     0.5868387222110439
+    ],
+    "level: medium": [
+     0.4965978213010225,
+     0.45573362578344556,
+     0.4616659781224123,
+     0.5667634252539913,
+     0.4551753160508725
+    ],
+    "level: hard": [
+     0.5028789986875236,
+     0.4611951984768514,
+     0.47292111434692563,
+     0.5335552714047253,
+     0.4756174178200124
+    ]
+   },
+   "spearman": {
+    "n_tokens": [
+     -0.23876242492161612,
+     0.3813520566012612,
+     0.1091546969866913,
+     -0.5626268664074946,
+     0.22199132950349812
+    ],
+    "n_words": [
+     -0.35007648738637187,
+     0.29181017406970206,
+     -0.01330426490743629,
+     -0.5727257341937824,
+     0.14602107177543797
+    ],
+    "n_entities": [
+     -0.1530596618522671,
+     0.36143038973489294,
+     0.14611543761566773,
+     -0.4196240139591442,
+     0.3001795193797645
+    ],
+    "n_PERSON": [
+     0.367187102370891,
+     0.35332209252099667,
+     0.5338888402003715,
+     0.06665891493670548,
+     0.2890626539428963
+    ],
+    "n_ORG": [
+     -0.16126181752422192,
+     0.025349909345639934,
+     -0.08712476204634327,
+     -0.1804526979220769,
+     0.017516878547844714
+    ],
+    "n_GPE": [
+     -0.16058812009194326,
+     0.0647078463707374,
+     -0.07383042936903189,
+     -0.20536906797962767,
+     0.06929945679369133
+    ],
+    "n_DATE": [
+     -0.2836802022787304,
+     0.185311790476062,
+     -0.06471019132050669,
+     -0.34413948556734797,
+     0.12367968154562975
+    ],
+    "n_NORP": [
+     -0.10978887646639066,
+     0.1564447599263389,
+     0.04553364763395774,
+     -0.22881743079083158,
+     0.07979216075697428
+    ],
+    "n_WORK_OF_ART": [
+     0.0008574924346374367,
+     0.014427945778933499,
+     -0.0061352069547393456,
+     -0.05525786352103109,
+     -0.039256269081801305
+    ],
+    "n_ORDINAL": [
+     -0.07385401309790861,
+     0.019904101509736278,
+     -0.036706784434321474,
+     -0.07466623739827473,
+     0.05545398136090483
+    ],
+    "n_CARDINAL": [
+     -0.10581416435146261,
+     0.04457352412773146,
+     -0.045071033598628414,
+     -0.1633482005192885,
+     0.04302758239180622
+    ]
+   }
+  },
+  "train": {
+   "questions": 85000,
+   "summaries": [
+    "mean",
+    "std",
+    "max",
+    "min",
+    "tail"
+   ],
+   "share_of_questions": {
+    "question word: what": 0.39114117647083263,
+    "question word: which": 0.2874823529412021,
+    "question word: who": 0.15321176470585302,
+    "question word: whom": 0.00663529411764701,
+    "question word: whose": 0.0068352941176470046,
+    "question word: when": 0.029611764705883274,
+    "question word: where": 0.025835294117647806,
+    "question word: why": 0.0004470588235294118,
+    "question word: how": 0.026329411764706653,
+    "question word: none": 0.07247058823528486,
+    "type: comparison": 0.19290588235290196,
+    "level: easy": 0.19881176470584166,
+    "level: medium": 0.6277411764713319,
+    "level: hard": 0.17344705882349504
+   },
+   "auc": {
+    "question word: what": [
+     0.42696541610448296,
+     0.4652867351575355,
+     0.43512783088780776,
+     0.4995274861189071,
+     0.4503013116998358
+    ],
+    "question word: which": [
+     0.4644696856965272,
+     0.5683897572103614,
+     0.5023388303220854,
+     0.40925782448822395,
+     0.5301593065101832
+    ],
+    "question word: who": [
+     0.5411108278357424,
+     0.551522529575624,
+     0.567415119492998,
+     0.4857111953516348,
+     0.5444047054538337
+    ],
+    "question word: whom": [
+     0.5187399269042245,
+     0.626317513470272,
+     0.5569764493246637,
+     0.4722408621041275,
+     0.49521668642228167
+    ],
+    "question word: whose": [
+     0.5239386810797604,
+     0.4947648744718353,
+     0.5340700357464128,
+     0.5027420086092569,
+     0.4776110430556833
+    ],
+    "question word: when": [
+     0.41902014159636297,
+     0.46703739691637064,
+     0.40762104331429855,
+     0.4765924075680641,
+     0.4481642383289094
+    ],
+    "question word: where": [
+     0.4533298572642716,
+     0.459192490150991,
+     0.4355931527334855,
+     0.5120746957350687,
+     0.44537605878001546
+    ],
+    "question word: why": [
+     0.6014822106229534,
+     0.4065703057342044,
+     0.47123667670624264,
+     0.6020431425070527,
+     0.5178928288683857
+    ],
+    "question word: how": [
+     0.5071723235845439,
+     0.4993030879225396,
+     0.47538605375505405,
+     0.5083315149685007,
+     0.4465985741946517
+    ],
+    "question word: none": [
+     0.8321062518943512,
+     0.33353722420717286,
+     0.656748645744793,
+     0.8098473152925207,
+     0.5640571041876693
+    ],
+    "type: comparison": [
+     0.8539929766817936,
+     0.3996264938185046,
+     0.6720577462059798,
+     0.7919205893937854,
+     0.5699654929832634
+    ],
+    "level: easy": [
+     0.4984504728189999,
+     0.5986948437945391,
+     0.5720830728613626,
+     0.36603178122429636,
+     0.5977154542388695
+    ],
+    "level: medium": [
+     0.4957859766428724,
+     0.4527433365573258,
+     0.463919293633186,
+     0.5680094504194914,
+     0.44805068515270635
+    ],
+    "level: hard": [
+     0.5085904880396042,
+     0.4673721560855298,
+     0.4787227067774854,
+     0.5379917429555304,
+     0.4761093492360565
+    ]
+   },
+   "spearman": {
+    "n_tokens": [
+     -0.23233852948296138,
+     0.3522589622121239,
+     0.09796954284918476,
+     -0.5472226639118195,
+     0.20017782674924064
+    ],
+    "n_words": [
+     -0.3461095982310501,
+     0.2551921075528439,
+     -0.03154059833579008,
+     -0.5514084456869812,
+     0.11645305784620007
+    ],
+    "n_entities": [
+     -0.15401811278668867,
+     0.3343607687566722,
+     0.13164418030417846,
+     -0.41187155810537496,
+     0.2749806696183051
+    ],
+    "n_PERSON": [
+     0.37248727872272464,
+     0.35256766201614853,
+     0.5385822573381611,
+     0.07622771539894334,
+     0.2968282692378965
+    ],
+    "n_ORG": [
+     -0.15780089216870966,
+     0.013726690718064139,
+     -0.09266140429587827,
+     -0.17321213512799236,
+     0.008398394934637234
+    ],
+    "n_GPE": [
+     -0.1559488391360163,
+     0.08563802098669815,
+     -0.05269270289885431,
+     -0.21402912226415394,
+     0.08181112910165753
+    ],
+    "n_DATE": [
+     -0.288723206203207,
+     0.15019217501789092,
+     -0.09238611095773043,
+     -0.3284416523147346,
+     0.08729580631421388
+    ],
+    "n_NORP": [
+     -0.12866116041724315,
+     0.1315982047791081,
+     0.024184371339708997,
+     -0.2351715684741714,
+     0.067229092354332
+    ],
+    "n_WORK_OF_ART": [
+     -0.005043191306917979,
+     0.014606917330342802,
+     -0.005686590900467479,
+     -0.06493448533679416,
+     -0.04211609489410086
+    ],
+    "n_ORDINAL": [
+     -0.07044142045507046,
+     -0.0025139287374921788,
+     -0.04439389665159729,
+     -0.06822091466355744,
+     0.028779147541336033
+    ],
+    "n_CARDINAL": [
+     -0.08705453315564043,
+     0.02246156759605359,
+     -0.04770947777978467,
+     -0.12941408097455603,
+     0.012331249229565917
+    ]
+   }
+  }
+ },
+ "description": {
+  "rule": "entity:PERSON & rare word piece",
+  "share_of_tokens": 0.0986366355063566,
+  "choosing_auc": 0.9050845581501412,
+  "held_out_auc": 0.9071002533019236,
+  "held_out_variance_explained": 0.2084692096847216,
+  "mean_when_true": 1.3828165108651989,
+  "mean_when_false": -0.18471520756780357,
+  "verdict": "clear",
+  "candidates": 123,
+  "tokens_choosing": 1077368,
+  "tokens_held_out": 1073374,
+  "runners_up": [
+   {
+    "rule": "entity:PERSON & capitalised",
+    "share_of_tokens": 0.09991018973815277,
+    "choosing_auc": 0.9049339310861908,
+    "held_out_auc": 0.9069260757755957,
+    "held_out_variance_explained": 0.2104476631772022,
+    "mean_when_true": 1.3794306321635657,
+    "mean_when_false": -0.1865573047130787
+   },
+   {
+    "rule": "pos:PROPN & entity:PERSON",
+    "share_of_tokens": 0.10138963679015889,
+    "choosing_auc": 0.8972498528588027,
+    "held_out_auc": 0.8994827649563222,
+    "held_out_variance_explained": 0.20389564168882945,
+    "mean_when_true": 1.3460276896782728,
+    "mean_when_false": -0.18536667080385535
+   },
+   {
+    "rule": "entity:PERSON & continuation piece",
+    "share_of_tokens": 0.03444652097032348,
+    "choosing_auc": 0.8931462688027894,
+    "held_out_auc": 0.8938643325349239,
+    "held_out_variance_explained": 0.07501097094363296,
+    "mean_when_true": 1.454269664611489,
+    "mean_when_false": -0.08305462623490265
+   },
+   {
+    "rule": "entity:PERSON",
+    "share_of_tokens": 0.10612517165498699,
+    "choosing_auc": 0.8913374567144006,
+    "held_out_auc": 0.8938515968615824,
+    "held_out_variance_explained": 0.2050256100575697,
+    "mean_when_true": 1.3151492563789375,
+    "mean_when_false": -0.18981359360052347
+   }
+  ],
+  "most_variance": {
+   "rule": "entity:PERSON & capitalised",
+   "share_of_tokens": 0.09991018973815277,
+   "choosing_auc": 0.9049339310861908,
+   "held_out_auc": 0.9069260757755957,
+   "held_out_variance_explained": 0.2104476631772022,
+   "mean_when_true": 1.3794306321635657,
+   "mean_when_false": -0.1865573047130787
+  },
+  "thresholds": {
+   "clear": 0.8,
+   "partial": 0.65,
+   "min_share": 0.01
+  },
+  "seed": 0,
+  "share_of_columns_as_strong": 0.0,
+  "verdicts_of_all_columns": {
+   "clear": 339,
+   "partial": 427,
+   "no clear meaning": 2
+  }
+ }
+}

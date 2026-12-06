@@ -1,0 +1,294 @@
+[
+ {
+  "name": "col179-no-special",
+  "rule": "entity & punctuation",
+  "share_of_tokens": 0.01115827288531304,
+  "choosing_auc": 0.21454074928353142,
+  "held_out_auc": 0.21887485944163648,
+  "held_out_variance_explained": 0.015050211661193691,
+  "mean_when_true": -1.2433236126415665,
+  "mean_when_false": -0.016917431782423387,
+  "verdict": "partial",
+  "candidates": 123,
+  "tokens_choosing": 1077368,
+  "tokens_held_out": 1073374,
+  "runners_up": [
+   {
+    "rule": "pos:DET & question word",
+    "share_of_tokens": 0.014546653822432814,
+    "choosing_auc": 0.742254945785817,
+    "held_out_auc": 0.740740261025777,
+    "held_out_variance_explained": 0.007914867712501383,
+    "mean_when_true": 0.7402475910262329,
+    "mean_when_false": -0.04198081241156829
+   },
+   {
+    "rule": "punctuation & first third of the question",
+    "share_of_tokens": 0.018287195329866383,
+    "choosing_auc": 0.25889484089845505,
+    "held_out_auc": 0.26236699148847564,
+    "held_out_variance_explained": 0.015980908104365366,
+    "mean_when_true": -1.0029990973369667,
+    "mean_when_false": -0.012488342975339916
+   },
+   {
+    "rule": "pos:PUNCT & first third of the question",
+    "share_of_tokens": 0.014422745473618702,
+    "choosing_auc": 0.26319887920596036,
+    "held_out_auc": 0.2677178302075665,
+    "held_out_variance_explained": 0.011372078803005392,
+    "mean_when_true": -0.957259216670797,
+    "mean_when_false": -0.017041485591544954
+   },
+   {
+    "rule": "question word & last third of the question",
+    "share_of_tokens": 0.013584267925252521,
+    "choosing_auc": 0.7170655495557433,
+    "held_out_auc": 0.7184279828097395,
+    "held_out_variance_explained": 0.006706859682377164,
+    "mean_when_true": 0.7047453413048844,
+    "mean_when_false": -0.04072872607935961
+   }
+  ],
+  "most_variance": {
+   "rule": "punctuation",
+   "share_of_tokens": 0.11133863872238381,
+   "choosing_auc": 0.3552008480428256,
+   "held_out_auc": 0.3560198604870401,
+   "held_out_variance_explained": 0.036670962208931734,
+   "mean_when_true": -0.5977553124103044,
+   "mean_when_false": 0.04045551851659854
+  },
+  "thresholds": {
+   "clear": 0.8,
+   "partial": 0.65,
+   "min_share": 0.01
+  },
+  "seed": 0,
+  "share_of_columns_as_strong": 0.013020833333333334,
+  "verdicts_of_all_columns": {
+   "clear": 339,
+   "partial": 427,
+   "no clear meaning": 2
+  }
+ },
+ {
+  "name": "col545-no-special",
+  "rule": "pos:PUNCT & last third of the question",
+  "share_of_tokens": 0.06149766996405726,
+  "choosing_auc": 0.8636032338954974,
+  "held_out_auc": 0.8638858269397837,
+  "held_out_variance_explained": 0.09238431058714602,
+  "mean_when_true": 1.1820295143487873,
+  "mean_when_false": -0.12286680612879212,
+  "verdict": "clear",
+  "candidates": 123,
+  "tokens_choosing": 1077368,
+  "tokens_held_out": 1073374,
+  "runners_up": [
+   {
+    "rule": "punctuation & last third of the question",
+    "share_of_tokens": 0.06535373504482128,
+    "choosing_auc": 0.8516042902462551,
+    "held_out_auc": 0.8523837328915094,
+    "held_out_variance_explained": 0.0912012985633055,
+    "mean_when_true": 1.1353003141748355,
+    "mean_when_false": -0.12498294080192542
+   },
+   {
+    "rule": "pos:PUNCT & punctuation",
+    "share_of_tokens": 0.09854906118463834,
+    "choosing_auc": 0.8239214212034479,
+    "held_out_auc": 0.8246511226899057,
+    "held_out_variance_explained": 0.1146777456502055,
+    "mean_when_true": 1.0137303176872556,
+    "mean_when_false": -0.15810166459477737
+   },
+   {
+    "rule": "pos:PUNCT",
+    "share_of_tokens": 0.09862172923883009,
+    "choosing_auc": 0.8237657653870178,
+    "held_out_auc": 0.8245106473991822,
+    "held_out_variance_explained": 0.11464558554120508,
+    "mean_when_true": 1.0131498858804362,
+    "mean_when_false": -0.15813263002006409
+   },
+   {
+    "rule": "punctuation",
+    "share_of_tokens": 0.11133863872238381,
+    "choosing_auc": 0.8062855131366183,
+    "held_out_auc": 0.8072495356326557,
+    "held_out_variance_explained": 0.11309585202066175,
+    "mean_when_true": 0.9373089769000791,
+    "mean_when_false": -0.16539194211591118
+   }
+  ],
+  "most_variance": {
+   "rule": "pos:PUNCT & punctuation",
+   "share_of_tokens": 0.09854906118463834,
+   "choosing_auc": 0.8239214212034479,
+   "held_out_auc": 0.8246511226899057,
+   "held_out_variance_explained": 0.1146777456502055,
+   "mean_when_true": 1.0137303176872556,
+   "mean_when_false": -0.15810166459477737
+  },
+  "thresholds": {
+   "clear": 0.8,
+   "partial": 0.65,
+   "min_share": 0.01
+  },
+  "seed": 0,
+  "share_of_columns_as_strong": 0.036458333333333336,
+  "verdicts_of_all_columns": {
+   "clear": 339,
+   "partial": 427,
+   "no clear meaning": 2
+  }
+ },
+ {
+  "name": "classifier-direction-no-special",
+  "rule": "entity:PERSON & rare word piece",
+  "share_of_tokens": 0.0986366355063566,
+  "choosing_auc": 0.9050845581501412,
+  "held_out_auc": 0.9071002533019236,
+  "held_out_variance_explained": 0.2084692096847216,
+  "mean_when_true": 1.3828165108651989,
+  "mean_when_false": -0.18471520756780357,
+  "verdict": "clear",
+  "candidates": 123,
+  "tokens_choosing": 1077368,
+  "tokens_held_out": 1073374,
+  "runners_up": [
+   {
+    "rule": "entity:PERSON & capitalised",
+    "share_of_tokens": 0.09991018973815277,
+    "choosing_auc": 0.9049339310861908,
+    "held_out_auc": 0.9069260757755957,
+    "held_out_variance_explained": 0.2104476631772022,
+    "mean_when_true": 1.3794306321635657,
+    "mean_when_false": -0.1865573047130787
+   },
+   {
+    "rule": "pos:PROPN & entity:PERSON",
+    "share_of_tokens": 0.10138963679015889,
+    "choosing_auc": 0.8972498528588027,
+    "held_out_auc": 0.8994827649563222,
+    "held_out_variance_explained": 0.20389564168882945,
+    "mean_when_true": 1.3460276896782728,
+    "mean_when_false": -0.18536667080385535
+   },
+   {
+    "rule": "entity:PERSON & continuation piece",
+    "share_of_tokens": 0.03444652097032348,
+    "choosing_auc": 0.8931462688027894,
+    "held_out_auc": 0.8938643325349239,
+    "held_out_variance_explained": 0.07501097094363296,
+    "mean_when_true": 1.454269664611489,
+    "mean_when_false": -0.08305462623490265
+   },
+   {
+    "rule": "entity:PERSON",
+    "share_of_tokens": 0.10612517165498699,
+    "choosing_auc": 0.8913374567144006,
+    "held_out_auc": 0.8938515968615824,
+    "held_out_variance_explained": 0.2050256100575697,
+    "mean_when_true": 1.3151492563789375,
+    "mean_when_false": -0.18981359360052347
+   }
+  ],
+  "most_variance": {
+   "rule": "entity:PERSON & capitalised",
+   "share_of_tokens": 0.09991018973815277,
+   "choosing_auc": 0.9049339310861908,
+   "held_out_auc": 0.9069260757755957,
+   "held_out_variance_explained": 0.2104476631772022,
+   "mean_when_true": 1.3794306321635657,
+   "mean_when_false": -0.1865573047130787
+  },
+  "thresholds": {
+   "clear": 0.8,
+   "partial": 0.65,
+   "min_share": 0.01
+  },
+  "seed": 0,
+  "share_of_columns_as_strong": 0.0,
+  "verdicts_of_all_columns": {
+   "clear": 339,
+   "partial": 427,
+   "no clear meaning": 2
+  }
+ },
+ {
+  "name": "difference-pattern-no-special",
+  "rule": "entity:PERSON & capitalised",
+  "share_of_tokens": 0.09991018973815277,
+  "choosing_auc": 0.903513502188522,
+  "held_out_auc": 0.9049974471929203,
+  "held_out_variance_explained": 0.19168164255961062,
+  "mean_when_true": 1.3038840105358103,
+  "mean_when_false": -0.1705683650179128,
+  "verdict": "clear",
+  "candidates": 123,
+  "tokens_choosing": 1077368,
+  "tokens_held_out": 1073374,
+  "runners_up": [
+   {
+    "rule": "entity:PERSON & rare word piece",
+    "share_of_tokens": 0.0986366355063566,
+    "choosing_auc": 0.9034325306475283,
+    "held_out_auc": 0.9049006469637572,
+    "held_out_variance_explained": 0.18954297943670606,
+    "mean_when_true": 1.3058935659003683,
+    "mean_when_false": -0.16870498854999064
+   },
+   {
+    "rule": "pos:PROPN & entity:PERSON",
+    "share_of_tokens": 0.10138963679015889,
+    "choosing_auc": 0.8953010394317304,
+    "held_out_auc": 0.8968736745071039,
+    "held_out_variance_explained": 0.18609736030427748,
+    "mean_when_true": 1.2737683120963514,
+    "mean_when_false": -0.16959792717096056
+   },
+   {
+    "rule": "entity:PERSON & continuation piece",
+    "share_of_tokens": 0.03444652097032348,
+    "choosing_auc": 0.8876489198356328,
+    "held_out_auc": 0.8881631976537614,
+    "held_out_variance_explained": 0.06468812147333025,
+    "mean_when_true": 1.336719610062633,
+    "mean_when_false": -0.07177322644580869
+   },
+   {
+    "rule": "entity:PERSON",
+    "share_of_tokens": 0.10612517165498699,
+    "choosing_auc": 0.8862490447788498,
+    "held_out_auc": 0.8881554121081916,
+    "held_out_variance_explained": 0.18444176463964312,
+    "mean_when_true": 1.235526194217587,
+    "mean_when_false": -0.17270424556855207
+   }
+  ],
+  "most_variance": {
+   "rule": "entity:PERSON & capitalised",
+   "share_of_tokens": 0.09991018973815277,
+   "choosing_auc": 0.903513502188522,
+   "held_out_auc": 0.9049974471929203,
+   "held_out_variance_explained": 0.19168164255961062,
+   "mean_when_true": 1.3038840105358103,
+   "mean_when_false": -0.1705683650179128
+  },
+  "thresholds": {
+   "clear": 0.8,
+   "partial": 0.65,
+   "min_share": 0.01
+  },
+  "seed": 0,
+  "share_of_columns_as_strong": 0.0,
+  "verdicts_of_all_columns": {
+   "clear": 339,
+   "partial": 427,
+   "no clear meaning": 2
+  }
+ }
+]

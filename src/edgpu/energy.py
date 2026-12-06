@@ -52,6 +52,14 @@ def pooled(x: Tensor, mask: Tensor) -> Tensor:
     return (x * w[:, :, None]).sum(1) / w.sum(1, keepdim=True).clamp_min(1)
 
 
+def centre_scores(q: Tensor, docs: Tensor, docs_sq: Tensor | None = None) -> Tensor:
+    if docs_sq is None:
+        docs_sq = (docs * docs).sum(1)
+    dist = q @ docs.T
+    dist.mul_(-2).add_((q * q).sum(1)[:, None]).add_(docs_sq[None, :]).clamp_min_(0).sqrt_()
+    return dist.neg_()
+
+
 def cosine_scores(q: Tensor, docs: Tensor) -> Tensor:
     q = torch.nn.functional.normalize(q, dim=-1)
     docs = torch.nn.functional.normalize(docs, dim=-1)

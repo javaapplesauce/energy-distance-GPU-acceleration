@@ -1,0 +1,2074 @@
+{
+ "name": "scale100__base",
+ "encoder": "distilbert-base-uncased",
+ "special_tokens": false,
+ "criteria": {
+  "column": "held-out |AUC - 0.5| of the best rule in the top 5% of all 768 columns (cut 0.3968)",
+  "set": "Mann-Whitney over columns of |AUC - 0.5| on each pre-named property, the set against the other columns",
+  "direction": "percentile among 200 random directions in the z-scored space"
+ },
+ "columns": {
+  "reported": {
+   "n": 2,
+   "n_specific": 0,
+   "expected_specific_if_arbitrary": 0.1,
+   "per_column": [
+    {
+     "column": 179,
+     "rule": "entity & punctuation",
+     "held_out_auc": 0.21887485944163648,
+     "share_of_columns_stronger": 0.5533854166666666,
+     "specific": false,
+     "d_mean_feature_test": 0.14688479813971717
+    },
+    {
+     "column": 545,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.8638858269397837,
+     "share_of_columns_stronger": 0.12890625,
+     "specific": false,
+     "d_mean_feature_test": 0.1780501065130597
+    }
+   ],
+   "pre_named_properties": {
+    "entity": {
+     "median_abs_auc_minus_half_set": 0.02400000000000002,
+     "median_abs_auc_minus_half_rest": 0.05030000000000001,
+     "auc_set_vs_rest": 0.2447780678851175,
+     "p": 0.2126574345777097,
+     "share_sign_agrees_with_ed_winners": 0.0,
+     "r_over_all_columns_auc_with_d": 0.23283865920008823
+    },
+    "entity:PERSON": {
+     "median_abs_auc_minus_half_set": 0.11879999999999996,
+     "median_abs_auc_minus_half_rest": 0.061100000000000015,
+     "auc_set_vs_rest": 0.6494778067885117,
+     "p": 0.46584024202260166,
+     "share_sign_agrees_with_ed_winners": 1.0,
+     "r_over_all_columns_auc_with_d": 0.4675861699120222
+    },
+    "capitalised": {
+     "median_abs_auc_minus_half_set": 0.026600000000000013,
+     "median_abs_auc_minus_half_rest": 0.05460000000000001,
+     "auc_set_vs_rest": 0.2506527415143603,
+     "p": 0.22338829757330458,
+     "share_sign_agrees_with_ed_winners": 0.5,
+     "r_over_all_columns_auc_with_d": 0.30679120724029524
+    },
+    "pos:PROPN": {
+     "median_abs_auc_minus_half_set": 0.025000000000000022,
+     "median_abs_auc_minus_half_rest": 0.06054999999999999,
+     "auc_set_vs_rest": 0.21997389033942558,
+     "p": 0.17144685528919212,
+     "share_sign_agrees_with_ed_winners": 0.5,
+     "r_over_all_columns_auc_with_d": 0.2947194151308016
+    },
+    "continuation piece": {
+     "median_abs_auc_minus_half_set": 0.0738,
+     "median_abs_auc_minus_half_rest": 0.06409999999999999,
+     "auc_set_vs_rest": 0.47160574412532635,
+     "p": 0.8908445408922037,
+     "share_sign_agrees_with_ed_winners": 0.5,
+     "r_over_all_columns_auc_with_d": 0.34613277662949393
+    },
+    "rare word piece": {
+     "median_abs_auc_minus_half_set": 0.032,
+     "median_abs_auc_minus_half_rest": 0.058849999999999986,
+     "auc_set_vs_rest": 0.2966710182767624,
+     "p": 0.32092193054025764,
+     "share_sign_agrees_with_ed_winners": 0.5,
+     "r_over_all_columns_auc_with_d": 0.20204404658388514
+    }
+   }
+  },
+  "candidates (univariate family only)": {
+   "n": 231,
+   "n_specific": 7,
+   "expected_specific_if_arbitrary": 11.55,
+   "per_column": [
+    {
+     "column": 0,
+     "rule": "pos:ADP & function word",
+     "held_out_auc": 0.2420051144296054,
+     "share_of_columns_stronger": 0.69140625,
+     "specific": false,
+     "d_mean_feature_test": 0.10034932701659405
+    },
+    {
+     "column": 2,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.21162158382111038,
+     "share_of_columns_stronger": 0.5104166666666666,
+     "specific": false,
+     "d_mean_feature_test": -0.026848455113198215
+    },
+    {
+     "column": 11,
+     "rule": "pos:DET & question word",
+     "held_out_auc": 0.24820237286105537,
+     "share_of_columns_stronger": 0.7252604166666666,
+     "specific": false,
+     "d_mean_feature_test": 0.07454273710818916
+    },
+    {
+     "column": 16,
+     "rule": "pos:PRON & capitalised",
+     "held_out_auc": 0.7959396169349866,
+     "share_of_columns_stronger": 0.4596354166666667,
+     "specific": false,
+     "d_mean_feature_test": -0.07437181381779134
+    },
+    {
+     "column": 17,
+     "rule": "pos:PUNCT & first third of the question",
+     "held_out_auc": 0.27007171287592197,
+     "share_of_columns_stronger": 0.8450520833333334,
+     "specific": false,
+     "d_mean_feature_test": -0.04238079480628538
+    },
+    {
+     "column": 21,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.7409165224890076,
+     "share_of_columns_stronger": 0.7838541666666666,
+     "specific": false,
+     "d_mean_feature_test": 0.006828524479827451
+    },
+    {
+     "column": 28,
+     "rule": "pos:AUX & first third of the question",
+     "held_out_auc": 0.8027413526978858,
+     "share_of_columns_stronger": 0.42578125,
+     "specific": false,
+     "d_mean_feature_test": -0.038015228035383236
+    },
+    {
+     "column": 31,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.19256983959156734,
+     "share_of_columns_stronger": 0.3880208333333333,
+     "specific": false,
+     "d_mean_feature_test": 0.09935925380265029
+    },
+    {
+     "column": 38,
+     "rule": "pos:AUX & first third of the question",
+     "held_out_auc": 0.20319894601152158,
+     "share_of_columns_stronger": 0.4518229166666667,
+     "specific": false,
+     "d_mean_feature_test": 0.09969774118408582
+    },
+    {
+     "column": 51,
+     "rule": "pos:CCONJ & function word",
+     "held_out_auc": 0.29224914655785617,
+     "share_of_columns_stronger": 0.9244791666666666,
+     "specific": false,
+     "d_mean_feature_test": -0.036135696950858553
+    },
+    {
+     "column": 55,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.18703281827652224,
+     "share_of_columns_stronger": 0.3645833333333333,
+     "specific": false,
+     "d_mean_feature_test": -0.08262255975544217
+    },
+    {
+     "column": 61,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.19154352692928944,
+     "share_of_columns_stronger": 0.3828125,
+     "specific": false,
+     "d_mean_feature_test": -0.09236228748518965
+    },
+    {
+     "column": 66,
+     "rule": "question word & last third of the question",
+     "held_out_auc": 0.8544162475054112,
+     "share_of_columns_stronger": 0.16536458333333334,
+     "specific": false,
+     "d_mean_feature_test": -0.08480462084817027
+    },
+    {
+     "column": 71,
+     "rule": "pos:DET & question word",
+     "held_out_auc": 0.738591012846906,
+     "share_of_columns_stronger": 0.7955729166666666,
+     "specific": false,
+     "d_mean_feature_test": 0.05500603766678691
+    },
+    {
+     "column": 73,
+     "rule": "pos:DET & question word",
+     "held_out_auc": 0.7111544277890134,
+     "share_of_columns_stronger": 0.9075520833333334,
+     "specific": false,
+     "d_mean_feature_test": -0.03901042115810132
+    },
+    {
+     "column": 74,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.958870349314099,
+     "share_of_columns_stronger": 0.00390625,
+     "specific": true,
+     "d_mean_feature_test": 0.08043675627819433
+    },
+    {
+     "column": 77,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.8744008876849333,
+     "share_of_columns_stronger": 0.08854166666666667,
+     "specific": false,
+     "d_mean_feature_test": -0.11368327450663583
+    },
+    {
+     "column": 82,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.8578028703099095,
+     "share_of_columns_stronger": 0.14973958333333334,
+     "specific": false,
+     "d_mean_feature_test": -0.06552963485042043
+    },
+    {
+     "column": 83,
+     "rule": "pos:DET & entity",
+     "held_out_auc": 0.7844054467089405,
+     "share_of_columns_stronger": 0.5364583333333334,
+     "specific": false,
+     "d_mean_feature_test": -0.06036131647077312
+    },
+    {
+     "column": 84,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.14381058892517676,
+     "share_of_columns_stronger": 0.15364583333333334,
+     "specific": false,
+     "d_mean_feature_test": -0.04729302999757236
+    },
+    {
+     "column": 86,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.1735399308614225,
+     "share_of_columns_stronger": 0.2838541666666667,
+     "specific": false,
+     "d_mean_feature_test": 0.0649759452362428
+    },
+    {
+     "column": 87,
+     "rule": "pos:PUNCT & first third of the question",
+     "held_out_auc": 0.7778072603577568,
+     "share_of_columns_stronger": 0.5768229166666666,
+     "specific": false,
+     "d_mean_feature_test": 0.1271103311322509
+    },
+    {
+     "column": 89,
+     "rule": "pos:PART",
+     "held_out_auc": 0.7778123975348656,
+     "share_of_columns_stronger": 0.5755208333333334,
+     "specific": false,
+     "d_mean_feature_test": -0.010245137109255556
+    },
+    {
+     "column": 95,
+     "rule": "pos:PRON & capitalised",
+     "held_out_auc": 0.18410027543039845,
+     "share_of_columns_stronger": 0.3450520833333333,
+     "specific": false,
+     "d_mean_feature_test": 0.06321148004856234
+    },
+    {
+     "column": 96,
+     "rule": "pos:CCONJ & function word",
+     "held_out_auc": 0.8637490918922333,
+     "share_of_columns_stronger": 0.13020833333333334,
+     "specific": false,
+     "d_mean_feature_test": 0.08549937286070354
+    },
+    {
+     "column": 98,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.870079766672182,
+     "share_of_columns_stronger": 0.10416666666666667,
+     "specific": false,
+     "d_mean_feature_test": 0.05108069055213959
+    },
+    {
+     "column": 99,
+     "rule": "pos:DET & entity",
+     "held_out_auc": 0.7895923348598551,
+     "share_of_columns_stronger": 0.4986979166666667,
+     "specific": false,
+     "d_mean_feature_test": 0.0529723897378262
+    },
+    {
+     "column": 103,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.07716590463513251,
+     "share_of_columns_stronger": 0.024739583333333332,
+     "specific": true,
+     "d_mean_feature_test": -0.09042027026498314
+    },
+    {
+     "column": 106,
+     "rule": "pos:DET & last third of the question",
+     "held_out_auc": 0.724994588564573,
+     "share_of_columns_stronger": 0.8645833333333334,
+     "specific": false,
+     "d_mean_feature_test": -0.011237099405125057
+    },
+    {
+     "column": 111,
+     "rule": "pos:CCONJ",
+     "held_out_auc": 0.32624216380368487,
+     "share_of_columns_stronger": 0.9856770833333334,
+     "specific": false,
+     "d_mean_feature_test": 0.06642753365400049
+    },
+    {
+     "column": 113,
+     "rule": "pos:DET & question word",
+     "held_out_auc": 0.752155768243206,
+     "share_of_columns_stronger": 0.7213541666666666,
+     "specific": false,
+     "d_mean_feature_test": 0.0565978599212723
+    },
+    {
+     "column": 118,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.8072009631165478,
+     "share_of_columns_stronger": 0.3919270833333333,
+     "specific": false,
+     "d_mean_feature_test": -0.012110266211972382
+    },
+    {
+     "column": 123,
+     "rule": "pos:CCONJ & function word",
+     "held_out_auc": 0.1653924111857394,
+     "share_of_columns_stronger": 0.24739583333333334,
+     "specific": false,
+     "d_mean_feature_test": -0.12320434794345485
+    },
+    {
+     "column": 128,
+     "rule": "pos:PART",
+     "held_out_auc": 0.7949962301714846,
+     "share_of_columns_stronger": 0.4635416666666667,
+     "specific": false,
+     "d_mean_feature_test": 0.004137529863977104
+    },
+    {
+     "column": 131,
+     "rule": "pos:PRON & capitalised",
+     "held_out_auc": 0.7786929245575348,
+     "share_of_columns_stronger": 0.5703125,
+     "specific": false,
+     "d_mean_feature_test": -0.06958210648732674
+    },
+    {
+     "column": 137,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.8850886349095538,
+     "share_of_columns_stronger": 0.06380208333333333,
+     "specific": false,
+     "d_mean_feature_test": 0.09512443286241462
+    },
+    {
+     "column": 139,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.1224732062487389,
+     "share_of_columns_stronger": 0.08333333333333333,
+     "specific": false,
+     "d_mean_feature_test": -0.025830446937049334
+    },
+    {
+     "column": 141,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.8432717522253862,
+     "share_of_columns_stronger": 0.20833333333333334,
+     "specific": false,
+     "d_mean_feature_test": 0.020884891912828524
+    },
+    {
+     "column": 142,
+     "rule": "pos:PRON & capitalised",
+     "held_out_auc": 0.19679665311479067,
+     "share_of_columns_stronger": 0.4231770833333333,
+     "specific": false,
+     "d_mean_feature_test": 0.04225179322441914
+    },
+    {
+     "column": 149,
+     "rule": "pos:DET & entity",
+     "held_out_auc": 0.6940597092604768,
+     "share_of_columns_stronger": 0.95703125,
+     "specific": false,
+     "d_mean_feature_test": 0.09132542193749364
+    },
+    {
+     "column": 150,
+     "rule": "pos:DET & entity",
+     "held_out_auc": 0.810083564065775,
+     "share_of_columns_stronger": 0.3776041666666667,
+     "specific": false,
+     "d_mean_feature_test": -0.05051753305622911
+    },
+    {
+     "column": 151,
+     "rule": "pos:DET & entity",
+     "held_out_auc": 0.21331623705905112,
+     "share_of_columns_stronger": 0.5234375,
+     "specific": false,
+     "d_mean_feature_test": 0.11870709861261322
+    },
+    {
+     "column": 153,
+     "rule": "pos:DET & question word",
+     "held_out_auc": 0.8189595102239831,
+     "share_of_columns_stronger": 0.3255208333333333,
+     "specific": false,
+     "d_mean_feature_test": -0.025104386435933337
+    },
+    {
+     "column": 157,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.2529462528848031,
+     "share_of_columns_stronger": 0.75,
+     "specific": false,
+     "d_mean_feature_test": 0.02647584929902409
+    },
+    {
+     "column": 163,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.8850869072668187,
+     "share_of_columns_stronger": 0.06510416666666667,
+     "specific": false,
+     "d_mean_feature_test": -0.11698323192874363
+    },
+    {
+     "column": 168,
+     "rule": "pos:PART",
+     "held_out_auc": 0.7660290333208694,
+     "share_of_columns_stronger": 0.6484375,
+     "specific": false,
+     "d_mean_feature_test": -0.07548320100905874
+    },
+    {
+     "column": 173,
+     "rule": "pos:AUX & first third of the question",
+     "held_out_auc": 0.2003220036627321,
+     "share_of_columns_stronger": 0.44140625,
+     "specific": false,
+     "d_mean_feature_test": -0.09386998746970159
+    },
+    {
+     "column": 174,
+     "rule": "pos:CCONJ",
+     "held_out_auc": 0.817223375913272,
+     "share_of_columns_stronger": 0.3333333333333333,
+     "specific": false,
+     "d_mean_feature_test": 0.08223547693755728
+    },
+    {
+     "column": 175,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.8419665000735523,
+     "share_of_columns_stronger": 0.21484375,
+     "specific": false,
+     "d_mean_feature_test": 0.07273029135111464
+    },
+    {
+     "column": 177,
+     "rule": "question word & last third of the question",
+     "held_out_auc": 0.16317131748625974,
+     "share_of_columns_stronger": 0.23697916666666666,
+     "specific": false,
+     "d_mean_feature_test": -0.02190278188172714
+    },
+    {
+     "column": 178,
+     "rule": "pos:DET & capitalised",
+     "held_out_auc": 0.20563267147245026,
+     "share_of_columns_stronger": 0.4661458333333333,
+     "specific": false,
+     "d_mean_feature_test": 0.017095990467141886
+    },
+    {
+     "column": 179,
+     "rule": "entity & punctuation",
+     "held_out_auc": 0.21887485944163648,
+     "share_of_columns_stronger": 0.5533854166666666,
+     "specific": false,
+     "d_mean_feature_test": 0.14688479813971717
+    },
+    {
+     "column": 180,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.11692715125320248,
+     "share_of_columns_stronger": 0.07161458333333333,
+     "specific": false,
+     "d_mean_feature_test": 0.08201914294662027
+    },
+    {
+     "column": 181,
+     "rule": "pos:CCONJ",
+     "held_out_auc": 0.779930966024459,
+     "share_of_columns_stronger": 0.5638020833333334,
+     "specific": false,
+     "d_mean_feature_test": 0.07697480682251095
+    },
+    {
+     "column": 184,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.7433266274863771,
+     "share_of_columns_stronger": 0.76953125,
+     "specific": false,
+     "d_mean_feature_test": -0.09022365154555663
+    },
+    {
+     "column": 186,
+     "rule": "pos:AUX & first third of the question",
+     "held_out_auc": 0.1959036972979062,
+     "share_of_columns_stronger": 0.4192708333333333,
+     "specific": false,
+     "d_mean_feature_test": -0.07116445913098919
+    },
+    {
+     "column": 193,
+     "rule": "pos:CCONJ & function word",
+     "held_out_auc": 0.7821870812990136,
+     "share_of_columns_stronger": 0.5481770833333334,
+     "specific": false,
+     "d_mean_feature_test": 0.05596919726186025
+    },
+    {
+     "column": 196,
+     "rule": "pos:DET & entity",
+     "held_out_auc": 0.2179574856284747,
+     "share_of_columns_stronger": 0.5494791666666666,
+     "specific": false,
+     "d_mean_feature_test": 0.1393702786976722
+    },
+    {
+     "column": 198,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.8437994914794522,
+     "share_of_columns_stronger": 0.20442708333333334,
+     "specific": false,
+     "d_mean_feature_test": 0.01649060678632717
+    },
+    {
+     "column": 200,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.7351553245899619,
+     "share_of_columns_stronger": 0.8229166666666666,
+     "specific": false,
+     "d_mean_feature_test": -0.09384059594950828
+    },
+    {
+     "column": 203,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.7471554570762328,
+     "share_of_columns_stronger": 0.7447916666666666,
+     "specific": false,
+     "d_mean_feature_test": 0.02666907712667063
+    },
+    {
+     "column": 205,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.9358505308302802,
+     "share_of_columns_stronger": 0.014322916666666666,
+     "specific": true,
+     "d_mean_feature_test": 0.10562558243790282
+    },
+    {
+     "column": 207,
+     "rule": "pos:CCONJ & function word",
+     "held_out_auc": 0.1998190065520762,
+     "share_of_columns_stronger": 0.4401041666666667,
+     "specific": false,
+     "d_mean_feature_test": -0.05182661435292039
+    },
+    {
+     "column": 209,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.22258254763573335,
+     "share_of_columns_stronger": 0.578125,
+     "specific": false,
+     "d_mean_feature_test": -0.011223163925160177
+    },
+    {
+     "column": 210,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.11851350951697742,
+     "share_of_columns_stronger": 0.07552083333333333,
+     "specific": false,
+     "d_mean_feature_test": 0.04959002091837681
+    },
+    {
+     "column": 215,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.13003177991453635,
+     "share_of_columns_stronger": 0.10546875,
+     "specific": false,
+     "d_mean_feature_test": 0.055882029963620405
+    },
+    {
+     "column": 220,
+     "rule": "pos:PRON & capitalised",
+     "held_out_auc": 0.8187620432311276,
+     "share_of_columns_stronger": 0.3268229166666667,
+     "specific": false,
+     "d_mean_feature_test": -0.07664297004906552
+    },
+    {
+     "column": 226,
+     "rule": "pos:CCONJ & function word",
+     "held_out_auc": 0.24291377031411981,
+     "share_of_columns_stronger": 0.6940104166666666,
+     "specific": false,
+     "d_mean_feature_test": 0.08555505447862205
+    },
+    {
+     "column": 232,
+     "rule": "pos:PUNCT & first third of the question",
+     "held_out_auc": 0.6963576476551437,
+     "share_of_columns_stronger": 0.9440104166666666,
+     "specific": false,
+     "d_mean_feature_test": -0.006384883381695299
+    },
+    {
+     "column": 233,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.8198785559215261,
+     "share_of_columns_stronger": 0.3203125,
+     "specific": false,
+     "d_mean_feature_test": -0.027941477149021815
+    },
+    {
+     "column": 234,
+     "rule": "pos:DET & question word",
+     "held_out_auc": 0.8207073633112556,
+     "share_of_columns_stronger": 0.3111979166666667,
+     "specific": false,
+     "d_mean_feature_test": 0.016769022000767613
+    },
+    {
+     "column": 237,
+     "rule": "entity:DATE & number",
+     "held_out_auc": 0.7126111112600655,
+     "share_of_columns_stronger": 0.9036458333333334,
+     "specific": false,
+     "d_mean_feature_test": -0.14268239044234393
+    },
+    {
+     "column": 245,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.8065862556758,
+     "share_of_columns_stronger": 0.3984375,
+     "specific": false,
+     "d_mean_feature_test": 0.08738427487915724
+    },
+    {
+     "column": 246,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.7965715036807985,
+     "share_of_columns_stronger": 0.45703125,
+     "specific": false,
+     "d_mean_feature_test": 0.052472318981638975
+    },
+    {
+     "column": 251,
+     "rule": "pos:ADP & function word",
+     "held_out_auc": 0.19826432466451327,
+     "share_of_columns_stronger": 0.4322916666666667,
+     "specific": false,
+     "d_mean_feature_test": 0.12658337522413726
+    },
+    {
+     "column": 256,
+     "rule": "pos:ADJ & entity:NORP",
+     "held_out_auc": 0.32631744466904244,
+     "share_of_columns_stronger": 0.9869791666666666,
+     "specific": false,
+     "d_mean_feature_test": 0.07547228839264214
+    },
+    {
+     "column": 265,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.7656582769860282,
+     "share_of_columns_stronger": 0.6497395833333334,
+     "specific": false,
+     "d_mean_feature_test": -0.0013800180987453162
+    },
+    {
+     "column": 272,
+     "rule": "pos:DET & question word",
+     "held_out_auc": 0.8237844288544617,
+     "share_of_columns_stronger": 0.3046875,
+     "specific": false,
+     "d_mean_feature_test": -0.06349473983656292
+    },
+    {
+     "column": 276,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.7455814734108057,
+     "share_of_columns_stronger": 0.7591145833333334,
+     "specific": false,
+     "d_mean_feature_test": 0.10094050067805069
+    },
+    {
+     "column": 277,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.2272315656096861,
+     "share_of_columns_stronger": 0.609375,
+     "specific": false,
+     "d_mean_feature_test": 0.01896775368645744
+    },
+    {
+     "column": 278,
+     "rule": "pos:PRON & capitalised",
+     "held_out_auc": 0.7106056344783054,
+     "share_of_columns_stronger": 0.91015625,
+     "specific": false,
+     "d_mean_feature_test": 0.00748238948121158
+    },
+    {
+     "column": 279,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.857497141052623,
+     "share_of_columns_stronger": 0.15234375,
+     "specific": false,
+     "d_mean_feature_test": -0.08717060789896477
+    },
+    {
+     "column": 285,
+     "rule": "pos:DET & entity",
+     "held_out_auc": 0.26382511316587276,
+     "share_of_columns_stronger": 0.8138020833333334,
+     "specific": false,
+     "d_mean_feature_test": -0.09870994190511488
+    },
+    {
+     "column": 286,
+     "rule": "entity:DATE & last third of the question",
+     "held_out_auc": 0.2251928075396023,
+     "share_of_columns_stronger": 0.59375,
+     "specific": false,
+     "d_mean_feature_test": 0.054036079979035395
+    },
+    {
+     "column": 292,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.8131667025445616,
+     "share_of_columns_stronger": 0.3606770833333333,
+     "specific": false,
+     "d_mean_feature_test": 0.09624672690087953
+    },
+    {
+     "column": 300,
+     "rule": "pos:PUNCT & punctuation",
+     "held_out_auc": 0.7202039557269702,
+     "share_of_columns_stronger": 0.8815104166666666,
+     "specific": false,
+     "d_mean_feature_test": 0.06667132671705128
+    },
+    {
+     "column": 307,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.7880239097892422,
+     "share_of_columns_stronger": 0.5143229166666666,
+     "specific": false,
+     "d_mean_feature_test": -0.06672834527352366
+    },
+    {
+     "column": 308,
+     "rule": "entity & punctuation",
+     "held_out_auc": 0.8467054311757897,
+     "share_of_columns_stronger": 0.1953125,
+     "specific": false,
+     "d_mean_feature_test": -0.13367597737798803
+    },
+    {
+     "column": 309,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.1796680702203191,
+     "share_of_columns_stronger": 0.3151041666666667,
+     "specific": false,
+     "d_mean_feature_test": -0.04864612325860533
+    },
+    {
+     "column": 310,
+     "rule": "question word & last third of the question",
+     "held_out_auc": 0.7804212905114433,
+     "share_of_columns_stronger": 0.5572916666666666,
+     "specific": false,
+     "d_mean_feature_test": -0.07818742921553407
+    },
+    {
+     "column": 312,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.16034025660576176,
+     "share_of_columns_stronger": 0.22916666666666666,
+     "specific": false,
+     "d_mean_feature_test": 0.09380130488105687
+    },
+    {
+     "column": 315,
+     "rule": "pos:DET & question word",
+     "held_out_auc": 0.24374508711764303,
+     "share_of_columns_stronger": 0.69921875,
+     "specific": false,
+     "d_mean_feature_test": -0.09185370384556812
+    },
+    {
+     "column": 319,
+     "rule": "pos:NUM & entity:DATE",
+     "held_out_auc": 0.7066441179071852,
+     "share_of_columns_stronger": 0.9270833333333334,
+     "specific": false,
+     "d_mean_feature_test": 0.08984954109672384
+    },
+    {
+     "column": 327,
+     "rule": "pos:ADV",
+     "held_out_auc": 0.3022191975975214,
+     "share_of_columns_stronger": 0.9427083333333334,
+     "specific": false,
+     "d_mean_feature_test": 0.04033146922701296
+    },
+    {
+     "column": 329,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.9272633121426255,
+     "share_of_columns_stronger": 0.01953125,
+     "specific": true,
+     "d_mean_feature_test": -0.07302570570110807
+    },
+    {
+     "column": 330,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.8561701239179665,
+     "share_of_columns_stronger": 0.15494791666666666,
+     "specific": false,
+     "d_mean_feature_test": 0.08876481021332715
+    },
+    {
+     "column": 331,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.14510757403319652,
+     "share_of_columns_stronger": 0.1640625,
+     "specific": false,
+     "d_mean_feature_test": 0.05655268075856403
+    },
+    {
+     "column": 336,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.28226842312787487,
+     "share_of_columns_stronger": 0.8919270833333334,
+     "specific": false,
+     "d_mean_feature_test": -0.009753524931512483
+    },
+    {
+     "column": 337,
+     "rule": "pos:AUX & first third of the question",
+     "held_out_auc": 0.22515820691476193,
+     "share_of_columns_stronger": 0.5924479166666666,
+     "specific": false,
+     "d_mean_feature_test": 0.05252281255304241
+    },
+    {
+     "column": 338,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.2539385148346278,
+     "share_of_columns_stronger": 0.75390625,
+     "specific": false,
+     "d_mean_feature_test": -0.07818953504578006
+    },
+    {
+     "column": 340,
+     "rule": "pos:PUNCT & first third of the question",
+     "held_out_auc": 0.26869109963562504,
+     "share_of_columns_stronger": 0.8346354166666666,
+     "specific": false,
+     "d_mean_feature_test": -0.02015219222710102
+    },
+    {
+     "column": 342,
+     "rule": "pos:NUM & entity:DATE",
+     "held_out_auc": 0.18093496512251273,
+     "share_of_columns_stronger": 0.32421875,
+     "specific": false,
+     "d_mean_feature_test": 0.04193329627410145
+    },
+    {
+     "column": 344,
+     "rule": "pos:ADJ & entity:NORP",
+     "held_out_auc": 0.7233814603909384,
+     "share_of_columns_stronger": 0.8697916666666666,
+     "specific": false,
+     "d_mean_feature_test": -0.0763399080324253
+    },
+    {
+     "column": 347,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.8640103850310696,
+     "share_of_columns_stronger": 0.12760416666666666,
+     "specific": false,
+     "d_mean_feature_test": 0.09634759417809567
+    },
+    {
+     "column": 349,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.7543324360055731,
+     "share_of_columns_stronger": 0.70703125,
+     "specific": false,
+     "d_mean_feature_test": -0.10887046647404319
+    },
+    {
+     "column": 352,
+     "rule": "pos:DET & entity",
+     "held_out_auc": 0.8539513962369581,
+     "share_of_columns_stronger": 0.16927083333333334,
+     "specific": false,
+     "d_mean_feature_test": -0.10240358166679027
+    },
+    {
+     "column": 353,
+     "rule": "pos:ADJ & entity:NORP",
+     "held_out_auc": 0.7451095530658421,
+     "share_of_columns_stronger": 0.76171875,
+     "specific": false,
+     "d_mean_feature_test": 0.032211413209905324
+    },
+    {
+     "column": 359,
+     "rule": "pos:PRON & capitalised",
+     "held_out_auc": 0.19709936300792666,
+     "share_of_columns_stronger": 0.4244791666666667,
+     "specific": false,
+     "d_mean_feature_test": -0.004743078738212903
+    },
+    {
+     "column": 360,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.9413486278485719,
+     "share_of_columns_stronger": 0.010416666666666666,
+     "specific": true,
+     "d_mean_feature_test": 0.08781556586628947
+    },
+    {
+     "column": 365,
+     "rule": "pos:CCONJ & function word",
+     "held_out_auc": 0.16050286639265907,
+     "share_of_columns_stronger": 0.23046875,
+     "specific": false,
+     "d_mean_feature_test": 0.07591931427675794
+    },
+    {
+     "column": 367,
+     "rule": "pos:DET & question word",
+     "held_out_auc": 0.10378546042624869,
+     "share_of_columns_stronger": 0.05078125,
+     "specific": false,
+     "d_mean_feature_test": -0.053232371244822226
+    },
+    {
+     "column": 369,
+     "rule": "pos:DET & question word",
+     "held_out_auc": 0.11770204578281164,
+     "share_of_columns_stronger": 0.07421875,
+     "specific": false,
+     "d_mean_feature_test": 0.12346790884152002
+    },
+    {
+     "column": 373,
+     "rule": "pos:DET & question word",
+     "held_out_auc": 0.19280687511132327,
+     "share_of_columns_stronger": 0.3932291666666667,
+     "specific": false,
+     "d_mean_feature_test": 0.015151857583570821
+    },
+    {
+     "column": 376,
+     "rule": "number & rare word piece",
+     "held_out_auc": 0.2948349655042947,
+     "share_of_columns_stronger": 0.9296875,
+     "specific": false,
+     "d_mean_feature_test": 0.09861368880228849
+    },
+    {
+     "column": 380,
+     "rule": "pos:DET & entity",
+     "held_out_auc": 0.1876162322179742,
+     "share_of_columns_stronger": 0.3671875,
+     "specific": false,
+     "d_mean_feature_test": 0.11170754736176344
+    },
+    {
+     "column": 381,
+     "rule": "number & rare word piece",
+     "held_out_auc": 0.7179787801603714,
+     "share_of_columns_stronger": 0.890625,
+     "specific": false,
+     "d_mean_feature_test": -0.06827723995366092
+    },
+    {
+     "column": 384,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.22114267998268658,
+     "share_of_columns_stronger": 0.5690104166666666,
+     "specific": false,
+     "d_mean_feature_test": -0.06639616231414067
+    },
+    {
+     "column": 391,
+     "rule": "pos:PRON & capitalised",
+     "held_out_auc": 0.8141145845829102,
+     "share_of_columns_stronger": 0.35546875,
+     "specific": false,
+     "d_mean_feature_test": -0.056860004881015544
+    },
+    {
+     "column": 394,
+     "rule": "pos:DET & question word",
+     "held_out_auc": 0.71928745732927,
+     "share_of_columns_stronger": 0.8854166666666666,
+     "specific": false,
+     "d_mean_feature_test": -0.11445401054833734
+    },
+    {
+     "column": 395,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.1516019741425536,
+     "share_of_columns_stronger": 0.1875,
+     "specific": false,
+     "d_mean_feature_test": -0.027268056764684828
+    },
+    {
+     "column": 399,
+     "rule": "question word & last third of the question",
+     "held_out_auc": 0.2411186436010298,
+     "share_of_columns_stronger": 0.6888020833333334,
+     "specific": false,
+     "d_mean_feature_test": -0.0751332906110245
+    },
+    {
+     "column": 401,
+     "rule": "pos:AUX & first third of the question",
+     "held_out_auc": 0.7791753297172974,
+     "share_of_columns_stronger": 0.5651041666666666,
+     "specific": false,
+     "d_mean_feature_test": -0.06901811182409365
+    },
+    {
+     "column": 402,
+     "rule": "pos:AUX & first third of the question",
+     "held_out_auc": 0.25687040973233227,
+     "share_of_columns_stronger": 0.7708333333333334,
+     "specific": false,
+     "d_mean_feature_test": 0.09077668596131849
+    },
+    {
+     "column": 403,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.8206364947723241,
+     "share_of_columns_stronger": 0.3125,
+     "specific": false,
+     "d_mean_feature_test": 0.05966068869358292
+    },
+    {
+     "column": 404,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.7484109317350912,
+     "share_of_columns_stronger": 0.7421875,
+     "specific": false,
+     "d_mean_feature_test": 0.03459433735060755
+    },
+    {
+     "column": 405,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.04504103587182483,
+     "share_of_columns_stronger": 0.005208333333333333,
+     "specific": true,
+     "d_mean_feature_test": 0.10072179200665131
+    },
+    {
+     "column": 406,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.23751410917382068,
+     "share_of_columns_stronger": 0.6640625,
+     "specific": false,
+     "d_mean_feature_test": -0.01017223989038003
+    },
+    {
+     "column": 407,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.8236339572971273,
+     "share_of_columns_stronger": 0.3072916666666667,
+     "specific": false,
+     "d_mean_feature_test": 0.01671308747109355
+    },
+    {
+     "column": 412,
+     "rule": "pos:AUX & function word",
+     "held_out_auc": 0.8071512930160414,
+     "share_of_columns_stronger": 0.39453125,
+     "specific": false,
+     "d_mean_feature_test": 0.07532059609069598
+    },
+    {
+     "column": 422,
+     "rule": "entity:DATE & number",
+     "held_out_auc": 0.7338319478408123,
+     "share_of_columns_stronger": 0.8268229166666666,
+     "specific": false,
+     "d_mean_feature_test": -0.13114903636448205
+    },
+    {
+     "column": 423,
+     "rule": "question word & last third of the question",
+     "held_out_auc": 0.2003905143852839,
+     "share_of_columns_stronger": 0.4427083333333333,
+     "specific": false,
+     "d_mean_feature_test": -0.03738244878374716
+    },
+    {
+     "column": 426,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.7132475223849842,
+     "share_of_columns_stronger": 0.9010416666666666,
+     "specific": false,
+     "d_mean_feature_test": -0.06464290457561282
+    },
+    {
+     "column": 427,
+     "rule": "pos:NUM & entity:DATE",
+     "held_out_auc": 0.15198928924434793,
+     "share_of_columns_stronger": 0.19010416666666666,
+     "specific": false,
+     "d_mean_feature_test": -0.009328931828580652
+    },
+    {
+     "column": 429,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.27761466411031194,
+     "share_of_columns_stronger": 0.8736979166666666,
+     "specific": false,
+     "d_mean_feature_test": 0.022639440104960495
+    },
+    {
+     "column": 432,
+     "rule": "pos:AUX & first third of the question",
+     "held_out_auc": 0.15236932190527727,
+     "share_of_columns_stronger": 0.19140625,
+     "specific": false,
+     "d_mean_feature_test": 0.017260128657581603
+    },
+    {
+     "column": 433,
+     "rule": "pos:DET & question word",
+     "held_out_auc": 0.19574764158396493,
+     "share_of_columns_stronger": 0.4166666666666667,
+     "specific": false,
+     "d_mean_feature_test": -0.006706433357327703
+    },
+    {
+     "column": 441,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.19812857219199442,
+     "share_of_columns_stronger": 0.4309895833333333,
+     "specific": false,
+     "d_mean_feature_test": -0.0684007568928716
+    },
+    {
+     "column": 444,
+     "rule": "pos:CCONJ & function word",
+     "held_out_auc": 0.1891350584077844,
+     "share_of_columns_stronger": 0.375,
+     "specific": false,
+     "d_mean_feature_test": -0.1004418494973263
+    },
+    {
+     "column": 445,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.7791717247366222,
+     "share_of_columns_stronger": 0.56640625,
+     "specific": false,
+     "d_mean_feature_test": -0.01826322222537203
+    },
+    {
+     "column": 446,
+     "rule": "pos:ADJ & entity:NORP",
+     "held_out_auc": 0.1270231936510448,
+     "share_of_columns_stronger": 0.09505208333333333,
+     "specific": false,
+     "d_mean_feature_test": -0.06993792373136758
+    },
+    {
+     "column": 461,
+     "rule": "entity & punctuation",
+     "held_out_auc": 0.22626448328685733,
+     "share_of_columns_stronger": 0.5989583333333334,
+     "specific": false,
+     "d_mean_feature_test": -0.047917056887191875
+    },
+    {
+     "column": 466,
+     "rule": "entity & punctuation",
+     "held_out_auc": 0.2505616323654013,
+     "share_of_columns_stronger": 0.7369791666666666,
+     "specific": false,
+     "d_mean_feature_test": -0.032947594229241296
+    },
+    {
+     "column": 467,
+     "rule": "pos:DET & question word",
+     "held_out_auc": 0.8263639834178249,
+     "share_of_columns_stronger": 0.28515625,
+     "specific": false,
+     "d_mean_feature_test": 0.07753307257459935
+    },
+    {
+     "column": 471,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.7470290344845566,
+     "share_of_columns_stronger": 0.7513020833333334,
+     "specific": false,
+     "d_mean_feature_test": -0.07754209715032429
+    },
+    {
+     "column": 472,
+     "rule": "pos:DET & question word",
+     "held_out_auc": 0.2687319700932109,
+     "share_of_columns_stronger": 0.8372395833333334,
+     "specific": false,
+     "d_mean_feature_test": 0.06627696535521259
+    },
+    {
+     "column": 474,
+     "rule": "pos:CCONJ & function word",
+     "held_out_auc": 0.7617814390854385,
+     "share_of_columns_stronger": 0.6692708333333334,
+     "specific": false,
+     "d_mean_feature_test": -0.027113141764214057
+    },
+    {
+     "column": 481,
+     "rule": "pos:PUNCT & first third of the question",
+     "held_out_auc": 0.2529372598036776,
+     "share_of_columns_stronger": 0.7486979166666666,
+     "specific": false,
+     "d_mean_feature_test": 0.07367819663890482
+    },
+    {
+     "column": 491,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.8195157971851361,
+     "share_of_columns_stronger": 0.3216145833333333,
+     "specific": false,
+     "d_mean_feature_test": -0.059229064404728686
+    },
+    {
+     "column": 495,
+     "rule": "pos:CCONJ & function word",
+     "held_out_auc": 0.7361545526448735,
+     "share_of_columns_stronger": 0.8151041666666666,
+     "specific": false,
+     "d_mean_feature_test": -0.04496706759315378
+    },
+    {
+     "column": 500,
+     "rule": "pos:DET & question word",
+     "held_out_auc": 0.15771169610409208,
+     "share_of_columns_stronger": 0.2109375,
+     "specific": false,
+     "d_mean_feature_test": 0.06290822868138524
+    },
+    {
+     "column": 501,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.248683526242789,
+     "share_of_columns_stronger": 0.7265625,
+     "specific": false,
+     "d_mean_feature_test": 0.06157707318406148
+    },
+    {
+     "column": 502,
+     "rule": "pos:CCONJ & function word",
+     "held_out_auc": 0.7898353134299155,
+     "share_of_columns_stronger": 0.4934895833333333,
+     "specific": false,
+     "d_mean_feature_test": 0.11791168484212274
+    },
+    {
+     "column": 503,
+     "rule": "pos:CCONJ & function word",
+     "held_out_auc": 0.863184735312945,
+     "share_of_columns_stronger": 0.13151041666666666,
+     "specific": false,
+     "d_mean_feature_test": 0.08383466674699014
+    },
+    {
+     "column": 504,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.8183463883490532,
+     "share_of_columns_stronger": 0.3294270833333333,
+     "specific": false,
+     "d_mean_feature_test": 0.03679071490732624
+    },
+    {
+     "column": 505,
+     "rule": "entity:PERSON & continuation piece",
+     "held_out_auc": 0.17844277241706372,
+     "share_of_columns_stronger": 0.30859375,
+     "specific": false,
+     "d_mean_feature_test": -0.09389289083858722
+    },
+    {
+     "column": 509,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.20341424634012553,
+     "share_of_columns_stronger": 0.4557291666666667,
+     "specific": false,
+     "d_mean_feature_test": -0.038494305507253766
+    },
+    {
+     "column": 513,
+     "rule": "pos:DET & question word",
+     "held_out_auc": 0.22849996423196647,
+     "share_of_columns_stronger": 0.6158854166666666,
+     "specific": false,
+     "d_mean_feature_test": -0.03771544815399319
+    },
+    {
+     "column": 517,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.16130758615446475,
+     "share_of_columns_stronger": 0.23177083333333334,
+     "specific": false,
+     "d_mean_feature_test": -0.04863744441700323
+    },
+    {
+     "column": 526,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.8143982637099003,
+     "share_of_columns_stronger": 0.3515625,
+     "specific": false,
+     "d_mean_feature_test": -0.026502496921416895
+    },
+    {
+     "column": 535,
+     "rule": "pos:CCONJ",
+     "held_out_auc": 0.7692156844509797,
+     "share_of_columns_stronger": 0.6302083333333334,
+     "specific": false,
+     "d_mean_feature_test": 0.1040440679734234
+    },
+    {
+     "column": 538,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.8670110769976908,
+     "share_of_columns_stronger": 0.11588541666666667,
+     "specific": false,
+     "d_mean_feature_test": 0.07385416662332804
+    },
+    {
+     "column": 539,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.8116088699020985,
+     "share_of_columns_stronger": 0.3723958333333333,
+     "specific": false,
+     "d_mean_feature_test": -0.12502228327298037
+    },
+    {
+     "column": 540,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.19895671516882715,
+     "share_of_columns_stronger": 0.4361979166666667,
+     "specific": false,
+     "d_mean_feature_test": 0.061082076005520035
+    },
+    {
+     "column": 542,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.15640621429856286,
+     "share_of_columns_stronger": 0.20572916666666666,
+     "specific": false,
+     "d_mean_feature_test": -0.11146867265457414
+    },
+    {
+     "column": 545,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.8638858269397837,
+     "share_of_columns_stronger": 0.12890625,
+     "specific": false,
+     "d_mean_feature_test": 0.1780501065130597
+    },
+    {
+     "column": 549,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.18360565756953193,
+     "share_of_columns_stronger": 0.3411458333333333,
+     "specific": false,
+     "d_mean_feature_test": -0.02215018262455337
+    },
+    {
+     "column": 552,
+     "rule": "pos:DET & last third of the question",
+     "held_out_auc": 0.7118446209752912,
+     "share_of_columns_stronger": 0.9049479166666666,
+     "specific": false,
+     "d_mean_feature_test": -0.00853437491413701
+    },
+    {
+     "column": 558,
+     "rule": "entity:PERSON & first third of the question",
+     "held_out_auc": 0.7637761321545397,
+     "share_of_columns_stronger": 0.6614583333333334,
+     "specific": false,
+     "d_mean_feature_test": 0.08228773986120708
+    },
+    {
+     "column": 564,
+     "rule": "pos:AUX & first third of the question",
+     "held_out_auc": 0.22603684663952167,
+     "share_of_columns_stronger": 0.59765625,
+     "specific": false,
+     "d_mean_feature_test": -0.09870286428438445
+    },
+    {
+     "column": 565,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.23873336808340262,
+     "share_of_columns_stronger": 0.6744791666666666,
+     "specific": false,
+     "d_mean_feature_test": -0.0733115320220597
+    },
+    {
+     "column": 568,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.2767839709879252,
+     "share_of_columns_stronger": 0.87109375,
+     "specific": false,
+     "d_mean_feature_test": -0.07897972007738192
+    },
+    {
+     "column": 572,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.1656378134693533,
+     "share_of_columns_stronger": 0.24869791666666666,
+     "specific": false,
+     "d_mean_feature_test": -0.11223430611312185
+    },
+    {
+     "column": 577,
+     "rule": "pos:DET & capitalised",
+     "held_out_auc": 0.7720734634262715,
+     "share_of_columns_stronger": 0.6119791666666666,
+     "specific": false,
+     "d_mean_feature_test": -0.06486393177948224
+    },
+    {
+     "column": 580,
+     "rule": "pos:ADJ & entity:NORP",
+     "held_out_auc": 0.746030510145188,
+     "share_of_columns_stronger": 0.7552083333333334,
+     "specific": false,
+     "d_mean_feature_test": -0.028573852763938326
+    },
+    {
+     "column": 584,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.8205926638140582,
+     "share_of_columns_stronger": 0.3138020833333333,
+     "specific": false,
+     "d_mean_feature_test": -0.08138836859830782
+    },
+    {
+     "column": 585,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.10060713644007456,
+     "share_of_columns_stronger": 0.046875,
+     "specific": true,
+     "d_mean_feature_test": 0.09078349910403621
+    },
+    {
+     "column": 586,
+     "rule": "pos:DET & capitalised",
+     "held_out_auc": 0.1393153079141803,
+     "share_of_columns_stronger": 0.140625,
+     "specific": false,
+     "d_mean_feature_test": 0.012746346909037903
+    },
+    {
+     "column": 587,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.1589286705922853,
+     "share_of_columns_stronger": 0.22005208333333334,
+     "specific": false,
+     "d_mean_feature_test": -0.09356130778037432
+    },
+    {
+     "column": 588,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.8466844884393522,
+     "share_of_columns_stronger": 0.19661458333333334,
+     "specific": false,
+     "d_mean_feature_test": 0.09237996652101553
+    },
+    {
+     "column": 607,
+     "rule": "pos:CCONJ & function word",
+     "held_out_auc": 0.17336895616036008,
+     "share_of_columns_stronger": 0.2825520833333333,
+     "specific": false,
+     "d_mean_feature_test": -0.0549525499355501
+    },
+    {
+     "column": 608,
+     "rule": "pos:PUNCT & first third of the question",
+     "held_out_auc": 0.7097251482540006,
+     "share_of_columns_stronger": 0.9153645833333334,
+     "specific": false,
+     "d_mean_feature_test": 0.1346267988643926
+    },
+    {
+     "column": 612,
+     "rule": "pos:DET & question word",
+     "held_out_auc": 0.7291737680407631,
+     "share_of_columns_stronger": 0.8489583333333334,
+     "specific": false,
+     "d_mean_feature_test": 0.06239631330872204
+    },
+    {
+     "column": 613,
+     "rule": "pos:PRON & capitalised",
+     "held_out_auc": 0.24043444080547122,
+     "share_of_columns_stronger": 0.6848958333333334,
+     "specific": false,
+     "d_mean_feature_test": -0.02111247880636305
+    },
+    {
+     "column": 614,
+     "rule": "pos:DET & question word",
+     "held_out_auc": 0.15664277307857616,
+     "share_of_columns_stronger": 0.20703125,
+     "specific": false,
+     "d_mean_feature_test": -0.024696853004334843
+    },
+    {
+     "column": 615,
+     "rule": "punctuation & last third of the question",
+     "held_out_auc": 0.6869035373294786,
+     "share_of_columns_stronger": 0.9622395833333334,
+     "specific": false,
+     "d_mean_feature_test": -0.10791510606386423
+    },
+    {
+     "column": 618,
+     "rule": "pos:AUX & first third of the question",
+     "held_out_auc": 0.7947572844517358,
+     "share_of_columns_stronger": 0.46484375,
+     "specific": false,
+     "d_mean_feature_test": 0.10311168938685998
+    },
+    {
+     "column": 619,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.8516641779704163,
+     "share_of_columns_stronger": 0.18098958333333334,
+     "specific": false,
+     "d_mean_feature_test": 0.06141224465165585
+    },
+    {
+     "column": 623,
+     "rule": "question word & last third of the question",
+     "held_out_auc": 0.24589432230442174,
+     "share_of_columns_stronger": 0.7083333333333334,
+     "specific": false,
+     "d_mean_feature_test": -0.08248455808579434
+    },
+    {
+     "column": 628,
+     "rule": "pos:DET & entity",
+     "held_out_auc": 0.3186695991737349,
+     "share_of_columns_stronger": 0.9739583333333334,
+     "specific": false,
+     "d_mean_feature_test": 0.020564180306209327
+    },
+    {
+     "column": 639,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.8665447790481802,
+     "share_of_columns_stronger": 0.11848958333333333,
+     "specific": false,
+     "d_mean_feature_test": 0.066091818571217
+    },
+    {
+     "column": 640,
+     "rule": "question word & last third of the question",
+     "held_out_auc": 0.1333679802802434,
+     "share_of_columns_stronger": 0.1171875,
+     "specific": false,
+     "d_mean_feature_test": 0.03958585409338589
+    },
+    {
+     "column": 641,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.7519154080543125,
+     "share_of_columns_stronger": 0.72265625,
+     "specific": false,
+     "d_mean_feature_test": -0.07907277727273244
+    },
+    {
+     "column": 642,
+     "rule": "question word & first third of the question",
+     "held_out_auc": 0.2005237696611318,
+     "share_of_columns_stronger": 0.4440104166666667,
+     "specific": false,
+     "d_mean_feature_test": 0.11027327929331937
+    },
+    {
+     "column": 651,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.121714612311797,
+     "share_of_columns_stronger": 0.07942708333333333,
+     "specific": false,
+     "d_mean_feature_test": 0.015054652672013188
+    },
+    {
+     "column": 656,
+     "rule": "pos:DET & entity",
+     "held_out_auc": 0.8076436317425546,
+     "share_of_columns_stronger": 0.38671875,
+     "specific": false,
+     "d_mean_feature_test": -0.08287578411011487
+    },
+    {
+     "column": 658,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.315480038213262,
+     "share_of_columns_stronger": 0.9674479166666666,
+     "specific": false,
+     "d_mean_feature_test": -0.011585275607935241
+    },
+    {
+     "column": 660,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.1755496049512237,
+     "share_of_columns_stronger": 0.2994791666666667,
+     "specific": false,
+     "d_mean_feature_test": -0.04927792923925674
+    },
+    {
+     "column": 662,
+     "rule": "pos:PART",
+     "held_out_auc": 0.7452417067848575,
+     "share_of_columns_stronger": 0.7604166666666666,
+     "specific": false,
+     "d_mean_feature_test": -0.05108795337277405
+    },
+    {
+     "column": 663,
+     "rule": "pos:DET & function word",
+     "held_out_auc": 0.8058904712337538,
+     "share_of_columns_stronger": 0.4049479166666667,
+     "specific": false,
+     "d_mean_feature_test": -0.09734769509191296
+    },
+    {
+     "column": 668,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.1598969143958325,
+     "share_of_columns_stronger": 0.2265625,
+     "specific": false,
+     "d_mean_feature_test": -0.044709705205481946
+    },
+    {
+     "column": 670,
+     "rule": "pos:DET & question word",
+     "held_out_auc": 0.2094966511241642,
+     "share_of_columns_stronger": 0.484375,
+     "specific": false,
+     "d_mean_feature_test": -0.08045438155323813
+    },
+    {
+     "column": 672,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.8398393597514083,
+     "share_of_columns_stronger": 0.22786458333333334,
+     "specific": false,
+     "d_mean_feature_test": -0.0191728245063424
+    },
+    {
+     "column": 679,
+     "rule": "pos:ADJ & entity:NORP",
+     "held_out_auc": 0.21490218885224743,
+     "share_of_columns_stronger": 0.5325520833333334,
+     "specific": false,
+     "d_mean_feature_test": 0.0125718348429586
+    },
+    {
+     "column": 681,
+     "rule": "pos:DET & entity",
+     "held_out_auc": 0.2151518899762462,
+     "share_of_columns_stronger": 0.5338541666666666,
+     "specific": false,
+     "d_mean_feature_test": 0.1256261656615331
+    },
+    {
+     "column": 690,
+     "rule": "punctuation & last third of the question",
+     "held_out_auc": 0.2103018392706004,
+     "share_of_columns_stronger": 0.4947916666666667,
+     "specific": false,
+     "d_mean_feature_test": 0.06040469848223043
+    },
+    {
+     "column": 703,
+     "rule": "pos:PRON & first third of the question",
+     "held_out_auc": 0.32184505066422775,
+     "share_of_columns_stronger": 0.9791666666666666,
+     "specific": false,
+     "d_mean_feature_test": -0.08607297740411676
+    },
+    {
+     "column": 705,
+     "rule": "pos:CCONJ & function word",
+     "held_out_auc": 0.8056469320599254,
+     "share_of_columns_stronger": 0.4075520833333333,
+     "specific": false,
+     "d_mean_feature_test": 0.07592048113303575
+    },
+    {
+     "column": 706,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.2474235119922057,
+     "share_of_columns_stronger": 0.7161458333333334,
+     "specific": false,
+     "d_mean_feature_test": -0.08431046551273197
+    },
+    {
+     "column": 711,
+     "rule": "pos:ADJ & entity:NORP",
+     "held_out_auc": 0.7088125735636767,
+     "share_of_columns_stronger": 0.9192708333333334,
+     "specific": false,
+     "d_mean_feature_test": -0.10992010108335167
+    },
+    {
+     "column": 712,
+     "rule": "pos:CCONJ & function word",
+     "held_out_auc": 0.24277130026518998,
+     "share_of_columns_stronger": 0.6927083333333334,
+     "specific": false,
+     "d_mean_feature_test": -0.07244724525694696
+    },
+    {
+     "column": 713,
+     "rule": "question word & last third of the question",
+     "held_out_auc": 0.2347170602096606,
+     "share_of_columns_stronger": 0.6510416666666666,
+     "specific": false,
+     "d_mean_feature_test": -0.08105234399521867
+    },
+    {
+     "column": 716,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.13171939181217523,
+     "share_of_columns_stronger": 0.11197916666666667,
+     "specific": false,
+     "d_mean_feature_test": -0.09327919018004419
+    },
+    {
+     "column": 718,
+     "rule": "pos:ADP & last third of the question",
+     "held_out_auc": 0.6904577570481084,
+     "share_of_columns_stronger": 0.9596354166666666,
+     "specific": false,
+     "d_mean_feature_test": 0.06908425816157512
+    },
+    {
+     "column": 720,
+     "rule": "entity & punctuation",
+     "held_out_auc": 0.21589714946396438,
+     "share_of_columns_stronger": 0.5377604166666666,
+     "specific": false,
+     "d_mean_feature_test": 0.017061991972319113
+    },
+    {
+     "column": 725,
+     "rule": "pos:DET & entity",
+     "held_out_auc": 0.7935900339795244,
+     "share_of_columns_stronger": 0.4713541666666667,
+     "specific": false,
+     "d_mean_feature_test": -0.0029519389989163146
+    },
+    {
+     "column": 726,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.8413387247531718,
+     "share_of_columns_stronger": 0.21875,
+     "specific": false,
+     "d_mean_feature_test": -0.008035810618688022
+    },
+    {
+     "column": 730,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.2335403794832373,
+     "share_of_columns_stronger": 0.6458333333333334,
+     "specific": false,
+     "d_mean_feature_test": 0.04390537581865041
+    },
+    {
+     "column": 731,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.7205021269951924,
+     "share_of_columns_stronger": 0.8776041666666666,
+     "specific": false,
+     "d_mean_feature_test": -0.09546661694702914
+    },
+    {
+     "column": 732,
+     "rule": "entity & punctuation",
+     "held_out_auc": 0.2606737914154884,
+     "share_of_columns_stronger": 0.79296875,
+     "specific": false,
+     "d_mean_feature_test": 0.07324667653511176
+    },
+    {
+     "column": 733,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.18730213172076451,
+     "share_of_columns_stronger": 0.3658854166666667,
+     "specific": false,
+     "d_mean_feature_test": 0.12651406026274525
+    },
+    {
+     "column": 739,
+     "rule": "entity:DATE & rare word piece",
+     "held_out_auc": 0.30563693316856805,
+     "share_of_columns_stronger": 0.9557291666666666,
+     "specific": false,
+     "d_mean_feature_test": 0.099073910898104
+    },
+    {
+     "column": 741,
+     "rule": "capitalised & question word",
+     "held_out_auc": 0.1174676371858947,
+     "share_of_columns_stronger": 0.07291666666666667,
+     "specific": false,
+     "d_mean_feature_test": -0.07607689387732006
+    },
+    {
+     "column": 742,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.24762560113144108,
+     "share_of_columns_stronger": 0.71875,
+     "specific": false,
+     "d_mean_feature_test": 0.002883921878334269
+    },
+    {
+     "column": 745,
+     "rule": "question word & last third of the question",
+     "held_out_auc": 0.12970396193787356,
+     "share_of_columns_stronger": 0.1015625,
+     "specific": false,
+     "d_mean_feature_test": -0.11150083076563094
+    },
+    {
+     "column": 753,
+     "rule": "pos:DET & entity",
+     "held_out_auc": 0.2621807579911563,
+     "share_of_columns_stronger": 0.8033854166666666,
+     "specific": false,
+     "d_mean_feature_test": -0.04486733511961948
+    },
+    {
+     "column": 755,
+     "rule": "pos:PRON & capitalised",
+     "held_out_auc": 0.19542617190758188,
+     "share_of_columns_stronger": 0.4127604166666667,
+     "specific": false,
+     "d_mean_feature_test": 0.08701776499895209
+    },
+    {
+     "column": 758,
+     "rule": "pos:CCONJ",
+     "held_out_auc": 0.2631578627471028,
+     "share_of_columns_stronger": 0.80859375,
+     "specific": false,
+     "d_mean_feature_test": -0.0867154728267102
+    },
+    {
+     "column": 761,
+     "rule": "pos:PUNCT & last third of the question",
+     "held_out_auc": 0.1594679217103604,
+     "share_of_columns_stronger": 0.22395833333333334,
+     "specific": false,
+     "d_mean_feature_test": 0.09383748328770505
+    },
+    {
+     "column": 763,
+     "rule": "pos:PUNCT & punctuation",
+     "held_out_auc": 0.24309645917264372,
+     "share_of_columns_stronger": 0.6953125,
+     "specific": false,
+     "d_mean_feature_test": 0.004769697246568008
+    },
+    {
+     "column": 765,
+     "rule": "pos:PRON & capitalised",
+     "held_out_auc": 0.7248986581674592,
+     "share_of_columns_stronger": 0.8658854166666666,
+     "specific": false,
+     "d_mean_feature_test": 0.09894525670242066
+    },
+    {
+     "column": 766,
+     "rule": "pos:PRON & capitalised",
+     "held_out_auc": 0.7692208420146002,
+     "share_of_columns_stronger": 0.62890625,
+     "specific": false,
+     "d_mean_feature_test": 0.13400959620559538
+    }
+   ],
+   "pre_named_properties": {
+    "entity": {
+     "median_abs_auc_minus_half_set": 0.05130000000000001,
+     "median_abs_auc_minus_half_rest": 0.05009999999999998,
+     "auc_set_vs_rest": 0.5035833192257774,
+     "p": 0.8748687482715328,
+     "share_sign_agrees_with_ed_winners": 0.5800865800865801,
+     "r_over_all_columns_auc_with_d": 0.23283865920008823
+    },
+    "entity:PERSON": {
+     "median_abs_auc_minus_half_set": 0.07110000000000005,
+     "median_abs_auc_minus_half_rest": 0.058199999999999974,
+     "auc_set_vs_rest": 0.5642296871347151,
+     "p": 0.004717403924043472,
+     "share_sign_agrees_with_ed_winners": 0.683982683982684,
+     "r_over_all_columns_auc_with_d": 0.4675861699120222
+    },
+    "capitalised": {
+     "median_abs_auc_minus_half_set": 0.05610000000000004,
+     "median_abs_auc_minus_half_rest": 0.0534,
+     "auc_set_vs_rest": 0.5014752472853031,
+     "p": 0.9483899155934147,
+     "share_sign_agrees_with_ed_winners": 0.6406926406926406,
+     "r_over_all_columns_auc_with_d": 0.30679120724029524
+    },
+    "pos:PROPN": {
+     "median_abs_auc_minus_half_set": 0.06180000000000002,
+     "median_abs_auc_minus_half_rest": 0.05900000000000005,
+     "auc_set_vs_rest": 0.527578256628536,
+     "p": 0.2250618669446134,
+     "share_sign_agrees_with_ed_winners": 0.6060606060606061,
+     "r_over_all_columns_auc_with_d": 0.2947194151308016
+    },
+    "continuation piece": {
+     "median_abs_auc_minus_half_set": 0.07050000000000001,
+     "median_abs_auc_minus_half_rest": 0.06130000000000002,
+     "auc_set_vs_rest": 0.5595943473038445,
+     "p": 0.008747122877148607,
+     "share_sign_agrees_with_ed_winners": 0.6883116883116883,
+     "r_over_all_columns_auc_with_d": 0.34613277662949393
+    },
+    "rare word piece": {
+     "median_abs_auc_minus_half_set": 0.06810000000000005,
+     "median_abs_auc_minus_half_rest": 0.05510000000000004,
+     "auc_set_vs_rest": 0.5442695107499577,
+     "p": 0.051470068231019864,
+     "share_sign_agrees_with_ed_winners": 0.5887445887445888,
+     "r_over_all_columns_auc_with_d": 0.20204404658388514
+    }
+   }
+  }
+ },
+ "directions": {
+  "classifier (mean features)": {
+   "rule": "entity:PERSON & rare word piece",
+   "held_out_auc": 0.9071002533019236,
+   "held_out_variance_explained": 0.2084692096847417,
+   "share_of_random_as_strong": 0.03,
+   "properties": {
+    "entity": {
+     "auc": 0.679,
+     "share_of_random_as_far_from_half": 0.015
+    },
+    "entity:PERSON": {
+     "auc": 0.8926,
+     "share_of_random_as_far_from_half": 0.0
+    },
+    "capitalised": {
+     "auc": 0.7338,
+     "share_of_random_as_far_from_half": 0.005
+    },
+    "pos:PROPN": {
+     "auc": 0.758,
+     "share_of_random_as_far_from_half": 0.0
+    },
+    "continuation piece": {
+     "auc": 0.8325,
+     "share_of_random_as_far_from_half": 0.0
+    },
+    "rare word piece": {
+     "auc": 0.6657,
+     "share_of_random_as_far_from_half": 0.05
+    },
+    "rarity (Spearman)": {
+     "rho": 0.371,
+     "share_of_random_as_far_from_zero": 0.015
+    }
+   },
+   "specific": true
+  },
+  "pattern of differences (mean features)": {
+   "rule": "entity:PERSON & capitalised",
+   "held_out_auc": 0.9049974471929203,
+   "held_out_variance_explained": 0.19168164255960773,
+   "share_of_random_as_strong": 0.03,
+   "properties": {
+    "entity": {
+     "auc": 0.6571,
+     "share_of_random_as_far_from_half": 0.02
+    },
+    "entity:PERSON": {
+     "auc": 0.8872,
+     "share_of_random_as_far_from_half": 0.0
+    },
+    "capitalised": {
+     "auc": 0.7257,
+     "share_of_random_as_far_from_half": 0.005
+    },
+    "pos:PROPN": {
+     "auc": 0.7362,
+     "share_of_random_as_far_from_half": 0.0
+    },
+    "continuation piece": {
+     "auc": 0.8119,
+     "share_of_random_as_far_from_half": 0.0
+    },
+    "rare word piece": {
+     "auc": 0.6647,
+     "share_of_random_as_far_from_half": 0.05
+    },
+    "rarity (Spearman)": {
+     "rho": 0.3625,
+     "share_of_random_as_far_from_zero": 0.015
+    }
+   },
+   "specific": true
+  }
+ },
+ "random_directions": {
+  "n": 200,
+  "best_rule_abs_auc_minus_half_quantiles": [
+   0.20259559078407594,
+   0.2914158429333142,
+   0.39320211077652
+  ]
+ }
+}

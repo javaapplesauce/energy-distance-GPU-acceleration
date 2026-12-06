@@ -7,7 +7,7 @@ import torch
 from torch import Tensor
 from transformers import AutoModel, AutoTokenizer
 
-from .data import CACHE, Subset, load_corpus, load_qrels, load_queries
+from .data import CACHE, Subset, load_corpus, load_qrels, load_queries, query_set
 from .timing import timed
 
 
@@ -119,10 +119,30 @@ def embed_subset(subset: Subset, model: str, device: str | torch.device, max_seq
     return Embedded(query_ids, doc_ids, queries, docs, t_q, t_d)
 
 
+def embed_queries(model: str, queries: str, device: str | torch.device | None = None,
+                  max_seq_len: int = 128) -> tuple[list[str], QueryCloud]:
+    path = CACHE / "emb" / f"{_cache_tag(model)}__queries-{queries}__L{max_seq_len}.pt"
+    if path.exists():
+        d = torch.load(path)
+        return d["query_ids"], QueryCloud(d["flat"], d["lengths"])
+    if device is None:
+        raise FileNotFoundError(f"{path.name} is not cached; pass a device to encode it")
+    if queries.endswith("-test"):
+        dataset = queries.removesuffix("-test")
+        query_ids, text = sorted(load_qrels("test", dataset)), load_queries(dataset)
+    else:
+        query_ids, text = query_set(queries)[0], load_queries()
+    cloud = Encoder(model, device, max_seq_len).encode_queries([text[q] for q in query_ids])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    torch.save({"query_ids": query_ids, "flat": cloud.flat, "lengths": cloud.lengths}, path.with_suffix(".tmp"))
+    path.with_suffix(".tmp").rename(path)
+    return query_ids, cloud
+
+
 def embed_full_corpus(model: str, device: str | torch.device, max_seq_len: int = 128,
-                      part_size: int = 250_000, dataset: str = "hotpotqa") -> Embedded:
+                      part_size: int = 250_000, dataset: str = "hotpotqa", queries: str = "test") -> Embedded:
     corpus, queries_text = load_corpus(dataset), load_queries(dataset)
-    query_ids = sorted(load_qrels("test", dataset))
+    query_ids = sorted(load_qrels("test", dataset)) if queries == "test" else query_set(queries)[0]
     name = "full" if dataset == "hotpotqa" else dataset
     part_dir = CACHE / "emb" / f"{_cache_tag(model)}__{name}__L{max_seq_len}"
     part_dir.mkdir(parents=True, exist_ok=True)

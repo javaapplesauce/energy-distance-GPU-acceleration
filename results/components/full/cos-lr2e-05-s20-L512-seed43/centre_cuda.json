@@ -1,0 +1,47 @@
+{
+  "dataset": "hotpotqa",
+  "subset": "full",
+  "model": "models/cos-lr2e-05-s20-L512-seed43",
+  "sim": "centre",
+  "device": "NVIDIA GeForce RTX 2080 Ti",
+  "n_queries": 7405,
+  "n_docs": 5233329,
+  "max_seq_len": 512,
+  "metrics": {
+    "ndcg@1": 0.58393,
+    "recall@1": 0.29196,
+    "map@1": 0.29196,
+    "ndcg@5": 0.50819,
+    "recall@5": 0.51573,
+    "map@5": 0.43205,
+    "ndcg@10": 0.5334,
+    "recall@10": 0.57887,
+    "map@10": 0.44568,
+    "ndcg@100": 0.57544,
+    "recall@100": 0.74402,
+    "map@100": 0.45666,
+    "ndcg@1000": 0.59394,
+    "recall@1000": 0.86691,
+    "map@1000": 0.45754
+  },
+  "seconds": {
+    "encode_queries": 4.815436990000308,
+    "encode_docs": null,
+    "prepare": 5.107976356521249,
+    "score_and_topk": 21.049219966866076,
+    "metrics": 5.954739393666387
+  },
+  "env": {
+    "host": "laputa",
+    "torch": "2.10.0+cu128",
+    "cuda_build": "12.8",
+    "driver": "535.230.02",
+    "gpus": [
+      "NVIDIA TITAN V",
+      "NVIDIA GeForce RTX 2080 Ti",
+      "NVIDIA GeForce RTX 2080 Ti"
+    ],
+    "cpu_threads": 12,
+    "cuda_visible_devices": null
+  }
+}

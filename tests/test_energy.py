@@ -4,7 +4,7 @@ import torch
 from edgpu.encode import QueryCloud
 from edgpu.energy import cross_term, energy_scores, query_self_term, reference_scores
 from edgpu.prior_impl import energy_distance as prior_energy_distance
-from edgpu.retrieve import retrieve, retrieve_reference
+from edgpu.retrieve import retrieve, retrieve_reference, retrieve_with_ranks
 
 DEVICES = ["cpu"] + ([f"cuda:{min(1, torch.cuda.device_count() - 1)}"] if torch.cuda.is_available() else [])
 DIM, N_DOCS = 96, 300
@@ -103,3 +103,33 @@ def test_retrieve_does_not_depend_on_chunking(data, sim):
     many_s, many_i = retrieve(sim, cloud, docs, k=20, batch_queries=3, budget_gb=1e-5)
     assert torch.equal(one_i, many_i)
     assert torch.allclose(one_s, many_s, rtol=0, atol=1e-5)
+
+
+@pytest.mark.parametrize("device", DEVICES)
+def test_centre_retrieval_matches_reference(data, device):
+    cloud, docs = data
+    ref_s, ref_i = retrieve_reference("centre", cloud, docs, k=10)
+    got_s, got_i = retrieve("centre", cloud, docs, k=10, device=device, batch_queries=5, budget_gb=1e-4)
+    assert torch.equal(got_i, ref_i)
+    assert torch.allclose(got_s.double(), ref_s, atol=1e-4)
+    single = QueryCloud(cloud.flat[:5], torch.ones(5, dtype=torch.long))
+    ed_s, ed_i = retrieve("ed", single, docs, k=10, device=device)
+    c_s, c_i = retrieve("centre", single, docs, k=10, device=device)
+    assert torch.equal(ed_i, c_i) and torch.allclose(ed_s, 2 * c_s, atol=1e-4)
+
+
+@pytest.mark.parametrize("device", DEVICES)
+@pytest.mark.parametrize("sim", ["ed", "cos", "centre"])
+def test_gold_ranks_match_a_full_sort(data, device, sim):
+    cloud, docs = data
+    g = torch.Generator().manual_seed(1)
+    gold = torch.randint(0, N_DOCS, (len(cloud), 3), generator=g)
+    gold[0, 2] = gold[4, 1] = -1
+    _, order = retrieve_reference(sim, cloud, docs, k=N_DOCS)
+    position = torch.argsort(order, dim=1) + 1
+    want = position.gather(1, gold.clamp_min(0)).masked_fill(gold < 0, 0)
+    plain = retrieve(sim, cloud, docs, k=10, device=device)
+    for kwargs in (dict(), dict(batch_queries=5, budget_gb=1e-4)):
+        top_s, top_i, ranks = retrieve_with_ranks(sim, cloud, docs, gold, k=10, device=device, **kwargs)
+        assert torch.equal(ranks, want)
+        assert torch.equal(top_i, plain[1])
