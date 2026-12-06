@@ -6,7 +6,7 @@ Four plans, each with a plain-language part first and the technical part after:
 2. [Faster encoding](#2-faster-encoding), planned, not started.
 3. [Other distances inside energy distance](#3-other-distances-inside-energy-distance), on hold.
 4. [Which vector components separate ED winners from cosine winners](#4-which-vector-components-separate-ed-winners-from-cosine-winners),
-   done on 2026-12-03 except the tuned models; results in `results/SUMMARY.md` section 7.
+   done on 2026-12-03 except the tuned models; results in `results/SUMMARY.md` section 8.
 
 Measurements so far are in [`../results/SUMMARY.md`](../results/SUMMARY.md). Numbers marked
 "estimate" below are projections, not measurements.
@@ -290,7 +290,7 @@ Toolchain, given this machine:
 ## 4. Which vector components separate ED winners from cosine winners
 
 **Done on 2026-12-03, stages 0 to 6, except the tuned models of stage 6** (they do not exist
-yet). Results are in [`../results/SUMMARY.md`](../results/SUMMARY.md) section 7 and
+yet). Results are in [`../results/SUMMARY.md`](../results/SUMMARY.md) section 8 and
 `results/components/`; what was done and what changed from the plan is in
 [What was done](#what-was-done) at the end of this section. This is the second suggestion in
 Prof. Kender's email of 2026-11-24, discussed in the meeting of 2026-11-30. His first

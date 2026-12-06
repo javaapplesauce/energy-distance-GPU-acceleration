@@ -35,7 +35,11 @@ first ten results.
 7. **Out of domain, cosine transfers better.** On six other BEIR datasets, without
    retraining, the cosine model is ahead of the ED model with the same seed in 20 of 22
    pairs, by up to 0.069 NDCG@10.
-8. **Which questions ED wins is partly predictable, but not from any single vector
+8. **The shape of a query's token cloud does not predict which method wins.** Its top two
+   singular values score at chance (AUC 0.48 to 0.55). Its top two singular vectors reach AUC
+   0.56 to 0.58, about the same as query length alone. Routing each query to the predicted
+   method gains at most 0.005 NDCG@10 on the held-out seed.
+9. **Which questions ED wins is partly predictable, but not from any single vector
    component.** At loss scale 100, a classifier fitted on the test questions' vectors
    predicts the winner on 4,358 dev questions it never saw with AUC 0.595 (0.5 is chance;
    the same classifier scores at most 0.52 against labels with no method difference and 0.53
@@ -43,7 +47,7 @@ first ten results.
    words and rare word pieces; cosine on questions with more ordinary nouns, articles and
    dates. Plain properties of the question predict almost as well (0.581) and account for
    most of what the classifier knows; read token by token, its direction lines up with
-   people's names (section 7).
+   people's names (section 8).
 
 ## 1. Models
 
@@ -302,7 +306,61 @@ ED minus cosine, with the 95% interval over queries. Bold where the interval exc
 
 The split by query length is in `results/<dataset>/by_query_length__<name>.json`.
 
-## 7. Which vector components separate ED winners from cosine winners
+## 7. Predicting the winner per query
+
+Can the SVD of a query's token cloud predict whether ED or cosine scores higher on it? Full
+corpus, 128 tokens, loss scale 100. Output of `predict_winner.py` in
+`winner_classifier__s100-L128.json` under `full/`.
+
+**Labels.** 1 if the ED model's NDCG@10 is higher than the cosine model's of the same seed,
+0 if lower. Ties (3,059 queries with seed 42) are left out of training. Two label sets:
+`seed42` (4,346 queries, 50.6% ED wins) and `both-seeds-agree` (1,970 queries whose winner is
+the same with both seeds, 51.7% ED wins). Of the 3,217 queries with a winner in both seeds,
+only 61.2% have the same winner, so much of who wins is not a property of the query.
+
+**Features.** The SVD of each query's [tokens, 768] matrix, uncentred and centred, from two
+models: untrained `distilbert-base-uncased` and `ed-lr2e-05-s100`. Singular vectors have
+their signs aligned across queries. The feature sets are [s1, s2] (raw, and divided by the
+square root of the token count), [v1, v2] (1,536 numbers), [s1, v1, s2, v2], and length plus
+the normalised values. The baseline is log token count and log word count.
+
+**Method.** L2-regularised logistic regression on standardised features, strength chosen by
+inner 5-fold cross-validation. Every query is predicted by a model trained on the other four
+folds (the same split for every row). Routing sends each query, ties included, to the
+predicted method. It is scored on both seeds; seed 43 is the stricter test, since the
+`seed42` labels do not use it.
+
+Reference points, NDCG@10 (seed 42 / seed 43): ED alone 0.51329 / 0.51544, cosine alone
+0.51103 / 0.51206, a router that always picks the winner 0.58687 / 0.58453. Routing by the
+other seed's winner gains +0.0138 / +0.0146 over the better single method; this is a
+realistic ceiling, as it keeps only the part of who wins that repeats across seeds.
+
+AUC, range over both label sets and both SVD variants, and the routing gain on seed 43 over
+the better single method:
+
+| Features | Untrained, AUC | ED model, AUC | ED model, routing gain on seed 43 |
+|---|---|---|---|
+| Length only (no SVD) | 0.566 / 0.585 | | |
+| [s1, s2] | 0.494 to 0.514 | 0.495 to 0.508 | −0.003 to +0.000 |
+| [s1, s2] / sqrt(tokens) | 0.525 to 0.551 | 0.480 to 0.495 | −0.003 to −0.002 |
+| [v1, v2] | 0.555 to 0.578 | 0.563 to 0.582 | +0.003 to +0.005 |
+| [s1, v1, s2, v2] | 0.557 to 0.571 | 0.562 to 0.581 | +0.003 to +0.005 |
+| Length + [s1, s2] / sqrt(tokens) | 0.573 to 0.604 | 0.561 to 0.585 | +0.002 to +0.004 |
+
+Length alone gains +0.0026 and +0.0022 on seed 43 with the two label sets; neither interval
+excludes zero.
+
+- **Singular values carry no signal.** With the ED model they are at chance. How far the
+  cloud extends along its main directions does not tell the methods apart.
+- **Singular vectors are about as good as length.** They are directions in embedding space,
+  so they likely encode the topic or form of the question rather than the cloud's shape.
+- **The ED model's features are no better than the untrained model's.**
+- **Centred and uncentred SVD give similar results.**
+- **The best routing gains about +0.005 on seed 43,** a third of the ceiling. Gains measured
+  on seed 42 are larger (+0.007 to +0.012) because the classifier partly learns that pair of
+  models.
+
+## 8. Which vector components separate ED winners from cosine winners
 
 The advisor's question: z-transform every query's token matrix (each of the 768 columns,
 over all tokens of all questions, gets mean 0 and standard deviation 1), find which columns
@@ -373,6 +431,8 @@ threshold (6 of them). Everything was then frozen (`frozen__scale100__base.json`
 | Correlation of the 3,840 differences between test and dev | | **0.611** (shuffled labels: 95th percentile 0.188) |
 
 Sources: `selection__scale100__base.json` (test) and `confirmation__scale100__base.json` (dev).
+Section 7 tests the advisor's first suggestion, the singular values and vectors of each query,
+in full on single-pair labels; the singular-value row here is a smaller check with the pooled label.
 
 - **Confirmed by the pre-set rule:** the classifier (interval above 0.5), the pattern of
   differences, the property classifier, and 8 of the 10 pre-listed properties (table below).
@@ -556,7 +616,12 @@ uv run python scripts/evaluate.py --dataset arguana --model models/ed-lr2e-05-s1
 uv run python scripts/by_query_length.py --dataset arguana --name seed42 \
     --ed-model models/ed-lr2e-05-s100 --cos-model models/cos-lr2e-05-s100
 
-# Component analysis (section 7); needs `uv sync --group analysis`
+# Winner classifier from the SVD of each query (section 7); needs `uv sync --group analysis`
+uv run python scripts/svd_features.py --model distilbert-base-uncased --device cuda:1
+uv run python scripts/svd_features.py --model models/ed-lr2e-05-s100 --device cuda:1
+uv run --group analysis python scripts/predict_winner.py
+
+# Component analysis (section 8); needs `uv sync --group analysis`
 uv run python scripts/evaluate.py --subset full --queries dev --model models/ed-lr2e-05-s100 \
     --sim ed centre cos --ranks --out-root results/components --device cuda:0   # each model, test and dev
 uv run python scripts/encode_queries.py --model distilbert-base-uncased --queries test dev train
