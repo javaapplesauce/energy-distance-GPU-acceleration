@@ -2,6 +2,7 @@
 
 Queries keep one vector per token (the "cloud"); documents are mean-pooled to one vector.
 ``[CLS]`` and ``[SEP]`` count as tokens and nothing is L2-normalised, as in the prior work.
+For the "ed-cloud" similarity documents are kept as clouds too (``encode_doc_clouds``).
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ class QueryCloud:
     """Token vectors of all queries, stored without padding.
 
     ``flat`` is [T, d] with the queries' tokens back to back; ``lengths`` is [Q].
+    Documents kept as clouds use the same layout (``DocCloud``).
     """
 
     flat: Tensor
@@ -50,6 +52,9 @@ class QueryCloud:
         x = self.flat.new_zeros(len(idx), longest, self.flat.shape[1])
         x[mask] = self.flat[rows]
         return x, mask
+
+
+DocCloud = QueryCloud
 
 
 class Encoder:
@@ -94,6 +99,31 @@ class Encoder:
         return out
 
 
+    @torch.inference_mode()
+    def encode_doc_clouds(self, texts: list[str], batch_size: int = 128) -> DocCloud:
+        """Every token vector of every document, in input order: about 2.4 GB per million tokens.
+
+        Documents are tokenised first, so the result is allocated once and batches group
+        documents with the same number of tokens. The mean of a document's cloud is its
+        ``encode_docs`` vector.
+        """
+        ids = self.tokenizer(texts, truncation=True, max_length=self.max_seq_len)["input_ids"]
+        lengths = torch.tensor([len(i) for i in ids])
+        offsets = torch.cumsum(lengths, 0) - lengths
+        flat = torch.empty(int(lengths.sum()), self.model.config.hidden_size)
+        order = torch.argsort(lengths, descending=True, stable=True)
+        for i in range(0, len(order), batch_size):
+            idx = order[i : i + batch_size]
+            pos = torch.arange(int(lengths[idx[0]]))  # the first document of a batch is its longest
+            mask = pos[None, :] < lengths[idx][:, None]
+            input_ids = torch.full(mask.shape, self.tokenizer.pad_token_id)
+            input_ids[mask] = torch.tensor([t for j in idx.tolist() for t in ids[j]])
+            hidden = self.model(input_ids=input_ids.to(self.device),
+                                attention_mask=mask.long().to(self.device)).last_hidden_state
+            flat[(offsets[idx][:, None] + pos[None, :])[mask]] = hidden[mask.to(self.device)].float().cpu()
+        return DocCloud(flat, lengths)
+
+
 @dataclass
 class Embedded:
     """Queries and documents turned into vectors, with the IDs that label their rows."""
@@ -104,6 +134,8 @@ class Embedded:
     docs: Tensor
     encode_queries_s: float
     encode_docs_s: float | None  # None when the vectors came from the cache
+    doc_clouds: DocCloud | None = None  # only when asked for: the documents' token vectors
+    encode_doc_clouds_s: float | None = None
 
 
 def model_name(model: str) -> str:
@@ -118,24 +150,45 @@ def _cache_tag(model: str) -> str:
 
 
 def embed_subset(subset: Subset, model: str, device: str | torch.device, max_seq_len: int = 128,
-                 use_cache: bool = True) -> Embedded:
-    """Encode a subset's queries and documents on ``device``, caching the result on disk."""
+                 use_cache: bool = True, doc_clouds: bool = False) -> Embedded:
+    """Encode a subset's queries and documents on ``device``, caching the result on disk.
+
+    ``doc_clouds`` also returns every document's token vectors, cached in a file of their own.
+    """
     device = torch.device(device)
-    name = f"{_cache_tag(model)}__{subset.name}__{str(device).replace(':', '')}__L{max_seq_len}.pt"
-    path = CACHE / "emb" / name
+    path = CACHE / "emb" / f"{_cache_tag(model)}__{subset.name}__{str(device).replace(':', '')}__L{max_seq_len}.pt"
+    cloud_path = path.with_name(f"{path.stem}__docclouds.pt")
+    query_ids, doc_ids = list(subset.queries), list(subset.corpus)
+    encoders = []
+
+    def encoder() -> Encoder:
+        if not encoders:
+            encoders.append(Encoder(model, device, max_seq_len))
+            encoders[0].encode_queries(["warm up"])  # one-off CUDA start-up cost stays out of the timings
+        return encoders[0]
+
     if use_cache and path.exists():
         d = torch.load(path)
-        return Embedded(d["query_ids"], d["doc_ids"], QueryCloud(d["flat"], d["lengths"]), d["docs"],
-                        d["encode_queries_s"], d["encode_docs_s"])
-    encoder = Encoder(model, device, max_seq_len)
-    encoder.encode_queries(["warm up"])  # one-off CUDA start-up cost stays out of the timings
-    query_ids, doc_ids = list(subset.queries), list(subset.corpus)
-    queries, t_q = timed(lambda: encoder.encode_queries([subset.queries[q] for q in query_ids]), device)
-    docs, t_d = timed(lambda: encoder.encode_docs([subset.corpus[d] for d in doc_ids]), device)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    torch.save({"query_ids": query_ids, "doc_ids": doc_ids, "flat": queries.flat, "lengths": queries.lengths,
-                "docs": docs, "encode_queries_s": t_q, "encode_docs_s": t_d}, path)
-    return Embedded(query_ids, doc_ids, queries, docs, t_q, t_d)
+        emb = Embedded(d["query_ids"], d["doc_ids"], QueryCloud(d["flat"], d["lengths"]), d["docs"],
+                       d["encode_queries_s"], d["encode_docs_s"])
+    else:
+        encoder()
+        queries, t_q = timed(lambda: encoder().encode_queries([subset.queries[q] for q in query_ids]), device)
+        docs, t_d = timed(lambda: encoder().encode_docs([subset.corpus[d] for d in doc_ids]), device)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        torch.save({"query_ids": query_ids, "doc_ids": doc_ids, "flat": queries.flat, "lengths": queries.lengths,
+                    "docs": docs, "encode_queries_s": t_q, "encode_docs_s": t_d}, path)
+        emb = Embedded(query_ids, doc_ids, queries, docs, t_q, t_d)
+
+    if doc_clouds and use_cache and cloud_path.exists():
+        d = torch.load(cloud_path)
+        emb.doc_clouds, emb.encode_doc_clouds_s = DocCloud(d["flat"], d["lengths"]), d["encode_doc_clouds_s"]
+    elif doc_clouds:
+        encoder()
+        clouds, t = timed(lambda: encoder().encode_doc_clouds([subset.corpus[d] for d in emb.doc_ids]), device)
+        torch.save({"flat": clouds.flat, "lengths": clouds.lengths, "encode_doc_clouds_s": t}, cloud_path)
+        emb.doc_clouds, emb.encode_doc_clouds_s = clouds, t
+    return emb
 
 
 def embed_full_corpus(model: str, device: str | torch.device, max_seq_len: int = 128,

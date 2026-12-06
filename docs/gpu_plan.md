@@ -136,3 +136,54 @@ the remaining ideas are a fused square-root-and-average kernel (in a synthetic t
 matrix multiplication was about half of the kernel time), multi-GPU scoring over corpus
 chunks, and a tuned cosine baseline. Other norms (L1, fractional exponents) cannot use the
 dot-product trick and would need their own kernel.
+
+## 7. Documents as clouds (`ed-cloud`)
+
+Implemented and unit-tested on the CPU; not yet run on the GPUs, and no model has been
+trained with it. Sizes and times below are estimates until `benchmark.py --methods ed-cloud`
+has been run.
+
+**In plain language.** So far a document is squeezed into one vector, the average of its
+token vectors, and only the question is a cloud. Here the document stays a cloud as well, and
+the score is the energy distance between the two clouds. A document is then described by
+where its tokens are *and* how spread out they are.
+
+```
+A[q,j] = (1/(n_q·m_j)) Σ_i,l ‖x_i − y_jl‖      cross term: every query token to every document token
+B[q]   = (1/n_q²)      Σ_i,k ‖x_i − x_k‖       query self term
+C[j]   = (1/m_j²)      Σ_l,m ‖y_jl − y_jm‖     document self term
+D²[q,j] = 2·A[q,j] − B[q] − C[j]
+```
+
+With this definition D² is never negative and is zero only when the two clouds are the same
+distribution. A document with one token has C = 0, which gives back the formula of section 1.
+
+**The document self term matters.** B is the same for every document of a query and still
+drops out of the ranking and the loss. C is different for every document: a document whose
+tokens are spread widely gets a bonus of C. It cannot be skipped, at retrieval or in training.
+
+**The kernel is the same matrix multiplication with more columns.** Every document token is a
+column, so a slice is `[query tokens, 768] × [768, document tokens]`. The table is averaged
+over each query's tokens as before and then over each document's tokens (`cross_term_clouds`).
+Documents are sorted by length like queries, and a chunk is a number of document tokens taken
+from the same memory budget. C is computed once per chunk in float64, in small slices.
+
+**Cost.** Both the stored vectors and the number of distances grow by the average number of
+tokens per document.
+
+| | Single-vector documents | Document clouds (estimate, about 80 tokens per passage) |
+|---|---|---|
+| Stored vectors, 50,000 passages | 50,000 (0.15 GB) | about 4 million (about 12 GB in float32) |
+| Distances, 7,405 queries | 8.0 × 10⁹ | about 6 × 10¹¹ |
+| Scoring on one 2080 Ti | 1.8 s (measured) | 2 to 3 min |
+| Stored vectors, full corpus | 16 GB | over 1 TB |
+
+So the 50,000-passage subset can be scored exactly, and the full corpus cannot be held at all.
+`evaluate.py --sim ed-cloud` therefore accepts the named samples only. The full corpus needs
+two stages: a single-vector first pass keeps the best candidates per question, and only those
+passages are encoded as clouds and re-scored (`next_steps.md`, section 4).
+
+**Training.** `train.py --sim ed-cloud` uses `training_scores_clouds`: C − 2·A in float32,
+without in-place operations. A square root has an infinite slope at zero, so squared distances
+are clamped at 1e-12 and the distance of a document token to itself is set to exactly zero
+after the square root, which also blocks the gradient through it.
