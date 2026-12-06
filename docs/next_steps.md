@@ -1,10 +1,12 @@
 # Plans for the next stage
 
-Three plans, each with a plain-language part first and the technical part after:
+Four plans, each with a plain-language part first and the technical part after:
 
 1. [More datasets](#1-more-datasets), in progress.
 2. [Faster encoding](#2-faster-encoding), planned, not started.
 3. [Other distances inside energy distance](#3-other-distances-inside-energy-distance), on hold.
+4. [Which vector components separate ED winners from cosine winners](#4-which-vector-components-separate-ed-winners-from-cosine-winners),
+   done on 2026-12-03 except the tuned models; results in `results/SUMMARY.md` section 7.
 
 Measurements so far are in [`../results/SUMMARY.md`](../results/SUMMARY.md). Numbers marked
 "estimate" below are projections, not measurements.
@@ -284,3 +286,306 @@ Toolchain, given this machine:
 - For p < 1 the coordinate-wise form with the outer 1/p root is not a true distance (the
   triangle inequality fails). Without the root it is. Which one keeps the statistical meaning
   of energy distance should be settled before training models on it.
+
+## 4. Which vector components separate ED winners from cosine winners
+
+**Done on 2026-12-03, stages 0 to 6, except the tuned models of stage 6** (they do not exist
+yet). Results are in [`../results/SUMMARY.md`](../results/SUMMARY.md) section 7 and
+`results/components/`; what was done and what changed from the plan is in
+[What was done](#what-was-done) at the end of this section. This is the second suggestion in
+Prof. Kender's email of 2026-11-24, discussed in the meeting of 2026-11-30. His first
+suggestion, a classifier on each query's singular values, needs the same labels, so stage 0
+below serves both.
+
+### In plain language
+
+DistilBERT turns a question into a table of numbers: one row per token, 768 columns. A
+**component** is one of the 768 columns. The suggestion has three steps.
+
+1. **Z-transform.** For each column, subtract its average over every token of every question
+   and divide by its standard deviation. Every column then has mean 0 and standard deviation
+   1, so "+3 in column 421" and "+3 in column 5" mean the same thing: three standard
+   deviations above typical. The raw columns cannot be compared this way. In our ED models
+   column 308 sits 13 to 15 standard deviations away from zero.
+2. **Feature selection.** A question is an **ED winner** if the ED model scores a higher
+   NDCG@10 on it than the cosine model trained with the same seed, and a **cosine winner** if
+   it is the other way round. Find the columns whose values differ between the two groups.
+3. **Interpretation.** For each column that survives, say in words what makes it large: a
+   kind of word, a place in the question, a kind of question.
+
+The purpose is understanding, not accuracy or speed.
+
+The difficulty is that which model wins on one question is mostly the luck of the training
+run. The plan is built so that luck cannot pass for a finding. Labels are pooled over seeds.
+Every analysis is repeated on a comparison in which no real difference can exist (two models
+of the same method). Whatever is found on the test questions is checked once on questions
+that were never looked at.
+
+### What a first look showed
+
+A scratch check on 2026-12-02, on files that already exist: the saved per-query NDCG@10 on
+the full corpus, and the cached query token vectors of the 128-token models and of untrained
+DistilBERT. Its three scripts are in `runs/scratch/component-pilot/`, which is not in the
+repository. Stages 0 to 2 redo all of it properly.
+
+| Question | What the check showed |
+|---|---|
+| How many winners are there? | In each matched pair at loss scale 100: 29 to 30% ED winners, 28 to 30% cosine winners, 41 to 43% ties (7,405 test questions) |
+| How much of that is luck? | Most of it. Two cosine models that differ only in seed give 27% / 27% / 46%: nearly as many "winners" with no difference in method |
+| Is any of it repeatable? | Yes. Among questions tied in neither of two matched pairs, the same method wins in both for 57 to 61%. For two same-method comparisons it is 49 to 53%. ED wins in all four scale-100 pairs on 340 questions and cosine on 325; 55 and 51 would be expected if the pairs were unrelated |
+| Does question length explain it? | Not at scale 100: length alone, in words or in tokens, separates the winners with AUC 0.48 to 0.51 (0.5 is a coin flip). At scale 20 it is 0.60 to 0.61 |
+| Are the raw columns comparable? | No. ED models: largest column offset 13 to 15 standard deviations, average token vector 65% as long as a typical token vector. Cosine models: 1.5 standard deviations and 23%. Untrained DistilBERT: 3.2 and 58% |
+| Does column j mean the same thing in two models? | Yes. Over the same 159,875 tokens, column j of one model correlates with column j of another at a median of 0.81 to 0.82 (two seeds of one method), 0.66 (ED against cosine) and 0.57 to 0.61 (trained against untrained). For at least 99.5% of columns the best-matching column of the other model has the same index |
+| Is there signal in the columns? | A faint one, spread over many columns. With labels pooled over the four pairs, 138 of 768 column means differ at a 5% false discovery rate, against 0 to 4 for same-method labels. The largest difference is 0.18 standard deviations. A ridge classifier on all columns (three fixed regularisation strengths, not tuned) has a cross-validated AUC of 0.55 to 0.58 on all winners, 0.61 to 0.65 on the 1,346 consistent winners, 0.53 to 0.57 when trained with one half of the models and tested on other questions with the other half, and 0.49 to 0.51 on same-method labels |
+| Is one seed pair enough? | No. 33 column means pass in the seed-42 pair and none in the seed-43 pair, although the two sets of 768 differences correlate at 0.45 |
+| Does the loss scale matter? | Yes. The pattern of differences at scale 20 correlates at −0.49 with the pattern at scale 100: columns that go with ED winners at one scale tend to go with cosine winners at the other |
+
+What follows from it:
+
+- **One pair's winner label is too noisy to analyse alone.** If a question's repeatable
+  preference were known exactly, it would still agree with one pair's label only about 74% of
+  the time (from the 61% agreement between pairs). Classifier accuracy is reported beside this
+  ceiling, and labels are pooled over pairs.
+- **Expect a direction more than a handful of columns.** Many small differences that repeat
+  as a pattern, none large on its own. The interpretation step therefore describes the
+  direction as a whole as well as its strongest single columns.
+- **Every result belongs to one loss scale.** The temperature sweep, which the mentors want
+  first, decides which two models are the fair pair. The analysis is a script that takes a
+  list of matched pairs, so it is rerun on the tuned models when they exist.
+- **Columns can be compared across models by index.** Without this, a column found in one
+  seed could not be checked in another.
+
+### Stages
+
+| Stage | Question it answers | GPU time (estimate) | Effort (estimate) |
+|---|---|---|---|
+| 0. Labels | Who is a winner, and how repeatable is that? | none | 2 to 3 hours |
+| 1. Z-transform and features | What is each question's value in each column? | none | 3 to 4 hours |
+| 2. Selection with controls | Which columns separate the winners? | none | 1 day |
+| 3. Confirmation | Does it hold on 4,358 questions never looked at? | about 1 hour | half a day |
+| 4. Interpretation | What is each column sensitive to, in words? | minutes | 1 to 2 days |
+| 5. Causes | Do the models rely on these columns, and which part of ED is responsible? | 3 to 4 hours | 1 to 2 days |
+| 6. Other settings | Does it hold at scale 20, for the tuned models, on FEVER? | about 1 hour | half a day each |
+
+No model is trained in any stage. Stages 0 to 2 use only files that already exist, so they
+do not compete with the temperature sweep for the GPUs. Each stage is a go/no-go for the
+next. If single columns do not survive stage 3 but the classifier does, stages 4 and 5 are
+applied to its direction. If neither survives, that is the result and the work stops there.
+
+### Stage 0: labels
+
+- For each question and each matched pair (same seed, token limit and loss scale):
+  Δ = NDCG@10 of the ED model − NDCG@10 of the cosine model, on the full corpus.
+- **Per-pair label:** 1 if Δ > 0 (ED wins), 0 if Δ < 0 (cosine wins), as in the email. Ties
+  are left out.
+- **Pooled label:** the sign of the mean Δ over all pairs at one loss scale (3,007 ED and
+  2,924 cosine at scale 100). **Consistent winners:** a method wins in at least 3 of the 4
+  pairs and never loses (680 and 666).
+- **A finer outcome that breaks ties:** the exact rank of each relevant passage in the full
+  corpus under each model, compared as the mean difference of log2 rank. It needs one extra
+  scoring pass per model on the cached passage vectors.
+- **Null labels,** built the same way from same-method comparisons: seed 42 against seed 43
+  for cosine and for ED, and the 2080 Ti against the TITAN V cosine model.
+- **Repeatability:** agreement and kappa between pairs, split-half reliability of the pooled
+  label, and the noise ceiling.
+
+### Stage 1: z-transform and features
+
+- Stack the token matrices of all analysed questions (159,875 × 768 for the test questions)
+  and standardise each column. `[CLS]` and `[SEP]` count as tokens, as they do in scoring.
+  Variants, to see whether a choice matters: without the two special tokens, every question
+  weighted equally, statistics taken from the 85,000 training questions.
+- Five summaries of each column over a question's tokens:
+
+  | Summary | Why |
+  |---|---|
+  | Mean | The mean of the tokens is all that cosine sees |
+  | Standard deviation | The first thing ED sees beyond the mean. To second order, the average token-to-passage distance is the distance from the centre of the tokens plus a term in their spread |
+  | Maximum, minimum, share of tokens beyond ±2 | The "normalise, then look for outliers" reading from the meeting |
+
+- Three encoders supply the token vectors: untrained DistilBERT (one fixed coordinate system
+  for every pair), each pair's ED model, and each pair's cosine model. A finding should not
+  depend on which one is used.
+- Kept beside the features, as things a column might merely stand in for: number of tokens,
+  number of words, and tokens per word (rare words and names are split into several tokens).
+
+### Stage 2: selection with controls
+
+Three families of methods, because they fail in different ways.
+
+| Family | Methods | Catches |
+|---|---|---|
+| One column at a time | Standardised mean difference with Welch's test, Mann–Whitney AUC, mutual information. Benjamini–Hochberg at 5%, and a threshold from 1,000 label shuffles | Columns that differ on their own |
+| All columns together, sparse | L1 and elastic-net logistic regression with stability selection: the share of 500 random half-samples in which a column is chosen | Columns that matter once others are accounted for; drops duplicates |
+| Non-linear | Gradient-boosted trees with permutation importance on held-out folds | Threshold and outlier effects |
+
+A column is reported as separating winners only if all of these hold:
+
+1. at least two families select it on the pooled label;
+2. its difference has the same sign in every matched pair (the rule at the top of this file),
+   with the per-pair values shown;
+3. no method selects it for a null label;
+4. it is still selected after the number of tokens is regressed out.
+
+How predictable the winner is, as a separate number: nested cross-validation with the
+selection inside the folds, AUC with its interval, as a function of how many columns are kept
+(1, 2, 5, 10, 20, 50, all). The shape of that curve says whether a few columns or a direction
+carry the signal. It is shown beside the null labels, token count alone, the singular-value
+features of the first suggestion, and the noise ceiling.
+
+Two positive controls show the pipeline can find something that is there: an effect of known
+size planted in one random column must be recovered, and the scale-20 pairs, where length is
+known to matter, must bring up columns that track length.
+
+### Stage 3: confirmation
+
+Of the 5,447 dev questions, 1,089 chose the training epoch. The other 4,358 have been used
+for nothing. They are scored against the full corpus with every model (the passage vectors
+are cached; an estimated 5 minutes per model). The stage-2 list of columns and its classifier
+are frozen first and evaluated on these questions once. The drop from stage 2 to stage 3 is
+reported.
+
+### Stage 4: interpretation
+
+For each surviving column, and for the classifier's direction as a whole:
+
+- **Tokens that set it off.** The tokens with the highest and lowest z-values, shown in their
+  questions, over all 97,852 HotpotQA questions (about 2 million tokens; an estimated 45 s of
+  encoding per model). And the average z of each word piece that occurs at least 20 times.
+- **Probes.** How well the column detects each property of a token: part of speech,
+  named-entity type, capitalised in the original text, function word, punctuation, number,
+  question word, position in the question, continuation of a split word, special token,
+  rarity. Tags come from spaCy and are matched to word pieces by character position. The
+  output is a table of columns against properties. The named-entity rows test the mentors'
+  hypothesis that names are where ED helps.
+- **Question-level properties** for the per-question summaries: length, number of entities,
+  bridge or comparison question (from the original HotpotQA release, joined by question ID),
+  question word.
+- **A description is one sentence with its evidence, and it is tested.** It is written as a
+  rule ("the token is part of a person's name") and scored on held-out questions for how well
+  the rule predicts the column. A description that fails is reported as "no clear meaning".
+- **If single columns have no clear meaning,** which is common for raw transformer
+  dimensions, the tokens are rotated to other axes (ICA, PCA on the z-scored tokens) and
+  stages 2 to 4 are repeated on those. PCA over all questions is the dataset-level
+  counterpart of the per-query SVD in the first suggestion.
+
+### Stage 5: causes
+
+Stages 2 to 4 show association: a column is larger for one group of questions. Three checks
+ask whether the models use it.
+
+- **Ablation.** Set one column to its average in the query tokens and in the passages, and
+  score again. On the 50,000-passage set all 768 columns take an estimated 25 minutes per ED
+  model and 3 minutes per cosine model (768 passes of 1.8 s and 0.17 s). The outcome is the
+  change in the margin between the relevant passages and the best wrong passage. Selected
+  columns are compared with random ones.
+- **Exact split of each decision over columns.** Both scores divide over the 768 columns
+  with no approximation. For cosine, the margin between a relevant passage y⁺ and a wrong
+  passage y⁻ is Σⱼ q̂ⱼ (ŷ⁺ⱼ − ŷ⁻ⱼ), with hats for unit-length vectors. For ED, each token's
+  part of the margin is ‖x − y⁻‖ − ‖x − y⁺‖ = Σⱼ [(xⱼ − y⁻ⱼ)² − (xⱼ − y⁺ⱼ)²] / (‖x − y⁻‖ + ‖x − y⁺‖).
+  This gives, per question, which columns and which tokens put the relevant passage ahead
+  under each method.
+- **Which part of the difference is responsible.** ED with an ED-trained model differs from
+  cosine with a cosine-trained model in three ways: all tokens instead of their centre,
+  distance instead of angle, and different trained weights. Scoring each model three ways
+  (exact ED, distance from the centre, cosine) on the full corpus separates them. The first
+  contrast involves one model only, so it has no seed noise at all.
+
+### Stage 6: other settings
+
+- **Scale 20** (two matched pairs exist), where the first look shows a different pattern.
+- **The tuned models from the temperature sweep,** when they exist.
+- **FEVER, out of domain** (two matched pairs at 128 tokens), where the two groups are not
+  balanced: cosine wins on 29 to 32% of the 6,666 questions and ED on 17 to 18%, and the same
+  method wins in both seeds for 69% of the questions tied in neither.
+
+### Rules for this analysis
+
+In addition to the rules at the top of this file:
+
+- Labels come from matched pairs only, and are pooled only within one loss scale. Per-pair
+  results are always shown beside pooled ones.
+- Every selection method is also run on the null labels. A method that finds columns there is
+  not trusted on the real ones.
+- Test questions are for discovery; the 4,358 dev questions are for one confirmation run.
+- Differences are reported with their size and interval, and AUCs beside the noise ceiling.
+- Every result states its loss scale, its token limit and the encoder whose vectors it used.
+- The encoding and scoring code does not change. Ablations work on copies of cached vectors,
+  so `scripts/check_equivalence.py` is not involved. New library functions get unit tests.
+
+### Implementation
+
+| Where | What |
+|---|---|
+| `src/edgpu/components.py` (new) | Z-transform statistics, per-question summaries, labels from per-query scores |
+| `tests/test_components.py` (new) | Z-scored columns have mean 0 and standard deviation 1; summaries equal a plain loop over questions; a planted effect is recovered and shuffled labels give none |
+| `scripts/winner_labels.py` (new) | Stage 0. Writes `results/components/labels__<name>.json` |
+| `scripts/component_selection.py` (new) | Stages 2 and 3. Writes `results/components/selection__<name>.json` |
+| `scripts/component_interpretation.py` (new) | Stage 4. Writes one evidence card per column |
+| `scripts/component_ablation.py` (new) | Stage 5 |
+| `scripts/evaluate.py` | Options to score the dev questions against the full corpus and to save the rank of each relevant passage |
+| `pyproject.toml` | Optional `analysis` group: scikit-learn, spaCy, matplotlib (none is installed today) |
+| `results/SUMMARY.md` | A new section once there are numbers |
+
+### Open questions for the mentors
+
+- **Which model's token vectors are "the query matrix"?** Every comparison has two trained
+  models. The plan uses three encoders and treats untrained DistilBERT as the shared
+  coordinate system. If one of them is what was meant, that one becomes the main analysis.
+- **Is a winner meant by NDCG@10, with ties left out?** 41 to 43% of questions are ties.
+- **Should the z-statistics pool all tokens,** so that long questions weigh more, as planned?
+- **Which loss scales define the two models,** given that the pattern changes with the scale?
+  The plan starts at scale 100, where four matched pairs exist, and moves to the tuned models
+  after the sweep.
+
+### What was done
+
+The plan above was carried out as written, with the changes listed here. Stage by stage:
+
+| Stage | Script | Outcome |
+|---|---|---|
+| 0 | `winner_labels.py` | Pilot numbers reproduced, except same-method agreement (47.6 to 52.5%, pilot 49 to 53%). A rank-based outcome (mean log2 rank of the two correct passages) was added; it names the same winner as NDCG@10 for 83% of non-tied questions |
+| 1 | `components.py`, `encode_queries.py` | Features for test, dev and train questions, three encoders |
+| 2 | `component_selection.py` | Two features pass all four conditions at scale 100 (means of columns 179 and 545); the classifier predicts the winner with cross-validated AUC 0.586. Plain question properties alone reach 0.579 (test questions) |
+| 3 | `component_confirmation.py` | Run once per loss scale on the 4,358 dev questions after the frozen file was written: classifier AUC 0.595 (scale 100) and 0.644 (scale 20), pattern of differences confirmed, both columns keep their sign but do not stand out from labels without a method difference (checks added afterwards, `component_controls.py`) |
+| 4 | `component_interpretation.py`, `component_meaning.py` | No single column has a specific meaning. The classifier's direction leans towards person-name and split-word tokens (token AUC 0.89; its best rule explains 21% of its variance); at question level the difference is modest |
+| 5 | `component_ablation.py` | Distance instead of angle helps every model; all tokens instead of their centre helps mainly the ED-trained models at scale 100; ED-trained weights are not better on their own |
+| 6 | `component_selection.py --setting scale20 / fever` | Scale 20 confirmed on dev with a different pattern (longer questions, smaller share of capitalised and named-entity pieces); FEVER fails its controls and is not interpretable |
+
+Changes from the plan, and why:
+
+- **Plain properties of the question were added as a fourth family of features** (counts and
+  shares of names, split words, parts of speech, rarity, question word, comparison or bridge;
+  `components.question_properties`). They test the mentors' hypothesis directly, and they turned
+  out to carry most of what the columns know about the winner (on dev the classifier keeps AUC
+  0.542 beyond them).
+- **Controls added after the confirmation** (`component_controls.py`): every same-method label,
+  ED models against cosine models they were never paired with, and each model's own outcome
+  against the classifier. They were added because the verifiers found that same-method labels
+  are not pure noise: two training runs of one method also differ reproducibly in which
+  questions they win, so the shuffled-label band alone understates the bar. The frozen file and
+  its verdicts were not changed.
+- **The interpretation criterion was replaced twice before the reported columns were known**
+  (at 16:35 and 17:25 on 2026-12-03, logged in `runs/component-analysis/STATUS.md`). The
+  plan's AUC verdict called 552 of 768 arbitrary columns "clear", and the first replacement was
+  not calibrated either. The criterion used in the end:
+  a column has a specific meaning only if its best description is in the top 5% of all 768
+  columns; a direction only if it beats 200 random directions. The verifiers then showed that
+  directions shaped like the data are a harder reference; the conclusion rests on the
+  pre-named PERSON and split-word properties, which beat every reference tried.
+- **Trees' threshold from 50 label shuffles** instead of the module default of 10 (a 10-shuffle
+  threshold was too lenient, about 17% false selections; an earlier note had said 40). The elastic net was left at
+  l1_ratio 0.5 although it repeats the lasso at this effect size.
+- **Stage 5 comparisons** use random columns matched on spread and fit each question's margin
+  out before comparing winners, because both uncorrected versions were shown to be biased.
+- **Scale 20 was frozen and confirmed like scale 100**, by a run started before the scale-100
+  confirmation and not changed afterwards. Its confirmation ran after the scale-100 one.
+- **Not done:** the tuned models (no temperature sweep yet); selection with the rank-based
+  outcome (computed in stage 0, not used for selection); ICA axes (PCA axes were run; ICA axes
+  were found to depend on the FastICA seed).
+- **Assumed, not confirmed with the mentors:** the four defaults in the open questions above.
+
+Caveats that belong with every number: the label of one pair is mostly training luck; about a
+quarter of the dev questions share a correct passage or similar wording with a test question
+(without them the dev AUC is 0.591); same-method labels pick up some of the same columns on
+dev, so single-column claims are weaker than the classifier and the pattern.

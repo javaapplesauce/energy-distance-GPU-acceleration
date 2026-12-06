@@ -1,7 +1,7 @@
 # Results summary
 
 Energy distance (ED) against cosine similarity for retrieval on HotpotQA, and CPU against GPU
-for computing it. Run from 2026-11-14 to 2026-11-23 on one workstation: Intel i9-10920X
+for computing it. Run from 2026-11-14 to 2026-12-03 on one workstation: Intel i9-10920X
 (12 cores), NVIDIA RTX 2080 Ti (11 GB), NVIDIA TITAN V (12 GB), PyTorch 2.10.0+cu128, driver
 535.230.02.
 
@@ -35,6 +35,15 @@ first ten results.
 7. **Out of domain, cosine transfers better.** On six other BEIR datasets, without
    retraining, the cosine model is ahead of the ED model with the same seed in 20 of 22
    pairs, by up to 0.069 NDCG@10.
+8. **Which questions ED wins is partly predictable, but not from any single vector
+   component.** At loss scale 100, a classifier fitted on the test questions' vectors
+   predicts the winner on 4,358 dev questions it never saw with AUC 0.595 (0.5 is chance;
+   the same classifier scores at most 0.52 against labels with no method difference and 0.53
+   against shuffled ones). ED does better on questions with more proper nouns, capitalised
+   words and rare word pieces; cosine on questions with more ordinary nouns, articles and
+   dates. Plain properties of the question predict almost as well (0.581) and account for
+   most of what the classifier knows; read token by token, its direction lines up with
+   people's names (section 7).
 
 ## 1. Models
 
@@ -293,6 +302,234 @@ ED minus cosine, with the 95% interval over queries. Bold where the interval exc
 
 The split by query length is in `results/<dataset>/by_query_length__<name>.json`.
 
+## 7. Which vector components separate ED winners from cosine winners
+
+The advisor's question: z-transform every query's token matrix (each of the 768 columns,
+over all tokens of all questions, gets mean 0 and standard deviation 1), find which columns
+differ between questions that ED wins and questions that cosine wins, and say in words what
+those columns respond to. The plan, its controls and what changed are in
+[`../docs/next_steps.md`](../docs/next_steps.md) section 4. All numbers below are for the
+untrained DistilBERT encoder as the shared coordinate system, 128 tokens for the features,
+loss scale 100, the full 5.23M-passage corpus and NDCG@10, unless a line says otherwise.
+Files are under `results/components/`.
+
+**In plain language.** For each question we know which model ranked its two correct passages
+higher. That label is mostly luck: two cosine models that differ only in their random seed
+"win" on nearly as many questions as an ED model and a cosine model do. So the analysis pools
+four matched pairs of models, runs the methods a second time on labels where no method
+difference can exist, chooses everything on the 7,405 test questions, and then checks it once
+on 4,358 dev questions whose outcomes had not been used. What survived that check is a
+classifier and a pattern spread over many columns, not a handful of columns. The properties
+confirmed on the dev questions say ED tends to win on questions with more proper nouns,
+capitalised words and rare word pieces, and cosine on questions with more ordinary nouns,
+articles and dates. Read token by token, the direction the classifier uses lines up with
+people's names, especially rare names the tokenizer splits into pieces (`Wang Xiao|shu|ai`);
+that reading is an interpretation, not part of the pre-set test. Simple counts over the
+question's words predict the winner almost as well as the 768 columns.
+
+### Winners and how repeatable they are (stage 0)
+
+`labels__scale100.json`, `labels__scale20.json`, `labels__fever.json`.
+
+| | First model wins | Second model wins | Tie |
+|---|---|---|---|
+| One matched pair at scale 100 (ED, cosine; four pairs) | 29.1 to 29.7% | 28.1 to 29.7% | 40.9 to 42.8% |
+| Two models of one method (five pairs) | 26.7 to 29.3% | 24.8 to 27.9% | 45.3 to 46.5% |
+| Pooled over the four matched pairs (sign of the mean difference) | 3,007 | 2,924 | 1,474 |
+| Consistent: one method wins in at least 3 of 4 pairs and never loses | 680 | 666 | |
+
+- Two matched pairs name the same winner for 60.4% of the questions neither ties (57.5 to
+  61.3% per pair of pairs); two same-method pairs for 47.6 to 52.5%. ED wins in all four pairs
+  on 340 questions and cosine on 325, where 55 and 51 would be expected by chance. So a
+  repeatable preference exists, but one pair's label agrees with it at most about 73% of the
+  time.
+- Question length alone does not separate the groups at scale 100 (AUC 0.508 for the token
+  count); at scale 20 it does (0.598).
+- On FEVER (out of domain, 128 tokens) cosine wins on 29 to 32% of the 6,666 questions and ED
+  on 17 to 18%.
+
+### Selection and confirmation (stages 2 and 3)
+
+Each question has 3,840 features: 5 summaries (mean, standard deviation, maximum, minimum,
+share of tokens beyond ±2) of each of the 768 z-scored columns. Three families of methods
+were run on the pooled label and on labels with no method difference: one column at a time
+(Welch, Mann-Whitney, mutual information, false discovery rate 5%; all 10 such labels),
+stability selection of sparse logistic regression and boosted trees with a label-shuffle
+threshold (6 of them). Everything was then frozen (`frozen__scale100__base.json`, frozen at
+18:35 on 2026-12-03) and evaluated once on the dev questions
+(`confirmation__scale100__base.json`, 18:39). Of the 4,358 dev questions, 3,435 have a winner.
+
+| | Test (discovery, cross-validated) | Dev (one confirmation, frozen classifier) |
+|---|---|---|
+| Classifier on all 3,840 features, pooled label, AUC | 0.586 | **0.595** (0.577 to 0.614) |
+| Same classifier, one matched pair's label | 0.533 to 0.591 | 0.570 to 0.595 |
+| Same classifier, consistent winners only | 0.664 | 0.684 |
+| Pooled labels with no method difference (seed 42 against 43, and two sign-flipped combinations) | 0.513 to 0.517 (each label's own classifier) | 0.492 to 0.518 (frozen classifier) |
+| Shuffled labels, largest of 20 (test) and 200 (dev) | 0.521 | 0.530 |
+| Classifier on 38 plain properties of the question | 0.579 | **0.581** (0.562 to 0.600) |
+| Classifier on the 3,840 features with the 38 properties regressed out | 0.530 | |
+| Token count alone | 0.507 | |
+| Singular values of each question's token matrix (the first suggestion) | 0.555 | |
+| Correlation of the 3,840 differences between test and dev | | **0.611** (shuffled labels: 95th percentile 0.188) |
+
+Sources: `selection__scale100__base.json` (test) and `confirmation__scale100__base.json` (dev).
+
+- **Confirmed by the pre-set rule:** the classifier (interval above 0.5), the pattern of
+  differences, the property classifier, and 8 of the 10 pre-listed properties (table below).
+- **Checks added after the confirmation** (`controls__scale100__base.json`; not part of the
+  pre-set test) indicate that the classifier is about the method, not about two training runs
+  disagreeing: on dev it stays at 0.478 to 0.519 for all 12 labels with no method difference,
+  it predicts ED models against cosine models they were never paired with (0.547 to 0.597,
+  including the cosine model trained on the TITAN V), and each model's NDCG@10 relative to the
+  average of all models correlates with the classifier's score at +0.06 to +0.12 for all four
+  ED models and −0.03 to −0.10 for all five cosine models. Two cautions from the verification:
+  a classifier fitted to a no-difference label on test reaches up to 0.545 on dev, and such a
+  label's own pattern replicates on dev at up to 0.41, so 0.41, not 0.188, is the like-for-like
+  bar for the pattern (independent checks, not in a result file).
+- **No single column is a finding on its own.** Two features passed the four pre-set
+  conditions on test (two families select it, same sign in every pair, no null label selects
+  it, survives regressing out the token count): the mean of column 179 (d = 0.147) and of
+  column 545 (0.178). Both kept their sign on dev (0.066 and 0.130, Holm p 0.027 and 0.00015).
+  But labels with no method difference give column 179 a dev difference as large or larger
+  (same-method labels up to 0.106, the sign-flipped combination 0.134); column 545 also passes
+  the pre-set test on the seed-42-against-43 label (d 0.078, Holm p 0.022) and falls to 0.027
+  once the 38 plain properties are regressed out (`controls__scale100__base.json`). With the ED
+  models' own vectors instead of untrained DistilBERT, the conditions pick a different column
+  (58; `selection__scale100__ed.json`).
+- The plain properties account for most, not all, of what the columns know: with them
+  regressed out, the columns still reach 0.530 on test, and on dev the frozen classifier's
+  score keeps AUC 0.542 (0.523 to 0.561) beyond the properties (independent check).
+- The trees select no single feature (held-out AUC 0.569 on test) and sparse selection picks
+  3, so the signal is spread over many columns, as the pilot suggested: 431 of 3,840 features
+  pass the one-column tests on test, and the largest standardised difference is 0.18.
+- About a quarter of the dev questions share a correct passage or similar wording with a test
+  question. Without them the dev AUC is 0.591 (independent check). The rarity properties count
+  word pieces over all questions, dev text included (no dev outcomes).
+
+### What the pattern is (stage 4)
+
+Plain properties of the question, AUC for "ED wins" on test and dev (0.5 = no relation; above
+0.5 = more of it in ED winners). Pre-listed means chosen on test, same sign in all four pairs
+and no label without a method difference picked it; only those were tested by the pre-set rule
+(`frozen__scale100__base.json`, `confirmation__scale100__base.json`).
+
+| Property of the question | Test | Dev | Pre-set test |
+|---|---|---|---|
+| Share of proper nouns | 0.539 | 0.541 | confirmed |
+| Mean rarity of the word pieces | 0.534 | 0.543 | confirmed |
+| Share of capitalised pieces | 0.537 | 0.537 | confirmed |
+| Share of pieces inside a named entity | 0.519 | 0.522 | confirmed, narrowly (lower end 0.502) |
+| Rarest word piece | 0.509 | 0.522 | confirmed, narrowly (lower end 0.504) |
+| Share of nouns | 0.470 | 0.477 | confirmed |
+| Share of determiners | 0.461 | 0.467 | confirmed |
+| Number of DATE entities | 0.486 | 0.478 | confirmed |
+| Share of function words | 0.481 | 0.483 | not confirmed (interval reaches 0.501) |
+| Number of ORG entities | 0.478 | 0.498 | not confirmed |
+| Pieces continuing a split word (`##shu`) | 0.550 | 0.563 | not tested: two no-difference labels picked it on test |
+| Word pieces per word | 0.552 | 0.552 | not tested: one no-difference label picked it |
+| Number of PERSON entities | 0.547 | 0.551 | not tested: three no-difference labels picked it, including seed 42 against 43 |
+
+The classifier's weights on the 768 column means form one direction in the token space. Over
+2.15 million tokens of the 96,763 test, held-out dev and training questions, without [CLS]
+and [SEP] (`meaning__scale100__base.json`; card
+`cards/distilbert-base-uncased__classifier-direction-no-special.md`):
+
+- Its value separates tokens inside a person's name from other tokens with AUC 0.893, and
+  pieces that continue a split word with 0.833. Its best one-rule description, chosen on half
+  the questions and tested on the other half, is "part of a person's name and a rare word
+  piece" (AUC 0.907); that rule explains 21% of the direction's variance. These token-level
+  AUCs say how closely the direction lines up with names, not how much ED gains.
+- None of 200 random directions is as name-sensitive. Directions fitted the same way to the
+  null labels reach at most 0.20 on |AUC − 0.5| for names, and random directions shaped like
+  the data up to 0.38, against 0.39 for the real direction (independent check). How strong its
+  best rule looks depends on the reference: 3% of plain random directions match it, 18 to 37%
+  of data-shaped ones.
+- Its highest tokens are pieces of rare personal names, many Chinese (`Wang Xiao|shu|ai`,
+  `Zhang Yi|mou`, `Chen Kai|ge`); its lowest are "the" before an event or a year, and words
+  such as "tournament", "tennis", "Open", "World War" and "Miss".
+- At the level of whole questions the difference is modest: on the test questions ED winners
+  have 13.9% PERSON pieces against 10.8% for cosine winners (some labels without a method
+  difference lean the same way, AUC 0.521 to 0.530 against 0.548), and on dev, names and split
+  words explain about a third of the classifier's lead over chance (independent check).
+- Columns 179 and 545 on their own have no specific meaning by the pre-set test: 179's best
+  description is weak, and 545's ("punctuation at the end", the question mark) is matched or
+  beaten by 13% of all columns.
+
+### Which part of ED is responsible (stage 5)
+
+Every model scored three ways: ED, distance from the mean token vector ("centre"), and cosine
+(`decomposition__scale100.json`, `decomposition__scale20.json`, and `-dev` for the dev
+questions; the dev decomposition was added after the confirmation).
+
+| Contrast | Test, 12 models | Dev, 12 models |
+|---|---|---|
+| Distance instead of angle (centre − cosine) | +0.004 to +0.010, all intervals above zero | +0.003 to +0.008, 11 of 12 intervals above zero |
+| All tokens instead of their centre (ED − centre), ED-trained at scale 100 (128 s42, 128 s43, 512 s42, 512 s43) | −0.001, +0.006, +0.005, +0.012 | +0.000, +0.008, +0.005, +0.010 |
+| The same, cosine-trained at scale 100 | −0.001 to −0.003 | −0.003 to +0.000 |
+| The same, both methods at scale 20 | +0.000 to +0.004 | +0.003 to +0.005 |
+| Trained weights, ED-trained minus cosine-trained, pooled pairs, scored with cosine / with ED: scale 100 | −0.007 / −0.001 | −0.002 / +0.003 |
+| The same at scale 20 | −0.024 / −0.025 | −0.027 / −0.027 |
+
+- **Scoring by distance helps every model, including the cosine-trained ones.** A cosine model
+  scored with ED or with distance from its centre beats the same model scored with cosine in
+  all six cosine-trained models, on test and on dev (`results/components/full*/`).
+- Using all tokens rather than their centre helps mainly the ED-trained models at scale 100;
+  at scale 20 it helps both methods.
+- ED-trained weights are not better on their own: at scale 100 they tie the cosine-trained
+  weights under ED scoring (−0.001 and +0.003, two seeds, well inside the seed-to-seed spread)
+  and trail under cosine scoring; at scale 20 they trail clearly.
+- On the 50,000-passage subset, with the margin to the best wrong passage as outcome, removing
+  columns 179 and 545 changes the ED models' decisions more than removing random columns of the
+  same spread (share of random sets at least as large 0.005 to 0.033), and not the cosine models'
+  (0.79 to 0.93). Against random columns not matched on spread the share is 0.34 to 0.56, and
+  per-column differences between ED and cosine winners, with each question's margin fitted
+  out, stay within the range of the null labels. Test questions only, descriptive
+  (`ablation__*.json`).
+
+### Other settings (stage 6) and robustness
+
+- **Loss scale 20** (two matched pairs, 512 tokens; `confirmation__scale20__base.json`): frozen
+  and confirmed on dev like scale 100. Classifier AUC 0.644 (0.625 to 0.663), pattern correlation
+  0.870, plain properties 0.659. The pattern differs from scale 100: ED wins on longer questions
+  (words, AUC 0.634 on dev) with a smaller share of capitalised pieces (0.389) and of pieces
+  inside named entities (0.454), both confirmed; the PERSON count (0.467) was not pre-listed.
+  With the plain properties regressed out the columns reach 0.50 to 0.53 on test. The 3 reported
+  features (means of columns 237 and 251, maximum of 584) confirm on dev (d 0.239, −0.262, 0.172)
+  but fall to 0.00 to 0.06 in size once the properties are regressed out
+  (`controls__scale20__base.json`). The verification agents did not attack the scale-20 results.
+- **FEVER** (out of domain, the two 128-token pairs, test questions only; `selection__fever__base.json`):
+  not interpretable, because the controls fail. Labels with no method difference are nearly as
+  predictable as the real one (cross-validated AUC 0.749 and 0.724 against 0.791), and the
+  one-column tests select 1,074 to 1,549 features for them against 1,919 for the real label.
+  Likely causes, not tested: out of domain the two seeds' models differ strongly in which claims
+  they get right, and many FEVER claims share an entity and its evidence, which cross-validation
+  splits across folds.
+- **Robustness** (the ED and cosine models' own vectors instead of untrained DistilBERT,
+  without [CLS] and [SEP], 64 principal axes instead of columns; test questions only):
+  Untrained DistilBERT without [CLS] and [SEP] selects the same two columns
+  (179 and 545) and predicts at 0.587. The ED models' own vectors (averaged over the four ED
+  models) and the cosine models' own vectors predict at 0.580 and 0.579 but select other
+  columns: the standard deviation and minimum of column 58 for the ED models; the standard
+  deviation of 308, the minimum of 58 and the tail share of 720 for the cosine models. 64
+  principal axes of the untrained vectors predict at 0.573 and select 5 axes. In every case the
+  columns fall to 0.518 to 0.531 once the plain properties are regressed out, and the two pooled
+  labels with no method difference stay at 0.508 to 0.524. These runs used the lighter setting
+  (sparse selection and trees only on the real label and two pooled nulls;
+  `selection__scale100__{ed,cos}.json`, `selection__scale100__base__{no-special,pca64}.json`).
+- **The tuned models of the temperature sweep** were not analysed: they do not exist yet. The
+  scripts take a list of matched pairs, so the analysis can be rerun on them.
+
+### Assumptions
+
+These are the plan's defaults for four questions not yet answered by the mentors:
+untrained DistilBERT as the shared "query matrix" (the ED and cosine models' own vectors are
+run as robustness checks); winners by NDCG@10 with ties left out (a rank-based outcome that
+breaks ties names the same winner for 83% of the non-tied questions, `labels__scale100.json`);
+z-statistics pooled over all tokens, so long questions weigh more (equal weight per question
+gives nearly the same one-column results, 444 features against 431,
+`selection__scale100__base__per-question.json`); loss scale 100 first, scale 20 as a second
+setting.
+
 ## Next steps
 
 Plans are in [`../docs/next_steps.md`](../docs/next_steps.md). As of 2026-11-23:
@@ -318,6 +555,18 @@ uv run python scripts/by_query_length.py --subset full --name both-seeds \
 uv run python scripts/evaluate.py --dataset arguana --model models/ed-lr2e-05-s100 --sim ed --device cuda:1
 uv run python scripts/by_query_length.py --dataset arguana --name seed42 \
     --ed-model models/ed-lr2e-05-s100 --cos-model models/cos-lr2e-05-s100
+
+# Component analysis (section 7); needs `uv sync --group analysis`
+uv run python scripts/evaluate.py --subset full --queries dev --model models/ed-lr2e-05-s100 \
+    --sim ed centre cos --ranks --out-root results/components --device cuda:0   # each model, test and dev
+uv run python scripts/encode_queries.py --model distilbert-base-uncased --queries test dev train
+uv run python scripts/winner_labels.py --scale 100
+uv run --group analysis python scripts/component_selection.py --setting scale100 --freeze
+uv run --group analysis python scripts/component_confirmation.py --name scale100__base
+uv run --group analysis python scripts/component_controls.py --name scale100__base
+uv run --group analysis python scripts/component_interpretation.py --all-columns --no-special
+uv run --group analysis python scripts/component_meaning.py --name scale100__base
+uv run python scripts/component_ablation.py --part ablate split decompose --device cuda:1
 ```
 
 Other seeds, the 512-token limit and loss scale 20 use `--seed 43`, `--max-seq-len 512` (for

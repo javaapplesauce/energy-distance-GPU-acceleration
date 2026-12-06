@@ -86,6 +86,19 @@ def pooled(x: Tensor, mask: Tensor) -> Tensor:
     return (x * w[:, :, None]).sum(1) / w.sum(1, keepdim=True).clamp_min(1)
 
 
+def centre_scores(q: Tensor, docs: Tensor, docs_sq: Tensor | None = None) -> Tensor:
+    """Negated distance from the pooled query [B, d] to documents [C, d]. Returns [B, C].
+
+    What energy distance becomes when a query's tokens are replaced by their centre. It
+    isolates "distance instead of angle" from "all tokens instead of their mean".
+    """
+    if docs_sq is None:
+        docs_sq = (docs * docs).sum(1)
+    dist = q @ docs.T
+    dist.mul_(-2).add_((q * q).sum(1)[:, None]).add_(docs_sq[None, :]).clamp_min_(0).sqrt_()
+    return dist.neg_()
+
+
 def cosine_scores(q: Tensor, docs: Tensor) -> Tensor:
     """Cosine similarity of pooled queries [B, d] and documents [C, d]. Returns [B, C]."""
     q = torch.nn.functional.normalize(q, dim=-1)

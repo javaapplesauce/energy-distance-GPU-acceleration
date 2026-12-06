@@ -76,6 +76,18 @@ def load_corpus(dataset: str = "hotpotqa") -> pd.DataFrame:
     return df[["doc"]]
 
 
+def heldout_dev_ids() -> list[str]:
+    """The 4,358 dev queries outside ``dev20``: used neither for training nor to pick an epoch."""
+    dev20 = set(json.loads((SUBSET_IDS / "dev20.ids.json").read_text())["query_ids"])
+    return sorted(q for q in load_qrels("dev") if q not in dev20)
+
+
+def query_set(name: str) -> tuple[list[str], dict[str, dict[str, int]]]:
+    """Query IDs and qrels of a HotpotQA query set: ``test``, ``train``, or ``dev`` (held-out part only)."""
+    qrels = load_qrels(name)
+    return (heldout_dev_ids() if name == "dev" else sorted(qrels)), qrels
+
+
 def _gold(qrels: dict[str, dict[str, int]], query_ids: list[str]) -> set[str]:
     return {d for q in query_ids for d, s in qrels[q].items() if s >= 1}
 

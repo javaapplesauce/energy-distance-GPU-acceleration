@@ -22,11 +22,20 @@ The baseline is cosine similarity between mean-pooled vectors. Both use
 
 ```bash
 uv sync                                                    # Python 3.12, torch 2.10.0+cu128
-uv run pytest                                              # 19 tests, a few seconds
+uv run --group analysis pytest                             # 127 tests, about 30 s (the component-analysis tests skip without the group)
 uv run python scripts/make_subset.py tiny small report50k dev20 train_pairs   # downloads ~1 GB once
 uv run python scripts/check_equivalence.py --subset tiny small                # CPU vs GPU
 uv run python scripts/evaluate.py --subset report50k --model <dir> --sim ed --device cuda:1
+
+# Component analysis (docs/next_steps.md section 4; results/SUMMARY.md section 7)
+uv sync --group analysis                                   # scikit-learn, scipy, spaCy + en_core_web_sm, matplotlib
+uv run python scripts/winner_labels.py --scale 100         # stage 0: ED and cosine winners, repeatability
+uv run --group analysis python scripts/component_selection.py --setting scale100 --freeze   # stage 2, CPU, about 1 h
+uv run --group analysis python scripts/component_confirmation.py --name scale100__base       # stage 3, runs once
 ```
+
+The two frozen files (`results/components/frozen__*.json`) are read-only and their SHA-256 is
+recorded in the confirmation files: do not regenerate them, and do not rerun the confirmation.
 
 The evaluation scripts default to `cuda:1` and `train.py` to `cuda:0`. On another machine
 pass `--device` / `--gpu`. Set `CUDA_DEVICE_ORDER=PCI_BUS_ID` so indices match `nvidia-smi`.
@@ -40,7 +49,7 @@ pass `--device` / `--gpu`. Set `CUDA_DEVICE_ORDER=PCI_BUS_ID` so indices match `
 | `README.md` | Human overview: setup, run commands, table of samples |
 | `AGENTS.md` | This file |
 | `CLAUDE.md` | One line that imports this file for Claude Code |
-| `pyproject.toml` | Dependencies. `torch` is pinned to 2.10.0 from the cu128 index; `wandb` is in the optional `tracking` group |
+| `pyproject.toml` | Dependencies. `torch` is pinned to 2.10.0 from the cu128 index; `wandb` is in the optional `tracking` group; scikit-learn, scipy, spaCy (with its English model) and matplotlib are in the optional `analysis` group used by the component analysis |
 | `uv.lock` | Locked versions; regenerate with `uv lock`, do not edit by hand |
 | `.gitignore` | Ignores `.venv/`, `cache/`, `runs/`, `models/`, `wandb/` |
 
@@ -48,13 +57,17 @@ pass `--device` / `--gpu`. Set `CUDA_DEVICE_ORDER=PCI_BUS_ID` so indices match `
 
 | File | What it does |
 |---|---|
-| `energy.py` | The math. `cross_term` is the GPU kernel (one matrix multiplication, in-place sqrt, masked mean). `query_self_term` computes B in float64. `energy_scores` combines them. `reference_scores` is the slow float64 answer key that loops over pairs. `pooled` and `cosine_scores` are the cosine baseline |
-| `retrieve.py` | `retrieve` scores all queries against all documents: length-sorted query batches, document chunks sized from a memory budget, top-k merged on the device, optional stage timings. `retrieve_reference` does the same from the float64 formulas. `to_run` converts results to a `pytrec_eval` run |
-| `encode.py` | `Encoder` runs the model: queries to a `QueryCloud` (token vectors stored without padding), documents to mean-pooled vectors. `embed_subset` encodes a named sample and `embed_full_corpus` the whole test set (in resumable parts); both cache under `cache/emb/`. `model_name` names result files |
-| `data.py` | Downloads BEIR HotpotQA from the Hugging Face Hub; `load_queries`, `load_qrels` and `load_corpus` also take any other BEIR dataset name. `SPECS` defines the named samples. `draw_ids` picks query and document IDs, `build_subset` / `load_subset` materialise their text, `load_train_pairs` builds the 170,000 training pairs. Defines `ROOT` and `CACHE` |
+| `energy.py` | The math. `cross_term` is the GPU kernel (one matrix multiplication, in-place sqrt, masked mean). `query_self_term` computes B in float64. `energy_scores` combines them. `reference_scores` is the slow float64 answer key that loops over pairs. `pooled` and `cosine_scores` are the cosine baseline. `centre_scores` is the distance from the query's mean token vector, ED with the token cloud collapsed to its centre |
+| `retrieve.py` | `retrieve` scores all queries against all documents (`ed`, `cos` or `centre`): length-sorted query batches, document chunks sized from a memory budget, top-k merged on the device, optional stage timings. `retrieve_with_ranks` also returns the exact rank of each relevant document in the whole corpus. `retrieve_reference` does the same from the float64 formulas. `to_run` converts results to a `pytrec_eval` run |
+| `encode.py` | `Encoder` runs the model: queries to a `QueryCloud` (token vectors stored without padding), documents to mean-pooled vectors. `embed_subset` encodes a named sample and `embed_full_corpus` the whole test set (in resumable parts, or the held-out dev queries with `queries="dev"`); both cache under `cache/emb/`. `embed_queries` caches the token vectors of a whole query set without passages. `model_name` names result files |
+| `data.py` | Downloads BEIR HotpotQA from the Hugging Face Hub; `load_queries`, `load_qrels` and `load_corpus` also take any other BEIR dataset name. `SPECS` defines the named samples. `draw_ids` picks query and document IDs, `build_subset` / `load_subset` materialise their text, `load_train_pairs` builds the 170,000 training pairs. `heldout_dev_ids` gives the 4,358 dev queries outside `dev20` (never used for training or for picking an epoch) and `query_set` names the query sets. Defines `ROOT` and `CACHE` |
 | `metrics.py` | `evaluate`: NDCG, recall and MAP at k through `pytrec_eval`, rounded to 5 decimals like BEIR. `per_query_ndcg10`: unrounded per-query scores for paired comparisons |
 | `timing.py` | `Stopwatch` and `timed` (wall clock that waits for the GPU), `device_name`, `env_info` |
 | `prior_impl.py` | The prior work's `ed_calc` and `energy_distance`, copied unchanged from `gnatesan/mteb-evaluator`. Test oracle and benchmark baseline: **do not edit** |
+| `components.py` | Groundwork of the component analysis. `RUNS`, `PAIRS` and `LABELS` define the models, the matched and same-method pairs, and every real and null win/lose label (all built by one function, `label`). `token_stats`, `summaries` and `features` z-transform a query set's token matrix and summarise each column per question (mean, sd, max, min, share beyond ±2). `question_properties` gives plain properties of each question (names, split words, question type); `singular_features` the per-question singular values of the first suggestion |
+| `selection/` | Stage 2 of the component analysis, one module per family: `univariate.py` (one column at a time: Welch, Mann-Whitney, mutual information, Benjamini-Hochberg and label-shuffle thresholds), `sparse.py` (stability selection of L1 and elastic-net logistic regression, batched FISTA solver), `trees.py` (boosted trees with held-out permutation importance against a label-shuffle threshold), `predict.py` (nested cross-validation of how predictable the winner is; `fit` and `score` for the frozen classifier), `criteria.py` (the four reporting conditions, vectorised mean differences, pattern agreement against label shuffles) |
+| `interpret.py` | Stage 4: spaCy tags aligned to word pieces (cached), probes of columns or directions for token properties, a held-out test of the best one-rule description, evidence cards, PCA and ICA bases of the z-scored token space |
+| `ablation.py` | Stage 5: column ablation in closed form on candidate passages, the exact split of each score margin over the 768 columns, and the three-way decomposition (all tokens against their centre, distance against angle, trained weights) |
 
 ### `scripts/` (entry points, each has a usage line in its docstring)
 
@@ -67,6 +80,14 @@ pass `--device` / `--gpu`. Set `CUDA_DEVICE_ORDER=PCI_BUS_ID` so indices match `
 | `benchmark.py` | Times each stage for `cos`, `ed` (ours) and `ed-prior` (the prior work's scoring loop). Writes `results/benchmark/`. Run only when the GPUs and CPU are idle |
 | `by_query_length.py` | NDCG@10 split by query length, ED-trained models against cosine-trained models, averaging several seeds per method |
 | `log_to_wandb.py` | Uploads every trained model's settings, loss curve, dev and test metrics, plus summary tables, to the W&B dashboard. It replaces runs by name, so run it again after new experiments. Needs `uv run --group tracking` and a W&B login |
+| `encode_queries.py` | Caches the token vectors of whole query sets (test, held-out dev, train, or another dataset's test queries) for one or more models |
+| `winner_labels.py` | Component analysis, stage 0: counts of ED winners, cosine winners and ties per matched and same-method pair, pooled and consistent labels, agreement between pairs, the noise ceiling. Writes `results/components/labels__<scale>.json` |
+| `component_selection.py` | Stage 2: the three selection families on the real and null labels, the four reporting conditions, the pattern of differences, plain question properties, nested cross-validation with a shuffled-label band, planted-effect controls. `--freeze` writes the file stage 3 evaluates. Resumable (pieces kept in `cache/components/selection/`). Writes `results/components/selection__<name>.json` and `frozen__<name>.json` |
+| `component_confirmation.py` | Stage 3: evaluates a frozen stage-2 file once on the 4,358 held-out dev questions; refuses to run twice. Writes `results/components/confirmation__<name>.json` |
+| `component_interpretation.py` | Stage 4: evidence cards for columns or directions (top tokens, word-piece means, probes, tested description) and probes of all 768 columns (`--all-columns`). Writes `results/components/cards/` and `probes__<encoder>__*.json` |
+| `component_meaning.py` | Stage 4: applies the pre-set criteria for "specific meaning" to the selected columns and the classifier's direction, against all columns and 200 random directions. Writes `results/components/meaning__<name>.json` |
+| `component_controls.py` | Checks added after the stage-3 confirmation (not part of the pre-set test): every label without a method difference, ED models against cosine models they were never paired with, each model's outcome against the frozen classifier, the reported features with the plain properties regressed out. Writes `results/components/controls__<name>.json` |
+| `component_ablation.py` | Stage 5: `--part ablate`, `split` and `decompose` (`--queries dev` for the dev questions). Writes `results/components/{ablation,split,decomposition}__*.json` |
 
 ### `tests/`
 
@@ -74,6 +95,9 @@ pass `--device` / `--gpu`. Set `CUDA_DEVICE_ORDER=PCI_BUS_ID` so indices match `
 |---|---|
 | `test_energy.py` | Kernel equals the float64 reference and the prior implementation, on CPU and GPU; padding and token order do not matter; the self term does not change rankings; `retrieve` does not depend on batch or chunk size |
 | `test_data.py` | Sampling rules, checked on a small fake corpus (no download) |
+| `test_components.py` | Z-scored columns have mean 0 and sd 1; summaries equal a plain loop; label rules; null labels use the same models and cancel the method; agreement and noise ceiling; singular-value features |
+| `test_selection_*.py` | One file per selection module: agreement with scipy / scikit-learn, planted effects recovered and shuffled labels give none, a leak test with teeth for the nested cross-validation, refusal of malformed labels |
+| `test_interpret.py`, `test_ablation.py` | Tag alignment on hand-checked questions, probes and the rule test on synthetic data; closed-form ablation equals brute-force rescoring, the column split adds up to the score margin |
 
 ### `data/subsets/`
 
@@ -87,7 +111,7 @@ them if present and only draws new IDs if a file is missing.
 |---|---|
 | `prior_work.md` | Summary of the report, the numbers being replicated, how the prior code computes the score, open questions for its author |
 | `gpu_plan.md` | What runs on the GPU and why: the computation, the kernel design, the self-term result, precision choices |
-| `next_steps.md` | Plans not yet built: more datasets (FEVER), faster encoding, other distances inside energy distance. Also the rules every ED-against-cosine comparison follows |
+| `next_steps.md` | Plans not yet built: more datasets (FEVER), faster encoding, other distances inside energy distance, which vector components separate ED winners from cosine winners. Also the rules every ED-against-cosine comparison follows |
 
 ### `results/`
 
@@ -100,13 +124,14 @@ them if present and only draws new IDs if a file is missing.
 | `report50k/by_query_length__<name>.json`, `full/by_query_length__<name>.json` | Output of `by_query_length.py` |
 | `equivalence/<subset>__<model>.json` | Output of `check_equivalence.py` |
 | `benchmark/<model>.json` | Output of `benchmark.py` |
+| `components/` | The component analysis: `labels__*.json` (stage 0), `selection__*.json` and `frozen__*.json` (stage 2), `confirmation__*.json` (stage 3, dev questions), `controls__*.json` (checks added after stage 3), `meaning__*.json`, `probes__*.json` and `cards/` (stage 4), `ablation__*`, `split__*`, `decomposition__*.json` (stage 5; `-dev` for the dev questions), and `full/` / `full-dev/` (every model scored three ways, ED, centre and cosine, on the test and held-out dev questions, with per-query NDCG@10 and the rank of each relevant passage) |
 
 ### Not in the repository (git-ignored, created locally)
 
 | Path | What it holds |
 |---|---|
 | `models/` | Trained weights, one folder per model named as in `results/SUMMARY.md`; training takes about 2 hours each |
-| `cache/` | Materialised samples, training pairs, cached embeddings (16 GB per model for the full corpus) |
+| `cache/` | Materialised samples, training pairs, cached embeddings (16 GB per model for the full corpus), query token vectors (`emb/*__queries-*`), the component analysis's tag tables, rotated bases, ablation matrices and resumable stage-2 pieces (`components/`), and the original HotpotQA question types (`hotpotqa_types.parquet`) |
 | `runs/` | Training logs, which `log_to_wandb.py` reads for the loss curves |
 
 ## Rules for changing this code
