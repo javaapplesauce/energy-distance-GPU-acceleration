@@ -48,6 +48,12 @@ first ten results.
    dates. Plain properties of the question predict almost as well (0.581) and account for
    most of what the classifier knows; read token by token, its direction lines up with
    people's names (section 8).
+10. **Keeping documents as token clouds helps ED on the 50,000-passage subset.** Trained with
+   the energy distance between the question's tokens and the passage's tokens, instead of the
+   passage's average vector, the model scores NDCG@10 0.821 and 0.819 (seeds 42 and 43),
+   ahead of the ED model with the same seed by 0.016 and 0.012 and of the cosine model by 0.015
+   in both seeds, in every question-length group. Scoring costs about 75 times as long, and
+   the full corpus is not measured yet (section 9).
 
 ## 1. Models
 
@@ -211,14 +217,18 @@ encoding and scoring. 128-token models.
 | `small` (50 × 1,000) | untrained, ED, cosine | identical | 50/50 identical; one near-tie for the ED model scored with cosine | 2e-5 (ED), 1e-6 (cosine) |
 | `report50k` | ED model, ED scoring | identical | 7,389/7,405 identical, 16 near-ties | 9e-6 |
 | `report50k` | cosine model, cosine scoring | identical | 7,403/7,405 identical, 2 near-ties | 4e-7 |
-| `report50k` | untrained | differ by at most 0.00003 | 7,399/7,405 (cosine), 7,402/7,405 (ED) | 1e-5 (ED), 7e-7 (cosine) |
+| `report50k` | untrained | differ by at most 0.00003 | 7,402/7,405 (cosine), 7,401/7,405 (ED) | 1e-5 (ED), 7e-7 (cosine) |
+| `tiny`, `small` | untrained, ED with document clouds (`ed-cloud`) | identical | 50/50 identical | 9e-6 |
+| `report50k` | untrained, `ed-cloud` | identical | 7,397/7,405 identical, 8 near-ties | 1e-5 |
 
 "Identical" means equal to five decimals. A near-tie is a pair of passages whose exact scores
 are closer together than float32 round-off, so two processors that add in a different order
 can rank them either way. Every differing list was checked in float64 and none had another
 cause. On `report50k` the float64 reference ran on 20 sampled queries; the CPU and GPU kernels
 were compared on all 7,405. The kernel also matches the prior work's own `energy_distance`
-function to 1e-4 in a unit test.
+function to 1e-4 in a unit test. The untrained rows were rerun on 2026-12-06 with `ed-cloud`
+added and real CPU encoding, so they replace an earlier run in which both paths had used the same
+vectors (`results/equivalence/*__distilbert-base-uncased.json`).
 
 On `tiny` and `small` the trained models score NDCG@10 0.989 and 0.968 (ED) and 0.990 and
 0.962 (cosine). With 50 queries these samples check the machinery; they cannot separate the
@@ -590,6 +600,60 @@ gives nearly the same one-column results, 444 features against 431,
 `selection__scale100__base__per-question.json`); loss scale 100 first, scale 20 as a second
 setting.
 
+## 9. Documents as clouds (`ed-cloud`)
+
+Elton's variant (branch `ed-cloud-docs`, merged 2026-12-06): the passage is kept as a cloud of
+token vectors too, and the score is the energy distance between the two clouds,
+−(2A − B − C), where C is the mean distance between two tokens of the passage. The formulas
+and the kernel are in [`../docs/gpu_plan.md`](../docs/gpu_plan.md) section 7. Two models were
+trained with this score on the TITAN V, like the ED models they are compared with (loss scale
+100, 128 tokens, 10 epochs, seeds 42 and 43), and evaluated on the 50,000-passage subset; the
+full corpus needs a two-stage scorer that is not built (over 1 TB of passage vectors).
+
+So far a passage was squeezed into its average vector before being
+compared with the question's tokens. Here every token of the passage takes part, and the
+score rewards a passage whose tokens cover the question's tokens. With the model trained this
+way, the right passages come out on top more often than with either earlier method, in both
+seeds, by about 0.015 NDCG@10, roughly six times the seed-to-seed spread on this subset.
+
+NDCG@10 on the 50,000-passage subset, each model scored the way it was trained
+(`results/report50k/<model>/<sim>_cuda.json`):
+
+| | Seed 42 | Seed 43 |
+|---|---|---|
+| ED with document clouds (`edcloud-lr2e-05-s100`) | **0.82076** | **0.81889** |
+| ED, pooled documents (`ed-lr2e-05-s100`) | 0.80460 | 0.80707 |
+| Cosine (`cos-lr2e-05-s100`) | 0.80537 | 0.80391 |
+
+Paired over the 7,405 questions, with 95% intervals over questions
+(`results/report50k/by_query_length__edcloud-vs-*.json`):
+
+| | Seed 42 | Seed 43 | Seeds averaged |
+|---|---|---|---|
+| Document clouds − ED | +0.0162 (+0.013 to +0.020) | +0.0118 (+0.009 to +0.015) | +0.0140 (+0.012 to +0.016) |
+| Document clouds − cosine | +0.0154 (+0.012 to +0.019) | +0.0150 (+0.011 to +0.019) | +0.0152 (+0.012 to +0.018) |
+
+- **The gain is in both matched pairs and in every length group** (under 13 words, 13 to 20,
+  over 20) against both methods. Two seeds of one method differ by 0.0025 (ED) and 0.0015
+  (cosine) here, so the gap is well outside seed noise on this subset. On the full corpus seed
+  spread was larger (up to 0.016), which is why the full-corpus number is still needed.
+- **It is mostly at the top of the list:** NDCG@1 0.881 and 0.880 against 0.865 and 0.867 (ED)
+  and 0.865 and 0.863 (cosine); Recall@100 0.952 against 0.950.
+- **The development set used to pick the epoch does not separate the methods** (best dev
+  NDCG@10 0.935 and 0.933, against 0.936 and 0.934 for ED; `results/training/edcloud-*.json`).
+  It contains only the relevant passages, so it is an easy ranking task for every method.
+- **A model has to be trained with this score.** Scored with document clouds, the existing ED
+  models fall to 0.639 and 0.668 and the cosine models to 0.786 and 0.784; the new models
+  scored with pooled documents fall to 0.736 and 0.725 (ED) and 0.755 and 0.747 (cosine).
+- **Accuracy check:** CPU, GPU and a float64 reference agree on `tiny`, `small` and `report50k`
+  (8 near-ties on 7,405 questions, all within float32 round-off; section 4).
+- **Cost:** the subset has 3.67 million passage tokens (73 per passage), so the passage
+  vectors take about 11 GB in host memory instead of 0.15 GB. Scoring 7,405 questions takes
+  130 s on the TITAN V and 133 s on a 2080 Ti, against 1.7 and 1.8 s for ED with pooled
+  passages (about 75 times as long; peak GPU memory 2.4 GB for both; encoding the passages as
+  clouds takes 37 s; `results/benchmark/edcloud-lr2e-05-s100.json`, 3 repeats each). Training
+  takes about the same time as ED (11 to 14 min per epoch against 10).
+
 ## Next steps
 
 Plans are in [`../docs/next_steps.md`](../docs/next_steps.md). As of 2026-11-23:
@@ -632,6 +696,13 @@ uv run --group analysis python scripts/component_controls.py --name scale100__ba
 uv run --group analysis python scripts/component_interpretation.py --all-columns --no-special
 uv run --group analysis python scripts/component_meaning.py --name scale100__base
 uv run python scripts/component_ablation.py --part ablate split decompose --device cuda:1
+
+# Documents as clouds (section 9)
+uv run python scripts/train.py --sim ed-cloud --scale 100 --device cuda:0 --out models/edcloud-lr2e-05-s100
+uv run python scripts/evaluate.py --subset report50k --model models/edcloud-lr2e-05-s100 --sim ed-cloud ed cos --device cuda:0
+uv run python scripts/check_equivalence.py --subset tiny small report50k --sims cos ed ed-cloud
+uv run python scripts/by_query_length.py --subset report50k --name edcloud-vs-ed-seed42 --ed-sim ed-cloud \
+    --ed-model models/edcloud-lr2e-05-s100 --cos-model models/ed-lr2e-05-s100 --cos-sim ed
 ```
 
 Other seeds, the 512-token limit and loss scale 20 use `--seed 43`, `--max-seq-len 512` (for

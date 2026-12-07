@@ -1,0 +1,71 @@
+{
+  "config": {
+    "sim": "ed-cloud",
+    "out": "models/edcloud-lr2e-05-s100",
+    "device": "cuda:0",
+    "base": "distilbert-base-uncased",
+    "scale": 100.0,
+    "lr": 2e-05,
+    "epochs": 10,
+    "batch_size": 16,
+    "max_seq_len": 128,
+    "seed": 42,
+    "limit_pairs": null,
+    "pairs": 170000,
+    "steps_per_epoch": 10625,
+    "total_steps": 106250
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "dev_ndcg@10": 0.86447,
+      "epoch_seconds": 681.2302965596318
+    },
+    {
+      "epoch": 2,
+      "dev_ndcg@10": 0.90621,
+      "epoch_seconds": 728.2283719424158
+    },
+    {
+      "epoch": 3,
+      "dev_ndcg@10": 0.91195,
+      "epoch_seconds": 822.9848999530077
+    },
+    {
+      "epoch": 4,
+      "dev_ndcg@10": 0.91975,
+      "epoch_seconds": 695.1833672570065
+    },
+    {
+      "epoch": 5,
+      "dev_ndcg@10": 0.92309,
+      "epoch_seconds": 639.4755369592458
+    },
+    {
+      "epoch": 6,
+      "dev_ndcg@10": 0.92491,
+      "epoch_seconds": 639.293103880249
+    },
+    {
+      "epoch": 7,
+      "dev_ndcg@10": 0.92829,
+      "epoch_seconds": 662.3820191901177
+    },
+    {
+      "epoch": 8,
+      "dev_ndcg@10": 0.93256,
+      "epoch_seconds": 656.9052823064849
+    },
+    {
+      "epoch": 9,
+      "dev_ndcg@10": 0.9346,
+      "epoch_seconds": 658.8320894576609
+    },
+    {
+      "epoch": 10,
+      "dev_ndcg@10": 0.9354,
+      "epoch_seconds": 658.1071830820292
+    }
+  ],
+  "best": 0.9354
+}

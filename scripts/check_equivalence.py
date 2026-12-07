@@ -14,6 +14,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--subset", nargs="+", required=True)
 parser.add_argument("--model", default="distilbert-base-uncased")
 parser.add_argument("--gpu", default="cuda:1")
+parser.add_argument("--sims", nargs="+", default=["cos", "ed"], choices=["cos", "ed", "ed-cloud"])
 parser.add_argument("--max-seq-len", type=int, default=128)
 parser.add_argument("--ref-queries", type=int, default=None,
                     help="queries checked against the float64 reference (default: all, or 20 for large subsets)")
@@ -45,8 +46,10 @@ def compare(ref, got):
 failed = False
 for name in args.subset:
     subset = load_subset(name)
-    gpu_emb = embed_subset(subset, args.model, args.gpu, args.max_seq_len)
-    cpu_emb = gpu_emb if args.skip_cpu_encode else embed_subset(subset, args.model, "cpu", args.max_seq_len)
+    doc_clouds = "ed-cloud" in args.sims
+    gpu_emb = embed_subset(subset, args.model, args.gpu, args.max_seq_len, doc_clouds=doc_clouds)
+    cpu_emb = gpu_emb if args.skip_cpu_encode else embed_subset(subset, args.model, "cpu", args.max_seq_len,
+                                                                doc_clouds=doc_clouds)
     n_q, n_docs = len(cpu_emb.query_ids), len(cpu_emb.doc_ids)
 
     n_ref = args.ref_queries or (n_q if n_q * n_docs <= 2_000_000 else 20)
@@ -57,7 +60,9 @@ for name in args.subset:
               "cpu": device_name("cpu"), "gpu": device_name(args.gpu), "env": env_info(),
               "embedding_max_abs_diff_cpu_vs_gpu": {
                   "docs": float((cpu_emb.docs - gpu_emb.docs).abs().max()),
-                  "query_tokens": float((cpu_emb.queries.flat - gpu_emb.queries.flat).abs().max())},
+                  "query_tokens": float((cpu_emb.queries.flat - gpu_emb.queries.flat).abs().max()),
+                  "doc_tokens": float((cpu_emb.doc_clouds.flat - gpu_emb.doc_clouds.flat).abs().max())
+                  if doc_clouds else None},
               "sims": {}}
     print(f"\n## {name}: {n_q:,} queries x {n_docs:,} documents, model {args.model}")
     print(f"CPU-encoded vs GPU-encoded vectors differ by at most "
@@ -67,18 +72,19 @@ for name in args.subset:
     print("|---|---|---|---|---|---|---|")
 
     notes = []
-    for sim in ("cos", "ed"):
+    for sim in args.sims:
         paths = {"cpu": (cpu_emb, "cpu"), "gpu": (cpu_emb, args.gpu), "gpu-e2e": (gpu_emb, args.gpu)}
+        docs_of = lambda emb: emb.doc_clouds if sim == "ed-cloud" else emb.docs
 
-        ref_table = dense(*retrieve_reference(sim, cpu_emb.queries.select(ref_idx), cpu_emb.docs, k=n_docs))
-        checks = {p: compare(ref_table, dense(*retrieve(sim, emb.queries.select(ref_idx), emb.docs, n_docs, dev)))
+        ref_table = dense(*retrieve_reference(sim, cpu_emb.queries.select(ref_idx), docs_of(cpu_emb), k=n_docs))
+        checks = {p: compare(ref_table, dense(*retrieve(sim, emb.queries.select(ref_idx), docs_of(emb), n_docs, dev)))
                   for p, (emb, dev) in paths.items()}
 
-        tops = {p: retrieve(sim, emb.queries, emb.docs, k, dev) for p, (emb, dev) in paths.items()}
+        tops = {p: retrieve(sim, emb.queries, docs_of(emb), k, dev) for p, (emb, dev) in paths.items()}
         metrics = {p: evaluate(subset.qrels, to_run(*tops[p], emb.query_ids, emb.doc_ids))
                    for p, (emb, dev) in paths.items()}
         if len(ref_idx) == n_q:
-            ref_s, ref_i = retrieve_reference(sim, cpu_emb.queries, cpu_emb.docs, k)
+            ref_s, ref_i = retrieve_reference(sim, cpu_emb.queries, docs_of(cpu_emb), k)
             metrics["reference"] = evaluate(subset.qrels, to_run(ref_s, ref_i, cpu_emb.query_ids, cpu_emb.doc_ids))
 
         tolerance = 2 * (checks["cpu"]["max_abs_score_diff"] + checks["gpu"]["max_abs_score_diff"])
@@ -87,7 +93,8 @@ for name in args.subset:
         gaps = []
         for q in (cpu_top != gpu_top).any(1).nonzero().flatten().tolist():
             one = QueryCloud(clouds[q], cpu_emb.queries.lengths[q : q + 1])
-            exact = lambda docs: dense(*retrieve_reference(sim, one, cpu_emb.docs[docs], k=len(docs)))[0]
+            pick = lambda docs: cpu_emb.doc_clouds.select(docs) if sim == "ed-cloud" else cpu_emb.docs[docs]
+            exact = lambda docs: dense(*retrieve_reference(sim, one, pick(docs), k=len(docs)))[0]
             gaps.append(float((exact(cpu_top[q]) - exact(gpu_top[q])).abs().max()))
         all_queries = {"queries": n_q, "top10_identical_cpu_vs_gpu": n_q - len(gaps),
                        "top10_numerical_ties": sum(g <= tolerance for g in gaps),
