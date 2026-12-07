@@ -5,9 +5,13 @@ or the test set of another BEIR dataset.
 encoding per model on one GPU, resumable). ``--dataset <name>`` evaluates a HotpotQA-trained
 model out of domain, on that dataset's whole test set.
 
+``--sim ed-cloud`` keeps every document as a token cloud as well. That needs every document
+token vector in memory (about 2.4 GB per million tokens), so it runs on the named samples only.
+
     uv run python scripts/evaluate.py --subset report50k --model models/ed-lr2e-05-s100 --sim ed --device cuda:1
     uv run python scripts/evaluate.py --subset full --model models/ed-lr2e-05-s100 --sim ed --device cuda:0
     uv run python scripts/evaluate.py --dataset arguana --model models/ed-lr2e-05-s100 --sim ed
+    uv run python scripts/evaluate.py --subset report50k --model models/edcloud-lr2e-05-s100 --sim ed-cloud
 
 For the component analysis (``docs/next_steps.md`` section 4): ``--sim`` takes several
 similarities (the vectors are loaded once), ``centre`` scores by distance from the query's mean
@@ -36,7 +40,7 @@ parser.add_argument("--subset", default="full", choices=[*SPECS, "full"], help="
 parser.add_argument("--queries", default="test", choices=["test", "dev"],
                     help="dev: HotpotQA's 4,358 held-out dev queries against the full corpus")
 parser.add_argument("--model", default="distilbert-base-uncased")
-parser.add_argument("--sim", choices=["ed", "cos", "centre"], nargs="+", required=True)
+parser.add_argument("--sim", choices=["ed", "cos", "centre", "ed-cloud"], nargs="+", required=True)
 parser.add_argument("--device", default="cuda:1", help="device for encoding and scoring")
 parser.add_argument("--max-seq-len", type=int, default=128)
 parser.add_argument("--k", type=int, default=1000)
@@ -47,6 +51,11 @@ if args.dataset != "hotpotqa" and args.subset != "full":
     parser.error("named samples exist only for hotpotqa")
 if args.queries != "test" and (args.dataset != "hotpotqa" or args.subset != "full"):
     parser.error("--queries dev needs --dataset hotpotqa --subset full")
+cloud_docs = "ed-cloud" in args.sim
+if cloud_docs and args.subset == "full":
+    parser.error("ed-cloud holds every document token vector in memory; use a named sample (--subset report50k)")
+if cloud_docs and args.ranks:
+    parser.error("--ranks is not available for ed-cloud")
 
 if args.subset == "full":
     emb = embed_full_corpus(args.model, args.device, args.max_seq_len, dataset=args.dataset, queries=args.queries)
@@ -55,7 +64,8 @@ if args.subset == "full":
         qrels = {q: qrels[q] for q in emb.query_ids}
 else:
     subset = load_subset(args.subset)
-    emb, qrels = embed_subset(subset, args.model, args.device, args.max_seq_len), subset.qrels
+    emb = embed_subset(subset, args.model, args.device, args.max_seq_len, doc_clouds=cloud_docs)
+    qrels = subset.qrels
 
 if args.ranks:
     gold_ids = [[d for d, s in qrels[q].items() if s >= 1] for q in emb.query_ids]
@@ -75,7 +85,8 @@ for sim in args.sim:
         (out / f"{sim}_gold_ranks.json").write_text(json.dumps(
             {q: dict(zip(ids, ranks[r].tolist())) for r, (q, ids) in enumerate(zip(emb.query_ids, gold_ids))}))
     else:
-        scores, idx = retrieve(sim, emb.queries, emb.docs, args.k, args.device, timings=timings)
+        docs = emb.doc_clouds if sim == "ed-cloud" else emb.docs
+        scores, idx = retrieve(sim, emb.queries, docs, args.k, args.device, timings=timings)
     run = to_run(scores, idx, emb.query_ids, emb.doc_ids)
     metrics, metrics_s = timed(lambda: evaluate(qrels, run))
 
@@ -87,6 +98,9 @@ for sim in args.sim:
                     "prepare": timings["prepare_s"], "score_and_topk": timings["score_s"], "metrics": metrics_s},
         "env": env_info(),
     }
+    if sim == "ed-cloud":  # the documents' token vectors, and the time to encode them
+        result["doc_tokens"] = int(emb.doc_clouds.lengths.sum())
+        result["seconds"]["encode_docs"] = emb.encode_doc_clouds_s
     if args.queries != "test":
         result["queries"] = args.queries
     (out / f"{sim}_{torch.device(args.device).type}.json").write_text(json.dumps(result, indent=2))

@@ -3,6 +3,7 @@
 Methods
   cos       cosine on pooled vectors
   ed        our energy distance kernel (edgpu.retrieve)
+  ed-cloud  the same kernel with documents kept as token clouds (not run by default)
   ed-prior  the prior work's ``energy_distance`` driven the way its evaluator drives it:
             queries in input order in batches of 128, 50,000-document chunks moved to the
             GPU per batch, top-(k+1) per chunk pushed through a Python heap
@@ -28,7 +29,8 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--subsets", nargs="+", default=["tiny", "small", "report50k"])
 parser.add_argument("--devices", nargs="+", default=["cpu", "cuda:1", "cuda:0"])
 parser.add_argument("--model", default="distilbert-base-uncased")
-parser.add_argument("--methods", nargs="+", default=["cos", "ed", "ed-prior"], choices=["cos", "ed", "ed-prior"])
+parser.add_argument("--methods", nargs="+", default=["cos", "ed", "ed-prior"],
+                    choices=["cos", "ed", "ed-cloud", "ed-prior"])
 parser.add_argument("--max-seq-len", type=int, default=128)
 parser.add_argument("--repeats", type=int, default=5)
 parser.add_argument("--k", type=int, default=1000)
@@ -79,21 +81,25 @@ for name in args.subsets:
         is_cpu = torch.device(dev).type == "cpu"
         cpu_encodes = is_cpu and len(subset.corpus) <= args.cpu_encode_max_docs
         encode_dev = dev if (not is_cpu or cpu_encodes) else next(d for d in args.devices if d != "cpu")
-        emb = embed_subset(subset, args.model, encode_dev, args.max_seq_len, use_cache=False)
+        emb = embed_subset(subset, args.model, encode_dev, args.max_seq_len, use_cache=False,
+                           doc_clouds="ed-cloud" in args.methods)
         base = {"subset": name, "device": device_name(dev), "n_queries": len(emb.query_ids),
                 "n_docs": len(emb.doc_ids), "query_tokens": int(emb.queries.lengths.sum()),
                 "encode_queries_s": emb.encode_queries_s if (not is_cpu or cpu_encodes) else None,
-                "encode_docs_s": emb.encode_docs_s if (not is_cpu or cpu_encodes) else None}
+                "encode_docs_s": emb.encode_docs_s if (not is_cpu or cpu_encodes) else None,
+                "encode_doc_clouds_s": emb.encode_doc_clouds_s if (not is_cpu or cpu_encodes) else None,
+                "doc_tokens": int(emb.doc_clouds.lengths.sum()) if emb.doc_clouds else None}
         k = min(args.k, len(emb.doc_ids))
 
-        for sim in (m for m in ("cos", "ed") if m in args.methods):
-            retrieve(sim, emb.queries, emb.docs, k, dev)  # warm-up
+        for sim in (m for m in ("cos", "ed", "ed-cloud") if m in args.methods):
+            docs = emb.doc_clouds if sim == "ed-cloud" else emb.docs
+            retrieve(sim, emb.queries, docs, k, dev)  # warm-up
             if not is_cpu:
                 torch.cuda.reset_peak_memory_stats(dev)
             runs = []
             for _ in range(args.repeats):
                 t = {}
-                scores, idx = retrieve(sim, emb.queries, emb.docs, k, dev, timings=t)
+                scores, idx = retrieve(sim, emb.queries, docs, k, dev, timings=t)
                 runs.append(t)
             run, metrics_s = timed(lambda: evaluate(subset.qrels, to_run(scores, idx, emb.query_ids, emb.doc_ids)))
             rows.append({**base, "method": sim,
