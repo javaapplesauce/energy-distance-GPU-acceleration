@@ -18,11 +18,24 @@ score[q,j] = −(2·A[q,j] − B[q])                           higher = more sim
 The baseline is cosine similarity between mean-pooled vectors. Both use
 `distilbert-base-uncased` fine-tuned on HotpotQA.
 
+A second variant, `--sim ed-cloud`, keeps the document as a cloud of token vectors too
+(distribution against distribution). The score gains a document self term:
+
+```
+A[q,j] = mean over query tokens and document tokens of ‖x_i − y_l‖
+C[j]   = mean over pairs of document j's tokens of ‖y_l − y_m‖    document self term
+score[q,j] = −(2·A[q,j] − B[q] − C[j])
+```
+
+Two models are trained with it (`models/edcloud-lr2e-05-s100` and `-seed43`) and evaluated on
+the 50,000-passage subset; the full corpus needs a two-stage scorer that is not built
+(`results/SUMMARY.md` section 9).
+
 ## Commands
 
 ```bash
 uv sync                                                    # Python 3.12, torch 2.10.0+cu128
-uv run --group analysis pytest                             # 132 tests, about 30 s (the analysis tests skip without the group)
+uv run --group analysis pytest                             # 143 tests, about 30 s (the analysis tests skip without the group)
 uv run python scripts/make_subset.py tiny small report50k dev20 train_pairs   # downloads ~1 GB once
 uv run python scripts/check_equivalence.py --subset tiny small                # CPU vs GPU
 uv run python scripts/evaluate.py --subset report50k --model <dir> --sim ed --device cuda:1
@@ -57,9 +70,9 @@ pass `--device` / `--gpu`. Set `CUDA_DEVICE_ORDER=PCI_BUS_ID` so indices match `
 
 | File | What it does |
 |---|---|
-| `energy.py` | The math. `cross_term` is the GPU kernel (one matrix multiplication, in-place sqrt, masked mean). `query_self_term` computes B in float64. `energy_scores` combines them. `reference_scores` is the slow float64 answer key that loops over pairs. `pooled` and `cosine_scores` are the cosine baseline. `centre_scores` is the distance from the query's mean token vector, ED with the token cloud collapsed to its centre |
-| `retrieve.py` | `retrieve` scores all queries against all documents (`ed`, `cos` or `centre`): length-sorted query batches, document chunks sized from a memory budget, top-k merged on the device, optional stage timings. `retrieve_with_ranks` also returns the exact rank of each relevant document in the whole corpus. `retrieve_reference` does the same from the float64 formulas. `to_run` converts results to a `pytrec_eval` run |
-| `encode.py` | `Encoder` runs the model: queries to a `QueryCloud` (token vectors stored without padding), documents to mean-pooled vectors. `embed_subset` encodes a named sample and `embed_full_corpus` the whole test set (in resumable parts, or the held-out dev queries with `queries="dev"`); both cache under `cache/emb/`. `embed_queries` caches the token vectors of a whole query set without passages. `model_name` names result files |
+| `energy.py` | The math. `cross_term` is the GPU kernel (one matrix multiplication, in-place sqrt, masked mean). `self_term` (alias `query_self_term`) computes B, or C for document clouds, in float64. `energy_scores` combines them. `cross_term_clouds` and `energy_scores_clouds` are the same kernel with documents as clouds; `training_scores_clouds` is its differentiable form for the loss. `reference_scores` is the slow float64 answer key that loops over pairs, for both kinds of document. `pooled` and `cosine_scores` are the cosine baseline. `centre_scores` is the distance from the query's mean token vector, ED with the token cloud collapsed to its centre |
+| `retrieve.py` | `retrieve` scores all queries against all documents (`ed`, `cos`, `centre`, or `ed-cloud` with a `DocCloud`): length-sorted query batches, document chunks sized from a memory budget (for `ed-cloud`, length-sorted documents chunked by token count), top-k merged on the device, optional stage timings. `retrieve_with_ranks` also returns the exact rank of each relevant document in the whole corpus (not for `ed-cloud`). `retrieve_reference` does the same from the float64 formulas. `to_run` converts results to a `pytrec_eval` run |
+| `encode.py` | `Encoder` runs the model: queries to a `QueryCloud` (token vectors stored without padding), documents to mean-pooled vectors, or with `encode_doc_clouds` to a `DocCloud` (the same layout). `embed_subset` encodes a named sample (`doc_clouds=True` adds the document clouds, cached in their own file) and `embed_full_corpus` the whole test set (in resumable parts, or the held-out dev queries with `queries="dev"`); both cache under `cache/emb/`. `embed_queries` caches the token vectors of a whole query set without passages. `model_name` names result files |
 | `data.py` | Downloads BEIR HotpotQA from the Hugging Face Hub; `load_queries`, `load_qrels` and `load_corpus` also take any other BEIR dataset name. `SPECS` defines the named samples. `draw_ids` picks query and document IDs, `build_subset` / `load_subset` materialise their text, `load_train_pairs` builds the 170,000 training pairs. `heldout_dev_ids` gives the 4,358 dev queries outside `dev20` (never used for training or for picking an epoch) and `query_set` names the query sets. Defines `ROOT` and `CACHE` |
 | `metrics.py` | `evaluate`: NDCG, recall and MAP at k through `pytrec_eval`, rounded to 5 decimals like BEIR. `per_query_ndcg10`: unrounded per-query scores for paired comparisons |
 | `timing.py` | `Stopwatch` and `timed` (wall clock that waits for the GPU), `device_name`, `env_info` |
@@ -75,11 +88,11 @@ pass `--device` / `--gpu`. Set `CUDA_DEVICE_ORDER=PCI_BUS_ID` so indices match `
 | File | What it does |
 |---|---|
 | `make_subset.py` | Builds the named samples and the training pairs |
-| `train.py` | Fine-tunes DistilBERT with in-batch negatives using `--sim ed` or `--sim cos`. Evaluates on `dev20` after each epoch, keeps the best epoch in `--out`, resumes from `--out/state.pt` |
-| `evaluate.py` | One model, one similarity, one device, on a named sample or on `--subset full` (7,405 queries against all 5.23M passages; about 80 min of encoding per model, resumable). `--dataset <name>` scores a HotpotQA-trained model out of domain on the whole test set of another BEIR dataset. Writes metrics, stage timings and per-query NDCG@10 to `results/<subset or dataset>/<model>/` |
-| `check_equivalence.py` | Scores a sample four ways (float64 reference, CPU kernel, GPU kernel, GPU end to end) and passes only if every ranking difference is explained by float32 round-off. Writes `results/equivalence/` |
-| `benchmark.py` | Times each stage for `cos`, `ed` (ours) and `ed-prior` (the prior work's scoring loop). Writes `results/benchmark/`. Run only when the GPUs and CPU are idle |
-| `by_query_length.py` | NDCG@10 split by query length, ED-trained models against cosine-trained models, averaging several seeds per method |
+| `train.py` | Fine-tunes DistilBERT with in-batch negatives using `--sim ed`, `--sim cos` or `--sim ed-cloud`. Evaluates on `dev20` after each epoch, keeps the best epoch in `--out`, resumes from `--out/state.pt` |
+| `evaluate.py` | One model, one device, one or more similarities (`ed`, `cos`, `centre`, `ed-cloud`), on a named sample or on `--subset full` (7,405 queries against all 5.23M passages; about 80 min of encoding per model, resumable). `--dataset <name>` scores a HotpotQA-trained model out of domain on the whole test set of another BEIR dataset; `--queries dev` scores the held-out dev questions; `--ranks` saves the rank of every relevant passage. `--sim ed-cloud` runs on the named samples only. Writes metrics, stage timings and per-query NDCG@10 to `results/<subset or dataset>/<model>/` (or under `--out-root`) |
+| `check_equivalence.py` | Scores a sample four ways (float64 reference, CPU kernel, GPU kernel, GPU end to end) and passes only if every ranking difference is explained by float32 round-off. `--sims ed-cloud` adds the document-cloud score. Writes `results/equivalence/` |
+| `benchmark.py` | Times each stage for `cos`, `ed` (ours) and `ed-prior` (the prior work's scoring loop); `--methods ed-cloud` adds the document-cloud score. Writes `results/benchmark/`. Run only when the GPUs and CPU are idle |
+| `by_query_length.py` | NDCG@10 split by query length, ED-trained models against cosine-trained models, averaging several seeds per method. `--ed-sim ed-cloud` reads the document-cloud results |
 | `svd_features.py` | Encodes the 7,405 test queries with one model and caches their SVD features in `cache/svd/` |
 | `predict_winner.py` | Logistic regression on SVD features to predict per query whether ED or cosine wins on the full corpus, with length-only and other-seed baselines and a routing test. Needs `uv run --group analysis`. Writes `results/full/winner_classifier__<name>.json` |
 | `log_to_wandb.py` | Uploads every trained model's settings, loss curve, dev and test metrics, plus summary tables, to the W&B dashboard. It replaces runs by name, so run it again after new experiments. Needs `uv run --group tracking` and a W&B login |
@@ -96,7 +109,7 @@ pass `--device` / `--gpu`. Set `CUDA_DEVICE_ORDER=PCI_BUS_ID` so indices match `
 
 | File | What it does |
 |---|---|
-| `test_energy.py` | Kernel equals the float64 reference and the prior implementation, on CPU and GPU; padding and token order do not matter; the self term does not change rankings; `retrieve` does not depend on batch or chunk size |
+| `test_energy.py` | Kernel equals the float64 reference and the prior implementation, on CPU and GPU; padding and token order do not matter; the self term does not change rankings; `retrieve` does not depend on batch or chunk size. The same for document clouds, plus: one-token documents give the single-vector score, the document self term does change rankings, the training scores have finite gradients |
 | `test_svd.py` | SVD features: values, centring, padding of short clouds, sign alignment |
 | `test_data.py` | Sampling rules, checked on a small fake corpus (no download) |
 | `test_components.py` | Z-scored columns have mean 0 and sd 1; summaries equal a plain loop; label rules; null labels use the same models and cancel the method; agreement and noise ceiling; singular-value features |
@@ -115,7 +128,7 @@ them if present and only draws new IDs if a file is missing.
 |---|---|
 | `prior_work.md` | Summary of the report, the numbers being replicated, how the prior code computes the score, open questions for its author |
 | `gpu_plan.md` | What runs on the GPU and why: the computation, the kernel design, the self-term result, precision choices |
-| `next_steps.md` | Plans not yet built: more datasets (FEVER), faster encoding, other distances inside energy distance, which vector components separate ED winners from cosine winners. Also the rules every ED-against-cosine comparison follows |
+| `next_steps.md` | Plans: more datasets (FEVER), faster encoding, other distances inside energy distance, which vector components separate ED winners from cosine winners (done), documents as clouds (`ed-cloud`). Also the rules every ED-against-cosine comparison follows |
 
 ### `results/`
 
@@ -149,6 +162,10 @@ them if present and only draws new IDs if a file is missing.
   synthetic test. The query self term stays in float64 with a zeroed diagonal.
 - **The query self term never changes a ranking** with single-vector documents. Do not spend
   effort accelerating it; `train.py` leaves it out of the loss for the same reason.
+- **The document self term does change rankings** when documents are clouds (`ed-cloud`). It
+  stays in the score and in the loss, in float64 at retrieval time like the query self term.
+- **A model is scored the way it was trained.** `ed` models pool the document and `ed-cloud`
+  models do not; scoring one with the other is a different experiment and must be labelled.
 - **Queries include `[CLS]` and `[SEP]` and nothing is L2-normalised** for energy distance,
   to match the prior work.
 - **Do not regenerate the sample ID files.** Results are only comparable on the same IDs.

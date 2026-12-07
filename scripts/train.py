@@ -1,11 +1,15 @@
 """Fine-tune DistilBERT on HotpotQA with in-batch negatives, scoring with cosine or energy distance.
 
+``--sim ed`` compares the query's token cloud with one mean-pooled vector per document;
+``--sim ed-cloud`` compares it with the document's token cloud.
+
 Follows the prior work's recipe (MultipleNegativesRankingLoss): for each query in a batch,
 its own gold document is the right answer and the other documents in the batch are wrong
 answers; cross-entropy over the scaled scores pushes the right one to the top.
 
     uv run python scripts/train.py --sim ed  --scale 100 --device cuda:0 --out models/ed-lr2e-05-s100
     uv run python scripts/train.py --sim cos --scale 100 --device cuda:1 --out models/cos-lr2e-05-s100
+    uv run python scripts/train.py --sim ed-cloud --scale 100 --device cuda:0 --out models/edcloud-lr2e-05-s100
 """
 
 import argparse
@@ -23,12 +27,12 @@ from transformers import AutoModel, AutoTokenizer, get_linear_schedule_with_warm
 
 from edgpu.data import load_subset, load_train_pairs
 from edgpu.encode import Encoder
-from edgpu.energy import pooled
+from edgpu.energy import pooled, training_scores_clouds
 from edgpu.metrics import evaluate
 from edgpu.retrieve import retrieve, to_run
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--sim", choices=["ed", "cos"], required=True)
+parser.add_argument("--sim", choices=["ed", "cos", "ed-cloud"], required=True)
 parser.add_argument("--out", required=True)
 parser.add_argument("--device", default="cuda:0")
 parser.add_argument("--base", default="distilbert-base-uncased")
@@ -77,9 +81,14 @@ scheduler = get_linear_schedule_with_warmup(optimizer, int(0.1 * total_steps), t
 scaler = torch.amp.GradScaler("cuda")
 
 
-def logits(q_hidden, q_mask, d_vec):
+def logits(q_hidden, q_mask, d_hidden, d_mask):
     """[batch, batch] scores: row i = query i against every document in the batch."""
-    q_hidden, d_vec = q_hidden.float(), d_vec.float()  # distances in float32 even under fp16 autocast
+    q_hidden, d_hidden = q_hidden.float(), d_hidden.float()  # distances in float32 even under fp16 autocast
+    if args.sim == "ed-cloud":
+        # -D^2 = B + C - 2A with the document as a cloud. B is dropped as below; the document
+        # self term C differs between the columns of a row, so it stays in the loss.
+        return args.scale * training_scores_clouds(q_hidden, q_mask, d_hidden, d_mask)
+    d_vec = pooled(d_hidden, d_mask)
     if args.sim == "cos":
         q = F.normalize(pooled(q_hidden, q_mask), dim=-1)
         return args.scale * q @ F.normalize(d_vec, dim=-1).T
@@ -103,7 +112,8 @@ def dev_ndcg10():
     model.eval()
     enc = Encoder(model, device, args.max_seq_len, tokenizer)
     cloud = enc.encode_queries([dev.queries[q] for q in dev_query_ids])
-    docs = enc.encode_docs([dev.corpus[d] for d in dev_doc_ids])
+    doc_texts = [dev.corpus[d] for d in dev_doc_ids]
+    docs = enc.encode_doc_clouds(doc_texts) if args.sim == "ed-cloud" else enc.encode_docs(doc_texts)
     run = to_run(*retrieve(args.sim, cloud, docs, 100, device), dev_query_ids, dev_doc_ids)
     model.train()
     return evaluate(dev.qrels, run, k_values=(10,))["ndcg@10"]
@@ -132,8 +142,7 @@ for epoch in range(start_epoch, args.epochs):
         with torch.autocast("cuda", dtype=torch.float16):
             q_hidden = model(**q).last_hidden_state
             d_hidden = model(**d).last_hidden_state
-        d_vec = pooled(d_hidden.float(), d["attention_mask"].bool())
-        scores = logits(q_hidden, q["attention_mask"].bool(), d_vec)
+        scores = logits(q_hidden, q["attention_mask"].bool(), d_hidden, d["attention_mask"].bool())
         loss = F.cross_entropy(scores, torch.arange(len(scores), device=device))
 
         optimizer.zero_grad(set_to_none=True)

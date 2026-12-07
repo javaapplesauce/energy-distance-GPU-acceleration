@@ -1,12 +1,13 @@
 # Plans for the next stage
 
-Four plans, each with a plain-language part first and the technical part after:
+Five plans, each with a plain-language part first and the technical part after:
 
 1. [More datasets](#1-more-datasets), in progress.
 2. [Faster encoding](#2-faster-encoding), planned, not started.
 3. [Other distances inside energy distance](#3-other-distances-inside-energy-distance), on hold.
 4. [Which vector components separate ED winners from cosine winners](#4-which-vector-components-separate-ed-winners-from-cosine-winners),
    done on 2026-12-03 except the tuned models; results in `results/SUMMARY.md` section 8.
+5. [Documents as clouds](#5-documents-as-clouds), code merged, first models training (2026-12-06).
 
 Measurements so far are in [`../results/SUMMARY.md`](../results/SUMMARY.md). Numbers marked
 "estimate" below are projections, not measurements.
@@ -589,3 +590,55 @@ Caveats that belong with every number: the label of one pair is mostly training 
 quarter of the dev questions share a correct passage or similar wording with a test question
 (without them the dev AUC is 0.591); same-method labels pick up some of the same columns on
 dev, so single-column claims are weaker than the classifier and the pattern.
+
+## 5. Documents as clouds
+
+### In plain language
+
+Until now only the question is a cloud of token vectors; each document is one averaged
+vector. `--sim ed-cloud` keeps the document as a cloud too and scores with the energy
+distance between the two clouds. The formulas, the kernel and the cost are in
+[`gpu_plan.md`](gpu_plan.md), section 7. The code was merged on 2026-12-06 and the first
+experiments below were run the same day: results in
+[`../results/SUMMARY.md`](../results/SUMMARY.md) section 9. On the 50,000-passage subset the
+two document-cloud models are ahead of the ED and cosine models with the same seed by 0.012 to
+0.016 NDCG@10. Not done yet: the full corpus (two stages, below) and loss scale 20.
+
+### First experiments
+
+A model has to be trained with the score it is evaluated with, so this needs new models.
+
+| Run | Method | Loss scale | Seeds | Compared with |
+|---|---|---|---|---|
+| 1–2 | ED, document clouds | 100 | 42, 43 | `ed-lr2e-05-s100`, `cos-lr2e-05-s100` and their seed-43 twins |
+
+Same recipe as the existing models (128 tokens, lr 2e-5, 10 epochs), evaluated on the
+50,000-passage subset. Before the numbers count:
+
+1. `check_equivalence.py --sims ed-cloud` passes on `tiny`, `small` and `report50k`.
+2. `benchmark.py --methods ed ed-cloud` gives the measured scoring time and memory, replacing
+   the estimates in `gpu_plan.md`.
+
+Things to watch:
+
+- **The loss scale is not the same quantity.** The score now subtracts the document self
+  term, so score gaps between passages are on a different scale than with pooled documents.
+  Compare the size of the logits at the start of training with the `ed` model's before
+  reading anything into a difference at scale 100, as for the other distances in section 3.
+- **Existing models can be scored with `ed-cloud` without retraining,** but they were trained
+  with pooled documents. That is a control, not the comparison.
+- **Training cost** should be close to the `ed` models: the extra work is a 2,048 × 2,048
+  distance table per batch.
+
+### Full corpus
+
+Document clouds for 5.23M passages are over 1 TB, so the full corpus needs two stages:
+
+1. First pass with pooled documents (`ed` or `cos` scoring, as today) keeps the top 100 to
+   1,000 passages per question.
+2. The candidates are encoded as clouds in parts and re-scored pair by pair. This needs a
+   pairwise form of the kernel (one question against its own candidates) and streaming,
+   because even the candidates' clouds do not fit in memory at once.
+
+The first pass has to be validated on the 50,000-passage subset, where the exact answer is
+available: the exact `ed-cloud` top-10 must be inside the candidates. Not built yet.
