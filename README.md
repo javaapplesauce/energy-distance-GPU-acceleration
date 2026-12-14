@@ -73,3 +73,10 @@ uv run --group tracking python scripts/log_to_wandb.py --entity rjl2194-columbia
 | `report50k` | all 7,405 test queries | 50,000 | the report's test subset |
 | `dev20` | 1,089 dev queries | their 2,155 gold passages | model selection during training |
 | `full` | all 7,405 test queries | all 5,233,329 | the whole test set |
+
+### Experimental fused document-cloud scoring
+
+The optional `numba` backend fuses post-matmul distance conversion and masked means;
+PyTorch remains the default. See [implementation and validation plan](docs/fused_cloud_plan.md)
+for setup, correctness gates and paired benchmark commands. All 40 targeted tests passed on a Colab T4. Real-data equivalence checks and speedup
+measurements remain pending; no performance improvement is established yet.

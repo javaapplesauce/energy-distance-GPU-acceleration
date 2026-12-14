@@ -1,0 +1,29 @@
+{
+  "source": "Observed output from the live Colab notebook on December 14, 2026",
+  "notebook": "https://colab.research.google.com/drive/1Rjwv42caBafMkgz0jwNqXd0nP_UKH_vx",
+  "test_command": "python -m pytest tests/test_fused.py tests/test_energy.py -q",
+  "passed": 40,
+  "warnings": 5,
+  "pytest_elapsed_s": 25.37,
+  "gpu": "Tesla T4",
+  "compute_capability": [
+    7,
+    5
+  ],
+  "driver": "580.82.07",
+  "python": "3.12.13",
+  "torch": "2.10.0+cu128",
+  "cuda": "12.8",
+  "numpy": "2.4.6",
+  "numba": "0.66.0",
+  "numba_cuda": "0.30.4",
+  "cuda_core": "1.0.0",
+  "real_data_equivalence_run": false,
+  "performance_benchmarks_run": false,
+  "sha256": {
+    "src/edgpu/fused.py": "08d150ea20c284392641d7ea0402079a50505ce87b379d9800e44d341df46675",
+    "tests/test_fused.py": "223f2f0d03f5c90ae506a271d12c88fa476b33bab8b0864bc17c8a04fe364d38",
+    "pyproject.toml": "b5264b2e524e41273f961d7df231aa681aedb1c644a9b7ae5c30794de6726f61",
+    "uv.lock": "5c096f844fe2578a34a3c32d2b8f11053e8bdcfeb36bfacef58602bc12ed653c"
+  }
+}
