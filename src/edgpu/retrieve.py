@@ -62,8 +62,13 @@ def _self_terms(y: Tensor, mask: Tensor, max_tokens: int = 2**15) -> Tensor:
 
 
 def _scan(sim: str, queries: QueryCloud, docs: Tensor | DocCloud, k: int, device: str | torch.device,
-          dtype: torch.dtype, batch_queries: int, budget_gb: float, timings: dict | None, gold: Tensor | None = None):
+          dtype: torch.dtype, batch_queries: int, budget_gb: float, timings: dict | None, gold: Tensor | None = None,
+          cloud_backend: str = "torch"):
     device = torch.device(device)
+    if cloud_backend not in ("torch", "numba") or (cloud_backend != "torch" and sim != "ed-cloud"):
+        raise ValueError("numba backend is only supported for ed-cloud")
+    if cloud_backend == "numba" and (device.type != "cuda" or dtype != torch.float32):
+        raise ValueError("numba backend requires float32 CUDA scoring")
     cloud_docs = sim == "ed-cloud"
     if cloud_docs and gold is not None:
         raise ValueError("gold ranks are not implemented for document clouds")
@@ -97,7 +102,7 @@ def _scan(sim: str, queries: QueryCloud, docs: Tensor | DocCloud, k: int, device
             y_self = _self_terms(y, y_mask)
             y_sq = (y * y).sum(-1).reshape(-1)
             for idx, x, mask, x_self in batches:
-                s = energy_scores_clouds(x, mask, y, y_mask, y_sq, x_self, y_self)
+                s = energy_scores_clouds(x, mask, y, y_mask, y_sq, x_self, y_self, cloud_backend=cloud_backend)
                 _keep_best(best_s, best_i, idx, s, doc_idx, k)
     else:
         for start in range(0, n_docs, chunk):
@@ -124,8 +129,9 @@ def _scan(sim: str, queries: QueryCloud, docs: Tensor | DocCloud, k: int, device
 def retrieve(sim: str, queries: QueryCloud, docs: Tensor | DocCloud, k: int = 1000,
              device: str | torch.device = "cpu", dtype: torch.dtype = torch.float32,
              batch_queries: int = 128, budget_gb: float = 4.0,
-             timings: dict | None = None) -> tuple[Tensor, Tensor]:
-    best_s, best_i, _ = _scan(sim, queries, docs, k, device, dtype, batch_queries, budget_gb, timings)
+             timings: dict | None = None, cloud_backend: str = "torch") -> tuple[Tensor, Tensor]:
+    best_s, best_i, _ = _scan(sim, queries, docs, k, device, dtype, batch_queries, budget_gb, timings,
+                              cloud_backend=cloud_backend)
     return best_s, best_i
 
 

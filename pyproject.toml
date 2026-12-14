@@ -24,6 +24,7 @@ analysis = [
     "threadpoolctl>=3.8.0",
 ]
 dev = ["pytest"]
+fused = ["numba-cuda==0.30.4", "cuda-core==1.0.0", "numba==0.66.0", "numpy<2.5"]
 tracking = ["wandb>=0.31.2"]
 
 [build-system]
@@ -33,8 +34,6 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/edgpu"]
 
-# The driver on laputa (535) supports CUDA 12.2; the cu128 wheels run through
-# minor-version compatibility because they ship precompiled sm_70/sm_75 code.
 [tool.uv.sources]
 torch = { index = "pytorch-cu128" }
 en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
