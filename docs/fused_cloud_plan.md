@@ -108,3 +108,18 @@ Live notebook: https://colab.research.google.com/drive/1Rjwv42caBafMkgz0jwNqXd0n
 The trained `models/edcloud-lr2e-05-s100/` directory (including tokenizer/config) is
 still needed from Elton. Neither models nor cached embeddings are tracked in Git;
 embeddings can be regenerated. No real-data accuracy or speedup has been claimed.
+
+## Exploratory studies completed (December 14; packaged December 15)
+
+Synthetic runs and public **base** DistilBERT tiny/small pipeline checks are now complete.
+See [the evidence index](../results/fused/exploratory/README.md),
+[report section draft](drafts/fused_extension_report.md),
+[slide content draft](drafts/fused_extension_slides.md), and
+[reproducible notebook](../notebooks/Fused_ED_Experiments.ipynb).
+The long synthetic stage benefits from fusion; smaller isolated operations do not.
+A balanced public-model rerun shows a modest small-sample improvement, with all 50
+query top-10 lists and NDCG unchanged. FP64 investigation explains the one synthetic
+boundary swap. These are provisional results, not completion of the trained/report50k
+quality gates. The full raw Colab archive still needs manual export; automated browser
+download was blocked. The tested implementation and experiment code are on the
+`soaiba/fused-cloud-distance` GitHub branch; `main` has not been modified.

@@ -77,6 +77,14 @@ uv run --group tracking python scripts/log_to_wandb.py --entity rjl2194-columbia
 ### Experimental fused document-cloud scoring
 
 The optional `numba` backend fuses post-matmul distance conversion and masked means;
-PyTorch remains the default. See [implementation and validation plan](docs/fused_cloud_plan.md)
-for setup, correctness gates and paired benchmark commands. All 40 targeted tests passed on a Colab T4. Real-data equivalence checks and speedup
-measurements remain pending; no performance improvement is established yet.
+PyTorch remains the default. All 40 targeted kernel/retrieval tests passed on a Colab T4.
+Public base-DistilBERT smoke checks preserved top-10 rankings on all 50 tiny/small queries.
+Synthetic and public-model measurements are **exploratory**, not final trained-model speed claims.
+
+- [Implementation and validation plan](docs/fused_cloud_plan.md)
+- [Reproducible Colab notebook](notebooks/Fused_ED_Experiments.ipynb)
+- [Observed experiment summaries and figure](results/fused/exploratory/README.md)
+- [Draft report section](docs/drafts/fused_extension_report.md) and [slide content](docs/drafts/fused_extension_slides.md)
+
+Use `uv sync --group fused --group dev` for the tested CUDA dependency versions.
+Full trained-checkpoint/report50k validation and manual export of the raw Colab traces remain pending.

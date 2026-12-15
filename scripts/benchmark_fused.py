@@ -41,8 +41,8 @@ def source_info():
         snapshot = json.loads(manifest.read_text())
         changed = [name for name, digest in snapshot["sha256"].items()
                    if not (root / name).exists() or hashlib.sha256((root / name).read_bytes()).hexdigest() != digest]
-        return {"commit": snapshot["source_commit"], "working_tree_dirty": True,
-                "source": "uploaded uncommitted snapshot", "snapshot_modified_files": changed}
+        return {"commit": snapshot["source_commit"], "working_tree_dirty": bool(snapshot.get("uncommitted_extension", True) or changed),
+                "source": "uploaded source snapshot", "snapshot_modified_files": changed}
     return {"commit": None, "working_tree_dirty": None, "source": "unknown; archive has no source manifest"}
 
 

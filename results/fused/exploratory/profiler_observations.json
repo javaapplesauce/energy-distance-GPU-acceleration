@@ -1,0 +1,25 @@
+{
+  "source": "Visible operator tables from short synthetic retrieval traces, not additive percentages",
+  "torch": {
+    "fp64_dgemm_ms": 3.422,
+    "host_to_device_copy_ms": 2.481,
+    "fp32_sgemm_ms": 0.318363,
+    "topk_aten_total_ms": 0.030591,
+    "cpu_self_total_ms": 25.576,
+    "gpu_self_total_ms": 7.342
+  },
+  "numba": {
+    "fp64_dgemm_ms": 3.421,
+    "host_to_device_copy_ms": 2.418,
+    "fp32_sgemm_ms": 0.31894,
+    "fused_kernel_ms": 0.032768,
+    "topk_aten_total_ms": 0.030591,
+    "cpu_self_total_ms": 19.536,
+    "gpu_self_total_ms": 7.183
+  },
+  "notes": [
+    "User ranges and operator/kernel rows overlap; do not sum all rows or percentages.",
+    "Profile runs are untimed, single captures and not benchmark samples.",
+    "Numba wrapper/launch overhead can dominate isolated small operations even when the CUDA kernel itself is short."
+  ]
+}

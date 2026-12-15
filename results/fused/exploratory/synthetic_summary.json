@@ -1,0 +1,141 @@
+{
+  "source": "Visible Colab output transcribed December 14, 2026; raw micro repeats and traces remain in Colab pending manual export",
+  "notebook": "https://colab.research.google.com/drive/1Rjwv42caBafMkgz0jwNqXd0nP_UKH_vx",
+  "status": "EXPLORATORY; trained-checkpoint/report50k gates pending",
+  "gpu": "Tesla T4",
+  "driver": "580.82.07",
+  "torch": "2.10.0+cu128",
+  "cuda": "12.8",
+  "dtype": "float32",
+  "self_dtype": "float64",
+  "warmup": 20,
+  "reps": 100,
+  "tf32": false,
+  "seed": 42,
+  "dim": 768,
+  "cases": [
+    {
+      "name": "singleton",
+      "x_shape": [
+        8,
+        16,
+        768
+      ],
+      "y_shape": [
+        64,
+        1,
+        768
+      ],
+      "micro_cuda_ms": {
+        "torch_reduce": 0.2579199969768524,
+        "fused_reduce_128": 0.6579679846763611,
+        "fused_reduce_256": 0.6585919857025146,
+        "torch_cross": 0.32787199318408966,
+        "fused_cross_128": 0.8828639984130859,
+        "fused_cross_256": 0.8825440108776093
+      },
+      "retrieval_wall_ms": {
+        "torch": 5.274708999877475,
+        "numba": 5.828070999996271
+      },
+      "retrieval_warmup": 1,
+      "retrieval_reps": 3,
+      "batch_queries": 8,
+      "budget_gb": 0.064,
+      "k": 10,
+      "top10_identical_queries": 8,
+      "cross_max_abs_error": 7.62939453125e-06,
+      "peak_cross_allocated_bytes": {
+        "torch": 9575936,
+        "numba": 9575936
+      },
+      "peak_retrieval_allocated_bytes": {
+        "torch": 11027456,
+        "numba": 11027456
+      },
+      "sample_score_max_abs_diff_fp64": 2.27025328314312e-06
+    },
+    {
+      "name": "short",
+      "x_shape": [
+        8,
+        32,
+        768
+      ],
+      "y_shape": [
+        64,
+        64,
+        768
+      ],
+      "micro_cuda_ms": {
+        "torch_reduce": 0.2600959986448288,
+        "fused_reduce_128": 0.6576479971408844,
+        "fused_reduce_256": 0.6590400040149689,
+        "torch_cross": 0.8334879875183105,
+        "fused_cross_128": 0.873199999332428,
+        "fused_cross_256": 0.8745599985122681
+      },
+      "retrieval_wall_ms": {
+        "torch": 18.659476999800972,
+        "numba": 13.757778000126564
+      },
+      "retrieval_warmup": 1,
+      "retrieval_reps": 3,
+      "batch_queries": 8,
+      "budget_gb": 0.064,
+      "k": 10,
+      "top10_identical_queries": 8,
+      "cross_max_abs_error": 7.62939453125e-06,
+      "peak_cross_allocated_bytes": {
+        "torch": 34778624,
+        "numba": 34533888
+      },
+      "peak_retrieval_allocated_bytes": {
+        "torch": 94046208,
+        "numba": 94046208
+      },
+      "sample_score_max_abs_diff_fp64": 4.7924619224204434e-06
+    },
+    {
+      "name": "long",
+      "x_shape": [
+        16,
+        128,
+        768
+      ],
+      "y_shape": [
+        128,
+        128,
+        768
+      ],
+      "micro_cuda_ms": {
+        "torch_reduce": 6.382863998413086,
+        "fused_reduce_128": 1.6869440078735352,
+        "fused_reduce_256": 1.4872320294380188,
+        "torch_cross": 16.535759925842285,
+        "fused_cross_128": 12.252400398254395,
+        "fused_cross_256": 12.416111946105957
+      },
+      "retrieval_wall_ms": {
+        "torch": 61.82190299978174,
+        "numba": 58.252901999821916
+      },
+      "retrieval_warmup": 1,
+      "retrieval_reps": 3,
+      "batch_queries": 8,
+      "budget_gb": 0.064,
+      "k": 10,
+      "top10_identical_queries": 15,
+      "cross_max_abs_error": 1.1444091796875e-05,
+      "peak_cross_allocated_bytes": {
+        "torch": 470076928,
+        "numba": 468046848
+      },
+      "peak_retrieval_allocated_bytes": {
+        "torch": 442181120,
+        "numba": 442181120
+      },
+      "sample_score_max_abs_diff_fp64": 7.531460404663903e-06
+    }
+  ]
+}
