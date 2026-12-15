@@ -100,7 +100,8 @@ class Encoder:
 
 
     @torch.inference_mode()
-    def encode_doc_clouds(self, texts: list[str], batch_size: int = 128) -> DocCloud:
+    def encode_doc_clouds(self, texts: list[str], batch_size: int = 128,
+                          storage_path: Path | None = None) -> DocCloud:
         """Every token vector of every document, in input order: about 2.4 GB per million tokens.
 
         Documents are tokenised first, so the result is allocated once and batches group
@@ -110,7 +111,14 @@ class Encoder:
         ids = self.tokenizer(texts, truncation=True, max_length=self.max_seq_len)["input_ids"]
         lengths = torch.tensor([len(i) for i in ids])
         offsets = torch.cumsum(lengths, 0) - lengths
-        flat = torch.empty(int(lengths.sum()), self.model.config.hidden_size)
+        shape = (int(lengths.sum()), self.model.config.hidden_size)
+        if storage_path is None:
+            flat = torch.empty(shape)
+        else:
+            # File-backed FP32 storage preserves the same batches and token values
+            # while allowing the OS to evict pages on memory-limited machines.
+            flat = torch.from_file(str(storage_path), shared=True, size=shape[0] * shape[1],
+                                   dtype=torch.float32).view(shape)
         order = torch.argsort(lengths, descending=True, stable=True)
         for i in range(0, len(order), batch_size):
             idx = order[i : i + batch_size]
@@ -150,10 +158,13 @@ def _cache_tag(model: str) -> str:
 
 
 def embed_subset(subset: Subset, model: str, device: str | torch.device, max_seq_len: int = 128,
-                 use_cache: bool = True, doc_clouds: bool = False) -> Embedded:
+                 use_cache: bool = True, doc_clouds: bool = False,
+                 mmap_doc_clouds: bool = False) -> Embedded:
     """Encode a subset's queries and documents on ``device``, caching the result on disk.
 
     ``doc_clouds`` also returns every document's token vectors, cached in a file of their own.
+    ``mmap_doc_clouds`` keeps that FP32 cache file-backed, including during encoding;
+    it changes storage only and requires space for both a temporary flat file and the cache.
     """
     device = torch.device(device)
     path = CACHE / "emb" / f"{_cache_tag(model)}__{subset.name}__{str(device).replace(':', '')}__L{max_seq_len}.pt"
@@ -181,12 +192,19 @@ def embed_subset(subset: Subset, model: str, device: str | torch.device, max_seq
         emb = Embedded(query_ids, doc_ids, queries, docs, t_q, t_d)
 
     if doc_clouds and use_cache and cloud_path.exists():
-        d = torch.load(cloud_path)
+        d = torch.load(cloud_path, mmap=mmap_doc_clouds)
         emb.doc_clouds, emb.encode_doc_clouds_s = DocCloud(d["flat"], d["lengths"]), d["encode_doc_clouds_s"]
     elif doc_clouds:
         encoder()
-        clouds, t = timed(lambda: encoder().encode_doc_clouds([subset.corpus[d] for d in emb.doc_ids]), device)
+        storage_path = cloud_path.with_suffix('.flat.tmp') if mmap_doc_clouds else None
+        clouds, t = timed(lambda: encoder().encode_doc_clouds(
+            [subset.corpus[d] for d in emb.doc_ids], storage_path=storage_path), device)
         torch.save({"flat": clouds.flat, "lengths": clouds.lengths, "encode_doc_clouds_s": t}, cloud_path)
+        if mmap_doc_clouds:
+            del clouds
+            storage_path.unlink()
+            d = torch.load(cloud_path, mmap=True)
+            clouds = DocCloud(d['flat'], d['lengths'])
         emb.doc_clouds, emb.encode_doc_clouds_s = clouds, t
     return emb
 

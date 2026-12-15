@@ -191,7 +191,11 @@ def retrieve_reference(sim: str, queries: QueryCloud, docs: Tensor | DocCloud,
                        k: int = 1000) -> tuple[Tensor, Tensor]:
     """Same output as ``retrieve`` from the literal float64 formulas and a full sort."""
     if sim == "ed-cloud":
-        scores = reference_scores(queries.clouds(), docs.clouds())
+        # The literal reference converts document clouds to FP64. Bound that
+        # temporary allocation instead of doubling the entire corpus in RAM.
+        clouds, query_clouds = docs.clouds(), queries.clouds()
+        scores = torch.cat([reference_scores(query_clouds, clouds[start:start + 64])
+                            for start in range(0, len(clouds), 64)], dim=1)
     elif sim == "ed":
         scores = reference_scores(queries.clouds(), docs)
     else:

@@ -47,6 +47,7 @@ parser.add_argument("--k", type=int, default=1000)
 parser.add_argument("--ranks", action="store_true", help="also save the rank of every relevant passage in the whole corpus")
 parser.add_argument("--out-root", default="results", help="folder under the repository root for the output")
 parser.add_argument("--cloud-backend", choices=["torch", "numba"], default="torch")
+parser.add_argument("--mmap-doc-clouds", action="store_true", help="file-backed FP32 document-cloud cache for limited host RAM")
 args = parser.parse_args()
 if args.cloud_backend != "torch":
     if args.sim != ["ed-cloud"] or not args.device.startswith("cuda"):
@@ -70,7 +71,8 @@ if args.subset == "full":
         qrels = {q: qrels[q] for q in emb.query_ids}
 else:
     subset = load_subset(args.subset)
-    emb = embed_subset(subset, args.model, args.device, args.max_seq_len, doc_clouds=cloud_docs)
+    emb = embed_subset(subset, args.model, args.device, args.max_seq_len, doc_clouds=cloud_docs,
+                       mmap_doc_clouds=args.mmap_doc_clouds)
     qrels = subset.qrels
 
 if args.ranks:
@@ -102,7 +104,7 @@ for sim in args.sim:
         "max_seq_len": args.max_seq_len, "metrics": metrics,
         "seconds": {"encode_queries": emb.encode_queries_s, "encode_docs": emb.encode_docs_s,
                     "prepare": timings["prepare_s"], "score_and_topk": timings["score_s"], "metrics": metrics_s},
-        "env": env_info(), "cloud_backend": args.cloud_backend,
+        "env": env_info(), "cloud_backend": args.cloud_backend, "mmap_doc_clouds": args.mmap_doc_clouds,
     }
     if sim == "ed-cloud":  # the documents' token vectors, and the time to encode them
         result["doc_tokens"] = int(emb.doc_clouds.lengths.sum())

@@ -117,18 +117,45 @@ into equally large retrieval gains.
 Figure: `results/fused/exploratory/fused_exploratory_results.png`.
 Visible-result summaries and the six-run confirmation samples are committed under
 `results/fused/exploratory/`. Full microbenchmark repeats and raw traces remain in
-Colab; browser policy blocked automated archive download. The runtime archive is
-`/content/fused_all_experiment_results.zip` and still needs manual export.
+Colab; browser policy blocked automated archive download. The old runtime subsequently disconnected; raw archive availability is unconfirmed.
+The saved notebook output and committed visible-result summaries preserve the reported observations.
+
+## Trained checkpoint continuation (December 15)
+
+The primary seed checkpoint `edcloud-lr2e-05-s100` was obtained from the private
+GitHub release `edcloud-models-s100`. Its archive SHA-256 matches the release
+digest, and the model hash matches between the local checkout and Colab.
+On a fresh T4 session (same software/dtype settings above), full FP64 reference
+checks over **all 50 queries and every document** passed on tiny and small.
+CPU and fused GPU top-10 lists agree on 50/50 queries in each sample.
+NDCG@10 is identical across CPU, fused GPU and literal FP64 reference: 0.98674
+on tiny and 0.96547 on small. The maximum fused score errors are 4.00e-6 and
+4.47e-6, respectively. GPU-encoded embeddings are shared by all scorer paths;
+this study does not compare CPU-vs-GPU encoding.
+
+Paired measurements use three warmups and six repetitions per backend, alternating
+AB/BA, token limit 128, FP32 scoring / FP64 self terms, 128-query batches, a 4 GB
+chunk budget, k=100 / 1000 and 128 fused threads. Encoding and metrics are excluded.
+Tiny medians are 77.18 / 75.36 ms (PyTorch / fused), with overlapping distributions.
+Small medians are 752.11 / 712.84 ms (1.055x); peak PyTorch-allocated memory is
+1,511,663,104 / 1,460,983,808 bytes. These remain **provisional** under the repository's
+rule requiring report50k equivalence before final speed claims.
+Observed summaries and raw paired timing samples are recorded under
+`results/fused/trained_t4_20261215/`.
 
 ## Remaining validation and limitations
 
-The fine-tuned document-cloud checkpoint has been requested from Elton. Final checks
-must use that checkpoint, fixed embeddings and the repository's tiny/small/report50k
-equivalence tool, including FP64 analysis of ranking disagreements, followed by
-paired runtime, memory and NDCG@10 evaluation. Report50k document-cloud embeddings
-may exceed this Colab instance's host RAM, requiring the original GPU machine, more
-host memory or a separately validated streaming strategy. No approximation or lower
-precision is introduced by this extension. No retrieval-quality gain is claimed.
+The larger report50k check is still pending. Its 3,673,948 document tokens require
+11,286,368,256 bytes in FP32, which is unsuitable for ordinary allocation on a
+12.67 GB Colab host shared with the notebook and Python. Optional file-backed
+storage preserves tokenisation, sorting, encoder batches and token values; only
+storage changes. Literal FP64 reference evaluation now converts 64 documents at
+a time, retaining the original formula and stable global ranking. All 43 targeted
+GPU/storage/reference tests pass (25.66 seconds, five expected small-grid warnings),
+including exact equality of ordinary/file-backed encoding and reference ordering
+across a chunk boundary. Large-corpus CPU reference/scoring can take substantial
+time. Full trained report50k quality and paired timing still need completion.
+No approximation or lower precision is introduced. No retrieval-quality gain is claimed.
 
 ## Draft AI-use disclosure for this extension
 

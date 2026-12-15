@@ -123,3 +123,34 @@ boundary swap. These are provisional results, not completion of the trained/repo
 quality gates. The full raw Colab archive still needs manual export; automated browser
 download was blocked. The tested implementation and experiment code are on the
 `soaiba/fused-cloud-distance` GitHub branch; `main` has not been modified.
+
+
+## Trained checkpoint continuation (December 15)
+
+The primary seed checkpoint is now available from the private GitHub release
+`edcloud-models-s100`; its archive and extracted file hashes are recorded in
+`results/fused/validation/model_release.json`. The downloaded archive SHA-256
+matches GitHub's asset digest. Weights remain under ignored `models/`.
+
+```bash
+gh release download edcloud-models-s100 --repo javaapplesauce/energy-distance-GPU-acceleration --pattern edcloud-lr2e-05-s100.tar --dir /tmp/edcloud
+mkdir -p models
+tar -xf /tmp/edcloud/edcloud-lr2e-05-s100.tar -C models
+uv run python scripts/prepare_fused_smoke.py --subsets tiny small report50k
+uv run --group fused python scripts/check_equivalence.py --subset tiny small report50k --sims ed-cloud --cloud-backend numba --model models/edcloud-lr2e-05-s100 --gpu cuda:0 --skip-cpu-encode --mmap-doc-clouds
+uv run --group fused python scripts/benchmark_fused_balanced.py --model models/edcloud-lr2e-05-s100 --subset report50k --mmap-doc-clouds --out results/fused/trained-report50k/balanced.json
+```
+
+The report50k document clouds contain 3,673,948 tokens in the previous run
+(11,286,368,256 bytes of FP32 token vectors). A standard Colab host has about
+12.67 GB total RAM shared with Python and the notebook, so ordinary allocation
+is unsuitable. Optional file-backed storage preserves the original tokenisation,
+length sorting, batch size, dtype and encoder forward calls; only the backing
+storage changes. It needs roughly twice the final cloud-cache size in free disk
+space while saving. The literal CPU FP64 reference now converts at most 64
+documents at once, preserving its formula and stable global ranking.
+
+Run the storage/reference tests before using these options:
+`uv run --group dev --group fused pytest tests/test_fused_cache.py tests/test_energy.py tests/test_fused.py -q`.
+The larger correctness gate and any long CPU checks must finish before timings
+are described as final. No trained-model performance claim is made by this plan.
