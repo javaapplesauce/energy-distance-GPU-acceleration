@@ -84,4 +84,4 @@ Synthetic and public-model measurements are **exploratory**, not final trained-m
 - [Observed experiment summaries and figure](results/fused/exploratory/README.md)
 
 Use `uv sync --group fused --group dev` for the tested CUDA dependency versions.
-Full trained-checkpoint/report50k validation and manual export of the raw Colab traces remain pending.
+The released trained checkpoint passes full tiny/small FP64 checks; [trained results and settings](results/fused/trained_t4_20261215/README.md) include six-run timing samples. Report50k validation and raw-archive export remain pending. Optional `--mmap-doc-clouds` uses file-backed FP32 document storage for limited host RAM.

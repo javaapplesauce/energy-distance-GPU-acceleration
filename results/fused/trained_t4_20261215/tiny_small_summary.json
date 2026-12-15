@@ -1,0 +1,322 @@
+{
+  "status": "provisional: tiny/small trained-model gates passed; report50k gate pending",
+  "provenance": "Transcribed from visible saved Colab Cell 20 output; full raw archive awaits manual export. Paired-order entries reconstructed from recorded raw samples and the AB/BA schedule.",
+  "release": "edcloud-models-s100",
+  "model": "models/edcloud-lr2e-05-s100",
+  "asset_sha256": "94b6be3f981785620d7ceae26852ad9abaca5e2d6de64f4b3d42d028ddb2428c",
+  "model_sha256": "41a0712d72a0e0abd6a274b218fe4d2c6e1469259dd84a3da647195fbf082f06",
+  "env": {
+    "host": "42f3ef4f07be",
+    "torch": "2.10.0+cu128",
+    "cuda_build": "12.8",
+    "driver": "580.82.07",
+    "gpus": [
+      "Tesla T4"
+    ],
+    "cpu_threads": 1,
+    "cuda_visible_devices": null
+  },
+  "config": {
+    "max_seq_len": 128,
+    "dtype": "float32",
+    "self_term_dtype": "float64",
+    "device": "cuda:0",
+    "tf32_allowed": false,
+    "matmul_precision": "highest",
+    "batch_queries": 128,
+    "budget_gb": 4.0,
+    "threads": 128,
+    "warmups_per_backend": 3,
+    "reps_per_backend": 6,
+    "order": "AB,BA repeated 3 times",
+    "encoding_included": false,
+    "mmap_doc_clouds": false,
+    "skip_cpu_encode": true,
+    "reference_queries_per_subset": 50
+  },
+  "backend_versions": {
+    "numba": "0.66.0",
+    "numba-cuda": "0.30.4",
+    "llvmlite": "0.48.0"
+  },
+  "subsets": [
+    {
+      "name": "tiny",
+      "n_queries": 50,
+      "n_docs": 100,
+      "k": 100,
+      "id_file_sha256": "e29242db8566bcb02795145f75a9b2b151281950a49048b1be43cffce032abba",
+      "quality": {
+        "pass": true,
+        "queries": 50,
+        "reference_queries": 50,
+        "reference_documents": 100,
+        "top10_identical_cpu_vs_gpu": 50,
+        "top10_identical_to_reference": {
+          "cpu": 50,
+          "gpu": 50,
+          "gpu-e2e": 50
+        },
+        "top10_real_mismatches": 0,
+        "top10_numerical_ties": 0,
+        "max_abs_score_diff_vs_reference": {
+          "cpu": 4.434754567128607e-06,
+          "gpu": 4.001063382830239e-06,
+          "gpu-e2e": 4.001063382830239e-06
+        },
+        "tie_tolerance": 1.6871635899917692e-05,
+        "max_ndcg_diff_across_paths": 0.0,
+        "metrics_identical_across_cpu_gpu_reference": {
+          "ndcg@1": 1.0,
+          "ndcg@5": 0.98674,
+          "ndcg@10": 0.98674,
+          "recall@10": 1.0
+        },
+        "note": "CPU and GPU score the same GPU-encoded vectors; CPU-vs-GPU encoder equivalence was not tested."
+      },
+      "raw_s": {
+        "torch": [
+          0.08542885899998964,
+          0.08055949599997803,
+          0.08280945399997108,
+          0.07326828999998725,
+          0.0737996520000479,
+          0.07217761399999745
+        ],
+        "numba": [
+          0.08107677599991803,
+          0.08201659300004849,
+          0.07596228099998825,
+          0.07476739200001248,
+          0.07230531800007611,
+          0.06697632500004147
+        ]
+      },
+      "median_s": {
+        "torch": 0.07717957400001296,
+        "numba": 0.07536483650000037
+      },
+      "peak_allocated_bytes": {
+        "torch": [
+          214227456,
+          214227456,
+          214227456,
+          214227456,
+          214227456,
+          214227456
+        ],
+        "numba": [
+          214227456,
+          214227456,
+          214227456,
+          214227456,
+          214227456,
+          214227456
+        ]
+      },
+      "top10_identical_torch_gpu_vs_numba_gpu": 50,
+      "speedup": 1.0240793662441314,
+      "paired_order": [
+        {
+          "round": 0,
+          "backend": "torch",
+          "seconds": 0.08542885899998964
+        },
+        {
+          "round": 0,
+          "backend": "numba",
+          "seconds": 0.08107677599991803
+        },
+        {
+          "round": 1,
+          "backend": "numba",
+          "seconds": 0.08201659300004849
+        },
+        {
+          "round": 1,
+          "backend": "torch",
+          "seconds": 0.08055949599997803
+        },
+        {
+          "round": 2,
+          "backend": "torch",
+          "seconds": 0.08280945399997108
+        },
+        {
+          "round": 2,
+          "backend": "numba",
+          "seconds": 0.07596228099998825
+        },
+        {
+          "round": 3,
+          "backend": "numba",
+          "seconds": 0.07476739200001248
+        },
+        {
+          "round": 3,
+          "backend": "torch",
+          "seconds": 0.07326828999998725
+        },
+        {
+          "round": 4,
+          "backend": "torch",
+          "seconds": 0.0737996520000479
+        },
+        {
+          "round": 4,
+          "backend": "numba",
+          "seconds": 0.07230531800007611
+        },
+        {
+          "round": 5,
+          "backend": "numba",
+          "seconds": 0.06697632500004147
+        },
+        {
+          "round": 5,
+          "backend": "torch",
+          "seconds": 0.07217761399999745
+        }
+      ]
+    },
+    {
+      "name": "small",
+      "n_queries": 50,
+      "n_docs": 1000,
+      "k": 1000,
+      "id_file_sha256": "b7991ef8a0c84134e710ef0c2a7ba91a799e3aa61f80ee6b3a53b82d81846603",
+      "quality": {
+        "pass": true,
+        "queries": 50,
+        "reference_queries": 50,
+        "reference_documents": 1000,
+        "top10_identical_cpu_vs_gpu": 50,
+        "top10_identical_to_reference": {
+          "cpu": 50,
+          "gpu": 50,
+          "gpu-e2e": 50
+        },
+        "top10_real_mismatches": 0,
+        "top10_numerical_ties": 0,
+        "max_abs_score_diff_vs_reference": {
+          "cpu": 5.756770285358925e-06,
+          "gpu": 4.466049963625096e-06,
+          "gpu-e2e": 4.466049963625096e-06
+        },
+        "tie_tolerance": 2.0445640497968043e-05,
+        "max_ndcg_diff_across_paths": 0.0,
+        "metrics_identical_across_cpu_gpu_reference": {
+          "ndcg@1": 1.0,
+          "ndcg@5": 0.96178,
+          "ndcg@10": 0.96547,
+          "recall@10": 0.97
+        },
+        "note": "CPU and GPU score the same GPU-encoded vectors; CPU-vs-GPU encoder equivalence was not tested."
+      },
+      "raw_s": {
+        "torch": [
+          0.7539853239999275,
+          0.753764363000073,
+          0.7459094810000124,
+          0.7240984890000846,
+          0.7546011480000061,
+          0.7504597849999755
+        ],
+        "numba": [
+          0.7073153410000259,
+          0.727965577999953,
+          0.7038276179999912,
+          0.7266773469999634,
+          0.7183596290000196,
+          0.6948073510000086
+        ]
+      },
+      "median_s": {
+        "torch": 0.7521120740000242,
+        "numba": 0.7128374850000228
+      },
+      "peak_allocated_bytes": {
+        "torch": [
+          1511663104,
+          1511663104,
+          1511663104,
+          1511663104,
+          1511663104,
+          1511663104
+        ],
+        "numba": [
+          1460983808,
+          1460983808,
+          1460983808,
+          1460983808,
+          1460983808,
+          1460983808
+        ]
+      },
+      "top10_identical_torch_gpu_vs_numba_gpu": 50,
+      "speedup": 1.0550961331670152,
+      "paired_order": [
+        {
+          "round": 0,
+          "backend": "torch",
+          "seconds": 0.7539853239999275
+        },
+        {
+          "round": 0,
+          "backend": "numba",
+          "seconds": 0.7073153410000259
+        },
+        {
+          "round": 1,
+          "backend": "numba",
+          "seconds": 0.727965577999953
+        },
+        {
+          "round": 1,
+          "backend": "torch",
+          "seconds": 0.753764363000073
+        },
+        {
+          "round": 2,
+          "backend": "torch",
+          "seconds": 0.7459094810000124
+        },
+        {
+          "round": 2,
+          "backend": "numba",
+          "seconds": 0.7038276179999912
+        },
+        {
+          "round": 3,
+          "backend": "numba",
+          "seconds": 0.7266773469999634
+        },
+        {
+          "round": 3,
+          "backend": "torch",
+          "seconds": 0.7240984890000846
+        },
+        {
+          "round": 4,
+          "backend": "torch",
+          "seconds": 0.7546011480000061
+        },
+        {
+          "round": 4,
+          "backend": "numba",
+          "seconds": 0.7183596290000196
+        },
+        {
+          "round": 5,
+          "backend": "numba",
+          "seconds": 0.6948073510000086
+        },
+        {
+          "round": 5,
+          "backend": "torch",
+          "seconds": 0.7504597849999755
+        }
+      ]
+    }
+  ]
+}

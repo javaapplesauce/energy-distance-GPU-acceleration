@@ -26,7 +26,7 @@ def selected_documents(path, wanted):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--subsets", nargs="+", choices=["tiny", "small"], default=["tiny", "small"])
+    parser.add_argument("--subsets", nargs="+", choices=["tiny", "small", "report50k"], default=["tiny", "small"])
     args = parser.parse_args()
     samples = {name: json.loads((SUBSET_IDS / f"{name}.ids.json").read_text()) for name in args.subsets}
     wanted = {did for ids in samples.values() for did in ids["doc_ids"]}

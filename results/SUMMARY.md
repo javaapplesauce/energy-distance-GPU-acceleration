@@ -721,3 +721,14 @@ Alternating-order public base-model small retrieval has medians 758.84 / 722.93 
 (PyTorch / fused), with identical top-10 results on 50/50 queries and NDCG@10 0.67276
 for both. These are not a replication of the fine-tuned model's results. Raw traces
 remain in Colab awaiting manual export; the committed files identify their provenance.
+
+### Trained checkpoint continuation (December 15)
+
+The primary released checkpoint passes the full literal FP64 reference on all 50
+queries and documents in tiny/small: 50/50 top-10 matches each, zero genuine
+mismatches, NDCG@10 0.98674 / 0.96547 across CPU and fused GPU. Shared GPU encoding
+is used to isolate scoring. A six-run alternating-order confirmation on a T4
+records small medians 752.11 / 712.84 ms (PyTorch / fused); report50k remains pending,
+so timing claims are provisional. File-backed FP32 cloud storage and bounded
+FP64 reference memory pass targeted tests (43 passed on the fresh T4).
+[Evidence, settings and remaining work](fused/trained_t4_20261215/README.md).

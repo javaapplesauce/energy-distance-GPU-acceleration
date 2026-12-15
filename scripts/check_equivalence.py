@@ -21,6 +21,7 @@ parser.add_argument("--ref-queries", type=int, default=None,
 parser.add_argument("--skip-cpu-encode", action="store_true",
                     help="encode on the GPU only and score those vectors on both devices")
 parser.add_argument("--cloud-backend", choices=["torch", "numba"], default="torch")
+parser.add_argument("--mmap-doc-clouds", action="store_true", help="file-backed FP32 document-cloud cache for limited host RAM")
 args = parser.parse_args()
 if args.cloud_backend == "numba" and (args.sims != ["ed-cloud"] or not args.gpu.startswith("cuda")):
     parser.error("numba requires --sims ed-cloud and a CUDA --gpu")
@@ -54,9 +55,10 @@ failed = False
 for name in args.subset:
     subset = load_subset(name)
     doc_clouds = "ed-cloud" in args.sims
-    gpu_emb = embed_subset(subset, args.model, args.gpu, args.max_seq_len, doc_clouds=doc_clouds)
+    gpu_emb = embed_subset(subset, args.model, args.gpu, args.max_seq_len, doc_clouds=doc_clouds,
+                           mmap_doc_clouds=args.mmap_doc_clouds)
     cpu_emb = gpu_emb if args.skip_cpu_encode else embed_subset(subset, args.model, "cpu", args.max_seq_len,
-                                                                doc_clouds=doc_clouds)
+                                                                doc_clouds=doc_clouds, mmap_doc_clouds=args.mmap_doc_clouds)
     n_q, n_docs = len(cpu_emb.query_ids), len(cpu_emb.doc_ids)
 
     n_ref = args.ref_queries or (n_q if n_q * n_docs <= 2_000_000 else 20)
@@ -70,7 +72,8 @@ for name in args.subset:
                   "query_tokens": float((cpu_emb.queries.flat - gpu_emb.queries.flat).abs().max()),
                   "doc_tokens": float((cpu_emb.doc_clouds.flat - gpu_emb.doc_clouds.flat).abs().max())
                   if doc_clouds else None},
-              "cloud_backend": args.cloud_backend, "sims": {}}
+              "cloud_backend": args.cloud_backend, "max_seq_len": args.max_seq_len,
+              "mmap_doc_clouds": args.mmap_doc_clouds, "skip_cpu_encode": args.skip_cpu_encode, "sims": {}}
     print(f"\n## {name}: {n_q:,} queries x {n_docs:,} documents, model {args.model}")
     print(f"CPU-encoded vs GPU-encoded vectors differ by at most "
           f"{report['embedding_max_abs_diff_cpu_vs_gpu']['docs']:.2e} (docs), "

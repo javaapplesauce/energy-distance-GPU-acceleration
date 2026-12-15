@@ -1,0 +1,15 @@
+{
+  "repository": "javaapplesauce/energy-distance-GPU-acceleration",
+  "release": "edcloud-models-s100",
+  "asset": "edcloud-lr2e-05-s100.tar",
+  "asset_sha256": "94b6be3f981785620d7ceae26852ad9abaca5e2d6de64f4b3d42d028ddb2428c",
+  "files_sha256": {
+    "config.json": "38cf24b71ac3cb08d799f137d86a5a52b7b3a2be90c63625e8e36ec179e50284",
+    "model.safetensors": "41a0712d72a0e0abd6a274b218fe4d2c6e1469259dd84a3da647195fbf082f06",
+    "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+    "tokenizer.json": "79ea220416a57ca8acdf069d71875d5d2ddadef66021aeb6c120a7c546c04344",
+    "tokenizer_config.json": "a3c9410f27554c6e26af779fd147e536c6c5f9e5cb0e6b8f38ddaa25e1b0f6af",
+    "train_log.json": "c74c052913ae8829d72aa260fb2d15365633b53de5f5aa8afdccd14bb20d8468",
+    "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+  }
+}
