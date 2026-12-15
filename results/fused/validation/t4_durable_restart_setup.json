@@ -1,7 +1,7 @@
 {
-  "status": "GPU setup validated; full study blocked pending independent persistent Drive probe verification",
+  "status": "GPU setup validated; independent Drive backup verified and study launched (see report50k_durable_launch.json)",
   "notebook_url": "https://colab.research.google.com/drive/1gMCTxsq0od-gj2HS7Rq4WykeqA4i9hoU",
-  "backup_folder_url": "https://drive.google.com/drive/folders/10tZR-dobnQvAljELWdeurqe4nUD0ks2u",
+  "backup_folder_url": "https://drive.google.com/drive/u/0/folders/1AuheJcbq_6tSBuALhu3EFplRlj9s8SUA",
   "gpu": "Tesla T4",
   "torch": "2.10.0+cu128",
   "cuda": "12.8",

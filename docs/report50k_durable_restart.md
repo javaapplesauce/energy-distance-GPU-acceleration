@@ -3,7 +3,7 @@
 Run notebook: https://colab.research.google.com/drive/1gMCTxsq0od-gj2HS7Rq4WykeqA4i9hoU
 
 Persistent results folder:
-https://drive.google.com/drive/folders/10tZR-dobnQvAljELWdeurqe4nUD0ks2u
+https://drive.google.com/drive/u/0/folders/1AuheJcbq_6tSBuALhu3EFplRlj9s8SUA
 
 The earlier runtime was replaced and its raw ZIP disappeared. This restart
 writes verified snapshots outside the disposable runtime after every completed
@@ -72,6 +72,19 @@ The fresh T4 ran 46 tests successfully in 34.19 seconds (five expected small-gri
 occupancy warnings). Three local persistence/orchestration tests also pass,
 including corruption rejection, restoring deleted local outputs, blocking timing
 after a failed gate and skipping completed phases on resume. The uploaded core
-source hashes match the local implementation. Full report50k has not started: it
-remains blocked until the independent Drive probe succeeds. See
+source hashes match the local implementation. See
 `results/fused/validation/t4_durable_restart_setup.json`.
+
+## Verified launch on December 15
+
+The independent Google Drive web preview matched probe nonce
+`1eec8ca16f1a4c3db336ecbe201fcd97`; verification was recorded at
+2026-12-15 23:32:09 UTC. The source ZIP and setup test log were also visible
+in Drive. The mounted personal Drive account differs from the school account
+used by the Drive connector, so verification used the Drive website.
+
+The synchronous study is running. Drive already contains completed unit-test
+and data-preparation snapshots and a `tiny_small_equivalence-started` snapshot.
+The latest receipt was opened independently in Drive and its archive was visible.
+This verifies persistent experiment outputs, not completion of report50k or any
+new accuracy/speed claim. See `results/fused/validation/report50k_durable_launch.json`.
