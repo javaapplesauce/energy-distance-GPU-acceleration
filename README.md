@@ -88,3 +88,5 @@ Synthetic and public-model measurements are **exploratory**, not final trained-m
 
 Use `uv sync --group fused --group dev` for the tested CUDA dependency versions.
 The released trained checkpoint passes full tiny/small FP64 checks; [trained results and settings](results/fused/trained_t4_20261215/README.md) include six-run timing samples. Report50k validation and raw-archive export remain pending. Optional `--mmap-doc-clouds` uses file-backed FP32 document storage for limited host RAM.
+
+For the restart, use the [persistent report50k workflow](docs/report50k_durable_restart.md). Completed phases are snapshotted to verified Google Drive storage; paired timing samples are checkpointed outside measured intervals.

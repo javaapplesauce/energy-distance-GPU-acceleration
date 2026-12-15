@@ -53,3 +53,38 @@ def test_document_reference_across_chunk_boundary():
     actual_s, actual_i = retrieve_reference("ed-cloud", qc, dc, k=len(docs))
     assert torch.equal(actual_i, expected_i)
     assert torch.equal(actual_s, expected_s)
+
+
+def test_embed_uses_raw_cloud_cache_without_full_tensor_serialisation(tmp_path, monkeypatch):
+    import edgpu.encode as encoding
+    import pytest
+
+    monkeypatch.setattr(encoding, 'CACHE', tmp_path)
+    encoder = Encoder.__new__(Encoder)
+    encoder.device, encoder.max_seq_len = torch.device('cpu'), 128
+    encoder.tokenizer, encoder.model = Tokenizer(), Model()
+    encoder.encode_queries = lambda texts: QueryCloud(torch.ones(1, 4), torch.ones(1, dtype=torch.long))
+    monkeypatch.setattr(encoding, 'Encoder', lambda *args: encoder)
+    texts = {'a': '2 3', 'b': '9', 'c': '1 4 5'}
+    subset = SimpleNamespace(name='fixed', queries={'q': '2'}, corpus=texts)
+    folder = tmp_path / 'emb'
+    folder.mkdir()
+    torch.save({'query_ids': ['q'], 'doc_ids': list(texts), 'flat': torch.ones(1, 4),
+                'lengths': torch.ones(1, dtype=torch.long), 'docs': torch.zeros(3, 4),
+                'encode_queries_s': 0., 'encode_docs_s': 0.}, folder / 'fake__fixed__cpu__L128.pt')
+    expected = encoder.encode_doc_clouds(list(texts.values()))
+    actual = encoding.embed_subset(subset, 'fake', 'cpu', doc_clouds=True, mmap_doc_clouds=True)
+    assert torch.equal(actual.doc_clouds.flat, expected.flat)
+    metadata = next(folder.glob('*.mmap.pt'))
+    saved = torch.load(metadata)
+    assert 'flat' not in saved
+    assert saved['flat_shape'] == list(expected.flat.shape)
+    backing = metadata.with_name(saved['flat_file'])
+    assert backing.stat().st_size == expected.flat.numel() * 4
+    assert not list(folder.glob('*.tmp'))
+    monkeypatch.setattr(encoding, 'Encoder', lambda *args: pytest.fail('cached vectors must not be re-encoded'))
+    restored = encoding.embed_subset(subset, 'fake', 'cpu', doc_clouds=True, mmap_doc_clouds=True)
+    assert torch.equal(restored.doc_clouds.flat, expected.flat)
+    backing.write_bytes(b'bad')
+    with pytest.raises(ValueError, match='unexpected size'):
+        encoding.embed_subset(subset, 'fake', 'cpu', doc_clouds=True, mmap_doc_clouds=True)

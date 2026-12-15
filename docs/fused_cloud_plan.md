@@ -146,11 +146,13 @@ The report50k document clouds contain 3,673,948 tokens in the previous run
 12.67 GB total RAM shared with Python and the notebook, so ordinary allocation
 is unsuitable. Optional file-backed storage preserves the original tokenisation,
 length sorting, batch size, dtype and encoder forward calls; only the backing
-storage changes. It needs roughly twice the final cloud-cache size in free disk
-space while saving. The literal CPU FP64 reference now converts at most 64
+storage changes. The durable restart retains one raw FP32 backing file with small metadata,
+avoiding a second full-corpus serialisation. The literal CPU FP64 reference now converts at most 64
 documents at once, preserving its formula and stable global ranking.
 
 Run the storage/reference tests before using these options:
 `uv run --group dev --group fused pytest tests/test_fused_cache.py tests/test_energy.py tests/test_fused.py -q`.
 The larger correctness gate and any long CPU checks must finish before timings
 are described as final. No trained-model performance claim is made by this plan.
+
+See [the durable restart workflow](report50k_durable_restart.md) before repeating the large run. The restarted study is blocked until a probe is verified independently in Google Drive.

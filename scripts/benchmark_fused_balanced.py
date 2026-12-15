@@ -28,6 +28,7 @@ def main():
     parser.add_argument('--batch-queries',type=int,default=128)
     parser.add_argument('--budget-gb',type=float,default=4.)
     parser.add_argument('--mmap-doc-clouds',action='store_true')
+    parser.add_argument('--checkpoint-root',type=Path,help='persistent progress JSON, written outside timed intervals')
     args = parser.parse_args()
     if args.warmup < 0 or args.reps < 2 or args.reps % 2:
         parser.error('use nonnegative warmups and an even number of repetitions >= 2')
@@ -49,6 +50,13 @@ def main():
                 batch_queries=args.batch_queries,budget_gb=args.budget_gb,
                 warmups_per_backend=args.warmup,reps_per_backend=args.reps,
                 order=f'AB,BA repeated {args.reps//2} times',subsets=[])
+    from fused_persistence import atomic_json
+    result['status'] = 'running'
+    def checkpoint():
+        atomic_json(args.out, result)
+        if args.checkpoint_root is not None:
+            atomic_json(args.checkpoint_root / 'balanced_progress.json', result)
+    checkpoint()
     for name in args.subset:
         subset=load_subset(name)
         emb=embed_subset(subset,args.model,args.device,128,doc_clouds=True,
@@ -74,6 +82,8 @@ def main():
                 times[backend].append(elapsed)
                 peaks[backend].append(torch.cuda.max_memory_allocated())
                 pairs.append(dict(round=rep,backend=backend,seconds=elapsed))
+                result['active_subset'] = dict(name=name,raw_s=times,peak_allocated_bytes=peaks,paired_order=pairs)
+                checkpoint()  # clock has stopped and GPU has synchronized
         agreement=int((outputs['torch'][1][:,:10]==outputs['numba'][1][:,:10]).all(1).sum())
         row=dict(name=name,n_queries=len(emb.queries),n_docs=len(emb.doc_clouds),
                  k=min(1000,len(emb.doc_clouds)),
@@ -84,10 +94,10 @@ def main():
         # Exact identity is informative; FP32 near-ties need the separate FP64
         # equivalence check rather than being silently discarded or called errors.
         result['subsets'].append(row)
-        args.out.parent.mkdir(parents=True,exist_ok=True)
-        args.out.write_text(json.dumps(result,indent=2)+'\n')
-    args.out.parent.mkdir(parents=True,exist_ok=True)
-    args.out.write_text(json.dumps(result,indent=2)+'\n')
+        result.pop('active_subset',None)
+        checkpoint()
+    result['status'] = 'complete'
+    checkpoint()
     print(json.dumps(result,indent=2),flush=True)
 
 
