@@ -27,3 +27,24 @@ FP32 storage without changing encoder batches or scoring arithmetic. This needs
 about 22.6 GB temporary disk space and avoids allocating an 11.3 GB anonymous
 RAM tensor on a 12.67 GB Colab host. The literal FP64 oracle is chunked over
 documents to avoid expanding the entire corpus to FP64 in memory.
+
+## Runtime recovery status (December 15, about 5:35 PM ET)
+
+The Colab browser had a save conflict ("file was updated remotely or in another
+tab") and was stuck reconnecting. It ultimately connected to an empty new
+runtime with only `sample_data`, about 0.12 GB disk use, and no earlier active
+session listed. The old raw ZIP and embedding cache are no longer available
+from that runtime. No report50k result was recovered; neither completion nor
+a correctness pass can be claimed. Restart that study before using its timings.
+
+The current notebook including full visible trained tiny/small metrics, paired
+timing samples and test outputs was successfully saved as a new Drive copy:
+[Energy Distance - Saved Results Backup - Dec 15](https://colab.research.google.com/drive/1PDppdpsAL23jeYkXvJ8VJ0WwNv_lOKNW).
+The copy showed **All changes saved**. It preserves notebook outputs, not the
+runtime filesystem or the raw ZIP. The committed small-sample summaries and
+local downloaded trained weights also remain intact.
+
+For the next long run, use an actively executing notebook cell instead of
+leaving only detached subprocesses, and preserve each finished phase outside
+temporary runtime storage immediately. The cause of runtime replacement was
+not established; the notebook save conflict alone does not establish it.
