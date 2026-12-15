@@ -8,6 +8,7 @@ from torch import Tensor
 from transformers import AutoModel, AutoTokenizer
 
 from .data import CACHE, Subset, load_corpus, load_qrels, load_queries, query_set
+from .energy import pooled
 from .timing import timed
 
 
@@ -25,7 +26,7 @@ class QueryCloud:
     def clouds(self) -> list[Tensor]:
         return list(torch.split(self.flat, self.lengths.tolist()))
 
-    def select(self, idx: Tensor) -> "QueryCloud":
+    def select(self, idx: Tensor) -> QueryCloud:
         clouds = self.clouds()
         return QueryCloud(torch.cat([clouds[i] for i in idx.tolist()]), self.lengths[idx])
 
@@ -38,9 +39,6 @@ class QueryCloud:
         x = self.flat.new_zeros(len(idx), longest, self.flat.shape[1])
         x[mask] = self.flat[rows]
         return x, mask
-
-
-DocCloud = QueryCloud
 
 
 class Encoder:
@@ -56,8 +54,7 @@ class Encoder:
     def _forward(self, texts: list[str]) -> tuple[Tensor, Tensor]:
         batch = self.tokenizer(texts, padding=True, truncation=True, max_length=self.max_seq_len,
                                return_tensors="pt").to(self.device)
-        hidden = self.model(**batch).last_hidden_state
-        return hidden, batch["attention_mask"].bool()
+        return self.model(**batch).last_hidden_state, batch["attention_mask"].bool()
 
     @torch.inference_mode()
     def encode_queries(self, texts: list[str], batch_size: int = 128) -> QueryCloud:
@@ -74,18 +71,14 @@ class Encoder:
         out = None
         for i in range(0, len(order), batch_size):
             idx = order[i : i + batch_size]
-            hidden, mask = self._forward([texts[j] for j in idx])
-            w = mask.to(hidden.dtype)
-            vecs = ((hidden * w[:, :, None]).sum(1) / w.sum(1, keepdim=True).clamp_min(1)).float().cpu()
+            vecs = pooled(*self._forward([texts[j] for j in idx])).float().cpu()
             if out is None:
                 out = torch.empty(len(texts), vecs.shape[1])
             out[idx] = vecs
         return out
 
-
     @torch.inference_mode()
-    def encode_doc_clouds(self, texts: list[str], batch_size: int = 128,
-                          storage_path: Path | None = None) -> DocCloud:
+    def encode_doc_clouds(self, texts: list[str], batch_size: int = 128, storage_path: Path | None = None) -> QueryCloud:
         ids = self.tokenizer(texts, truncation=True, max_length=self.max_seq_len)["input_ids"]
         lengths = torch.tensor([len(i) for i in ids])
         offsets = torch.cumsum(lengths, 0) - lengths
@@ -93,8 +86,7 @@ class Encoder:
         if storage_path is None:
             flat = torch.empty(shape)
         else:
-            flat = torch.from_file(str(storage_path), shared=True, size=shape[0] * shape[1],
-                                   dtype=torch.float32).view(shape)
+            flat = torch.from_file(str(storage_path), True, shape[0] * shape[1], dtype=torch.float32).view(shape)
         order = torch.argsort(lengths, descending=True, stable=True)
         for i in range(0, len(order), batch_size):
             idx = order[i : i + batch_size]
@@ -105,7 +97,7 @@ class Encoder:
             hidden = self.model(input_ids=input_ids.to(self.device),
                                 attention_mask=mask.long().to(self.device)).last_hidden_state
             flat[(offsets[idx][:, None] + pos[None, :])[mask]] = hidden[mask.to(self.device)].float().cpu()
-        return DocCloud(flat, lengths)
+        return QueryCloud(flat, lengths)
 
 
 @dataclass
@@ -116,7 +108,7 @@ class Embedded:
     docs: Tensor
     encode_queries_s: float
     encode_docs_s: float | None
-    doc_clouds: DocCloud | None = None
+    doc_clouds: QueryCloud | None = None
     encode_doc_clouds_s: float | None = None
 
 
@@ -130,47 +122,50 @@ def _cache_tag(model: str) -> str:
 
 
 def embed_subset(subset: Subset, model: str, device: str | torch.device, max_seq_len: int = 128,
-                 use_cache: bool = True, doc_clouds: bool = False,
-                 mmap_doc_clouds: bool = False) -> Embedded:
+                 use_cache: bool = True, doc_clouds: bool = False, mmap_doc_clouds: bool = False) -> Embedded:
     device = torch.device(device)
     path = CACHE / "emb" / f"{_cache_tag(model)}__{subset.name}__{str(device).replace(':', '')}__L{max_seq_len}.pt"
     cloud_path = path.with_name(f"{path.stem}__docclouds.pt")
-    query_ids, doc_ids = list(subset.queries), list(subset.corpus)
-    encoders = []
+    mapped_path = cloud_path.with_suffix(".mmap.pt")
+    have = use_cache and path.exists()
+    have_clouds = use_cache and (cloud_path.exists() or mmap_doc_clouds and mapped_path.exists())
 
-    def encoder() -> Encoder:
-        if not encoders:
-            encoders.append(Encoder(model, device, max_seq_len))
-            encoders[0].encode_queries(["warm up"])
-        return encoders[0]
-
-    if use_cache and path.exists():
+    if not have or doc_clouds and not have_clouds:
+        encoder = Encoder(model, device, max_seq_len)
+        encoder.encode_queries(["warm up"])  # keeps CUDA start-up out of the timings
+    if have:
         d = torch.load(path)
         emb = Embedded(d["query_ids"], d["doc_ids"], QueryCloud(d["flat"], d["lengths"]), d["docs"],
                        d["encode_queries_s"], d["encode_docs_s"])
     else:
-        encoder()
-        queries, t_q = timed(lambda: encoder().encode_queries([subset.queries[q] for q in query_ids]), device)
-        docs, t_d = timed(lambda: encoder().encode_docs([subset.corpus[d] for d in doc_ids]), device)
+        query_ids, doc_ids = list(subset.queries), list(subset.corpus)
+        queries, t_q = timed(lambda: encoder.encode_queries([subset.queries[q] for q in query_ids]), device)
+        docs, t_d = timed(lambda: encoder.encode_docs([subset.corpus[d] for d in doc_ids]), device)
         path.parent.mkdir(parents=True, exist_ok=True)
         torch.save({"query_ids": query_ids, "doc_ids": doc_ids, "flat": queries.flat, "lengths": queries.lengths,
                     "docs": docs, "encode_queries_s": t_q, "encode_docs_s": t_d}, path)
         emb = Embedded(query_ids, doc_ids, queries, docs, t_q, t_d)
 
-    if doc_clouds and use_cache and cloud_path.exists():
+    if not doc_clouds:
+        return emb
+    if use_cache and mmap_doc_clouds and mapped_path.exists():
+        d = torch.load(mapped_path)
+        shape = d["flat_shape"]
+        flat = torch.from_file(str(mapped_path.with_name(d["flat_file"])), False, shape[0] * shape[1],
+                               dtype=torch.float32).view(shape)
+        emb.doc_clouds, emb.encode_doc_clouds_s = QueryCloud(flat, d["lengths"]), d["encode_doc_clouds_s"]
+    elif have_clouds:
         d = torch.load(cloud_path, mmap=mmap_doc_clouds)
-        emb.doc_clouds, emb.encode_doc_clouds_s = DocCloud(d["flat"], d["lengths"]), d["encode_doc_clouds_s"]
-    elif doc_clouds:
-        encoder()
-        storage_path = cloud_path.with_suffix('.flat.tmp') if mmap_doc_clouds else None
-        clouds, t = timed(lambda: encoder().encode_doc_clouds(
-            [subset.corpus[d] for d in emb.doc_ids], storage_path=storage_path), device)
-        torch.save({"flat": clouds.flat, "lengths": clouds.lengths, "encode_doc_clouds_s": t}, cloud_path)
+        emb.doc_clouds, emb.encode_doc_clouds_s = QueryCloud(d["flat"], d["lengths"]), d["encode_doc_clouds_s"]
+    else:
+        backing = cloud_path.with_suffix(".mmap.bin") if mmap_doc_clouds else None
+        clouds, t = timed(lambda: encoder.encode_doc_clouds([subset.corpus[d] for d in emb.doc_ids], storage_path=backing),
+                          device)
         if mmap_doc_clouds:
-            del clouds
-            storage_path.unlink()
-            d = torch.load(cloud_path, mmap=True)
-            clouds = DocCloud(d['flat'], d['lengths'])
+            torch.save({"flat_file": backing.name, "flat_shape": list(clouds.flat.shape), "lengths": clouds.lengths,
+                        "encode_doc_clouds_s": t}, mapped_path)
+        else:
+            torch.save({"flat": clouds.flat, "lengths": clouds.lengths, "encode_doc_clouds_s": t}, cloud_path)
         emb.doc_clouds, emb.encode_doc_clouds_s = clouds, t
     return emb
 
@@ -181,8 +176,6 @@ def embed_queries(model: str, queries: str, device: str | torch.device | None = 
     if path.exists():
         d = torch.load(path)
         return d["query_ids"], QueryCloud(d["flat"], d["lengths"])
-    if device is None:
-        raise FileNotFoundError(f"{path.name} is not cached; pass a device to encode it")
     if queries.endswith("-test"):
         dataset = queries.removesuffix("-test")
         query_ids, text = sorted(load_qrels("test", dataset)), load_queries(dataset)
@@ -190,17 +183,15 @@ def embed_queries(model: str, queries: str, device: str | torch.device | None = 
         query_ids, text = query_set(queries)[0], load_queries()
     cloud = Encoder(model, device, max_seq_len).encode_queries([text[q] for q in query_ids])
     path.parent.mkdir(parents=True, exist_ok=True)
-    torch.save({"query_ids": query_ids, "flat": cloud.flat, "lengths": cloud.lengths}, path.with_suffix(".tmp"))
-    path.with_suffix(".tmp").rename(path)
+    torch.save({"query_ids": query_ids, "flat": cloud.flat, "lengths": cloud.lengths}, path)
     return query_ids, cloud
 
 
-def embed_full_corpus(model: str, device: str | torch.device, max_seq_len: int = 128,
-                      part_size: int = 250_000, dataset: str = "hotpotqa", queries: str = "test") -> Embedded:
+def embed_full_corpus(model: str, device: str | torch.device, max_seq_len: int = 128, dataset: str = "hotpotqa",
+                      queries: str = "test", part_size: int = 250_000) -> Embedded:
     corpus, queries_text = load_corpus(dataset), load_queries(dataset)
     query_ids = sorted(load_qrels("test", dataset)) if queries == "test" else query_set(queries)[0]
-    name = "full" if dataset == "hotpotqa" else dataset
-    part_dir = CACHE / "emb" / f"{_cache_tag(model)}__{name}__L{max_seq_len}"
+    part_dir = CACHE / "emb" / f"{_cache_tag(model)}__{'full' if dataset == 'hotpotqa' else dataset}__L{max_seq_len}"
     part_dir.mkdir(parents=True, exist_ok=True)
 
     encoder = Encoder(model, device, max_seq_len)
