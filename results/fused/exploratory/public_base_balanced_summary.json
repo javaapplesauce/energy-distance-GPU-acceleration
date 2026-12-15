@@ -1,0 +1,115 @@
+{
+  "source": "Transcribed from visible Colab confirmation output; raw archive remains in Colab pending manual export",
+  "status": "EXPLORATORY public base-model; trained/report50k gates pending",
+  "gpu": "Tesla T4",
+  "torch": "2.10.0+cu128",
+  "cuda": "12.8",
+  "driver": "580.82.07",
+  "dtype": "float32",
+  "self_dtype": "float64",
+  "max_seq_len": 128,
+  "model": "distilbert-base-uncased",
+  "batch_queries": 128,
+  "budget_gb": 4.0,
+  "warmups_per_backend": 3,
+  "reps_per_backend": 6,
+  "order": "AB,BA repeated 3 times",
+  "subsets": [
+    {
+      "name": "tiny",
+      "n_queries": 50,
+      "n_docs": 100,
+      "k": 100,
+      "raw_s": {
+        "torch": [
+          0.08319547900009638,
+          0.07512080800006515,
+          0.07448726200027522,
+          0.07180289400002948,
+          0.07357309700000769,
+          0.07171097500031465
+        ],
+        "numba": [
+          0.07930427699966458,
+          0.07032101999993756,
+          0.08244718800006012,
+          0.07188098799997533,
+          0.06981046600003538,
+          0.06682003600008102
+        ]
+      },
+      "median_s": {
+        "torch": 0.07403017950014146,
+        "numba": 0.07110100399995645
+      },
+      "peak_allocated_bytes": {
+        "torch": [
+          214227456,
+          214227456,
+          214227456,
+          214227456,
+          214227456,
+          214227456
+        ],
+        "numba": [
+          214227456,
+          214227456,
+          214227456,
+          214227456,
+          214227456,
+          214227456
+        ]
+      },
+      "id_file_sha256": "e29242db8566bcb02795145f75a9b2b151281950a49048b1be43cffce032abba",
+      "top10_identical_queries": 50
+    },
+    {
+      "name": "small",
+      "n_queries": 50,
+      "n_docs": 1000,
+      "k": 1000,
+      "raw_s": {
+        "torch": [
+          0.7613286780001545,
+          0.7662591429998429,
+          0.7550534379997771,
+          0.7563414859996556,
+          0.7561621830000149,
+          0.9446684260001348
+        ],
+        "numba": [
+          0.712644464999812,
+          0.7268370550000327,
+          0.7060126020001007,
+          0.7280901000003723,
+          0.7231369950000044,
+          0.7227264169996488
+        ]
+      },
+      "median_s": {
+        "torch": 0.758835081999905,
+        "numba": 0.7229317059998266
+      },
+      "peak_allocated_bytes": {
+        "torch": [
+          1511663104,
+          1511663104,
+          1511663104,
+          1511663104,
+          1511663104,
+          1511663104
+        ],
+        "numba": [
+          1460983808,
+          1460983808,
+          1460983808,
+          1460983808,
+          1460983808,
+          1460983808
+        ]
+      },
+      "id_file_sha256": "b7991ef8a0c84134e710ef0c2a7ba91a799e3aa61f80ee6b3a53b82d81846603",
+      "top10_identical_queries": 50
+    }
+  ]
+}

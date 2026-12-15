@@ -707,3 +707,17 @@ uv run python scripts/by_query_length.py --subset report50k --name edcloud-vs-ed
 
 Other seeds, the 512-token limit and loss scale 20 use `--seed 43`, `--max-seq-len 512` (for
 training and evaluation) and `--scale 20`.
+
+## 10. Exploratory fused document-cloud scorer (Soaiba, December 14, 2026)
+
+A separate optional Numba backend fuses post-GEMM distance conversion and both masked
+means; the existing FP32 matmul, FP64 self terms and top-k remain. All 40 targeted
+kernel/retrieval tests passed on a Colab T4. Synthetic and public base-DistilBERT
+experiments are exploratory: trained-checkpoint/report50k validation is still pending.
+
+For settings, observed summaries, limitations and the figure:
+long synthetic full cross term improves 1.35x, while small isolated operations slow down.
+Alternating-order public base-model small retrieval has medians 758.84 / 722.93 ms
+(PyTorch / fused), with identical top-10 results on 50/50 queries and NDCG@10 0.67276
+for both. These are not a replication of the fine-tuned model's results. Raw traces
+remain in Colab awaiting manual export; the committed files identify their provenance.
