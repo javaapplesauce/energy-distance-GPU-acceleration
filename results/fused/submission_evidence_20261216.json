@@ -1,0 +1,29 @@
+{
+  "updated": "2026-12-16",
+  "scope": "extension evidence available for submission",
+  "report50k_quality": {
+    "queries": 7405,
+    "documents": 50000,
+    "model": "models/edcloud-lr2e-05-s100",
+    "all_15_aggregate_metrics_match": true,
+    "ndcg10": {
+      "torch": 0.82076,
+      "numba": 0.82076
+    },
+    "recall10": 0.85618,
+    "recall100": 0.95165,
+    "per_query_ndcg10_exact_matches": 7405,
+    "per_query_ndcg10_max_abs_diff": 0.0,
+    "is_numerical_equivalence_proof": false,
+    "protocol": "one quality evaluation per backend, not repeated timing"
+  },
+  "unfinished": {
+    "cpu_fp64_equivalence": "incomplete, no pass or numerical failure established",
+    "balanced_report50k_timing": "not completed; blocked by correctness gate",
+    "last_heartbeat_utc": "2026-12-16T10:40:59.400Z",
+    "last_elapsed_s": 8167,
+    "subsequent_colab_status": "disconnected; GPU reconnection refused due to usage limits"
+  },
+  "source_archive_sha256": "666769146cacefb0f9637c32a23ab7800350c6de680747eb223c972d1a04b25c",
+  "timing_claims": "tiny/small and synthetic observations only, preliminary; no qualified report50k speedup"
+}

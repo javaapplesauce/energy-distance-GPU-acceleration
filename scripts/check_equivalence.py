@@ -28,6 +28,7 @@ from edgpu.encode import QueryCloud, embed_subset, model_name
 from edgpu.metrics import evaluate
 from edgpu.retrieve import retrieve, retrieve_reference, to_run
 from edgpu.timing import device_name, env_info
+from edgpu.validation import embedding_max_abs_diff
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--subset", nargs="+", required=True)
@@ -39,7 +40,15 @@ parser.add_argument("--ref-queries", type=int, default=None,
                     help="queries checked against the float64 reference (default: all, or 20 for large subsets)")
 parser.add_argument("--skip-cpu-encode", action="store_true",
                     help="encode on the GPU only and score those vectors on both devices")
+parser.add_argument("--cloud-backend", choices=["torch", "numba"], default="torch")
+parser.add_argument("--mmap-doc-clouds", action="store_true", help="file-backed FP32 document-cloud cache for limited host RAM")
 args = parser.parse_args()
+if args.cloud_backend == "numba" and (args.sims != ["ed-cloud"] or not args.gpu.startswith("cuda")):
+    parser.error("numba requires --sims ed-cloud and a CUDA --gpu")
+
+def backend_for(sim, device):
+    return args.cloud_backend if sim == "ed-cloud" and str(device).startswith("cuda") else "torch"
+
 
 NDCG = ("ndcg@1", "ndcg@5", "ndcg@10")
 
@@ -69,9 +78,10 @@ failed = False
 for name in args.subset:
     subset = load_subset(name)
     doc_clouds = "ed-cloud" in args.sims
-    gpu_emb = embed_subset(subset, args.model, args.gpu, args.max_seq_len, doc_clouds=doc_clouds)
+    gpu_emb = embed_subset(subset, args.model, args.gpu, args.max_seq_len, doc_clouds=doc_clouds,
+                           mmap_doc_clouds=args.mmap_doc_clouds)
     cpu_emb = gpu_emb if args.skip_cpu_encode else embed_subset(subset, args.model, "cpu", args.max_seq_len,
-                                                                doc_clouds=doc_clouds)
+                                                                doc_clouds=doc_clouds, mmap_doc_clouds=args.mmap_doc_clouds)
     n_q, n_docs = len(cpu_emb.query_ids), len(cpu_emb.doc_ids)
 
     n_ref = args.ref_queries or (n_q if n_q * n_docs <= 2_000_000 else 20)
@@ -81,11 +91,12 @@ for name in args.subset:
     report = {"subset": name, "model": args.model, "n_queries": n_q, "n_docs": n_docs,
               "cpu": device_name("cpu"), "gpu": device_name(args.gpu), "env": env_info(),
               "embedding_max_abs_diff_cpu_vs_gpu": {
-                  "docs": float((cpu_emb.docs - gpu_emb.docs).abs().max()),
-                  "query_tokens": float((cpu_emb.queries.flat - gpu_emb.queries.flat).abs().max()),
-                  "doc_tokens": float((cpu_emb.doc_clouds.flat - gpu_emb.doc_clouds.flat).abs().max())
+                  "docs": embedding_max_abs_diff(cpu_emb.docs, gpu_emb.docs),
+                  "query_tokens": embedding_max_abs_diff(cpu_emb.queries.flat, gpu_emb.queries.flat),
+                  "doc_tokens": embedding_max_abs_diff(cpu_emb.doc_clouds.flat, gpu_emb.doc_clouds.flat)
                   if doc_clouds else None},
-              "sims": {}}
+              "cloud_backend": args.cloud_backend, "max_seq_len": args.max_seq_len,
+              "mmap_doc_clouds": args.mmap_doc_clouds, "skip_cpu_encode": args.skip_cpu_encode, "sims": {}}
     print(f"\n## {name}: {n_q:,} queries x {n_docs:,} documents, model {args.model}")
     print(f"CPU-encoded vs GPU-encoded vectors differ by at most "
           f"{report['embedding_max_abs_diff_cpu_vs_gpu']['docs']:.2e} (docs), "
@@ -100,11 +111,11 @@ for name in args.subset:
 
         # Full score tables on the reference queries, compared with the float64 answer key.
         ref_table = dense(*retrieve_reference(sim, cpu_emb.queries.select(ref_idx), docs_of(cpu_emb), k=n_docs))
-        checks = {p: compare(ref_table, dense(*retrieve(sim, emb.queries.select(ref_idx), docs_of(emb), n_docs, dev)))
+        checks = {p: compare(ref_table, dense(*retrieve(sim, emb.queries.select(ref_idx), docs_of(emb), n_docs, dev, cloud_backend=backend_for(sim, dev))))
                   for p, (emb, dev) in paths.items()}
 
         # Metrics and top-10 lists over all queries.
-        tops = {p: retrieve(sim, emb.queries, docs_of(emb), k, dev) for p, (emb, dev) in paths.items()}
+        tops = {p: retrieve(sim, emb.queries, docs_of(emb), k, dev, cloud_backend=backend_for(sim, dev)) for p, (emb, dev) in paths.items()}
         metrics = {p: evaluate(subset.qrels, to_run(*tops[p], emb.query_ids, emb.doc_ids))
                    for p, (emb, dev) in paths.items()}
         if len(ref_idx) == n_q:
@@ -153,7 +164,7 @@ for name in args.subset:
                      f"mismatches; largest NDCG difference between paths {a['max_ndcg_diff_across_paths']:.5f}.")
     print("\n" + "\n".join(notes))
 
-    out = ROOT / "results" / "equivalence" / f"{name}__{model_name(args.model)}.json"
+    out = ROOT / "results" / ("equivalence" if args.cloud_backend == "torch" else "fused/equivalence") / f"{name}__{model_name(args.model)}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2))
     print(f"\nwritten to {out.relative_to(ROOT)}")

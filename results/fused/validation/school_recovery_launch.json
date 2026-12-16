@@ -1,0 +1,33 @@
+{
+  "status": "resumed; unfinished report50k CPU/FP64 correctness gate before timing",
+  "account": "sn3093@columbia.edu",
+  "notebook_url": "https://colab.research.google.com/drive/1H_LRjFpoVvmyqNrjNpv2toBqZzfnN9ZQ?authuser=1",
+  "backup_folder_url": "https://drive.google.com/drive/folders/10tZR-dobnQvAljELWdeurqe4nUD0ks2u",
+  "restored_checkpoint_sha256": "666769146cacefb0f9637c32a23ab7800350c6de680747eb223c972d1a04b25c",
+  "recovery_tests": {
+    "passed": 49,
+    "warnings": 5,
+    "seconds": 37.95
+  },
+  "independent_probe_nonce": "802bb3289e404f73940cf4a14d6e4b70",
+  "verified_restored_snapshot": {
+    "archive": "school-recovery-restored-0b22e58e876549a1b82367640751b269.zip",
+    "sha256": "183be650b1c6cc1583c7184d925bc98b839435f13d4139f059068b974a7a27d8",
+    "bytes": 137544
+  },
+  "post_restart_archives_observed": [
+    "started-cd83e1c3cbce4460b49d288c51e83be9.zip",
+    "prepare_data-started-286231e9eef847e5982578580a0b385c.zip"
+  ],
+  "verification": "Independent connected Columbia Google Drive reads; matching Colab output; synchronous Cell 3 executing",
+  "hard_deadline_utc": null,
+  "credit_balance_verified": false,
+  "accuracy_claim": "Full gate and paired timing remain pending",
+  "chat_cutoff_removed": {
+    "worker_pid": 11739,
+    "same_worker_continued": true,
+    "snapshot": "chat-deadline-removed-87ed242c1ade4d1caf4ab213dd35b9bc.zip",
+    "sha256": "6fd503c9add96810b09fac4bea192869f214493e0548d3f8c2a8bf2a0f85482e",
+    "reason": "User clarified five-hour window limits chat usage, not Colab execution"
+  }
+}

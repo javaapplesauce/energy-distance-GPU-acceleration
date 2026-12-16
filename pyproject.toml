@@ -24,6 +24,7 @@ analysis = [
     "threadpoolctl>=3.8.0",
 ]
 dev = ["pytest"]
+fused = ["numba-cuda==0.30.4", "cuda-core==1.0.0", "numba==0.66.0", "numpy<2.5"]
 tracking = ["wandb>=0.31.2"]
 
 [build-system]

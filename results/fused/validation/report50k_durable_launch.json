@@ -1,0 +1,24 @@
+{
+  "status": "running; completed unit tests and data preparation; tiny/small equivalence started",
+  "notebook_url": "https://colab.research.google.com/drive/1gMCTxsq0od-gj2HS7Rq4WykeqA4i9hoU",
+  "backup_folder_url": "https://drive.google.com/drive/u/0/folders/1AuheJcbq_6tSBuALhu3EFplRlj9s8SUA",
+  "backup_verification": {
+    "probe_nonce": "1eec8ca16f1a4c3db336ecbe201fcd97",
+    "verified_utc": "2026-12-15T23:32:09.202502+00:00",
+    "method": "Independent Google Drive web file preview matched Colab nonce; source ZIP and setup log also visible",
+    "connector_account_note": "Mounted personal Drive differs from school Drive connector; verified using matching personal Drive browser account"
+  },
+  "observed_latest_snapshot_receipt": {
+    "archive": "tiny_small_equivalence-started-ecfae5c1329e4c60a95e90722426849f.zip",
+    "sha256": "72b9363c8805b93610ca38995346f43268e39f2c66a9a13340f2249c83582e88",
+    "label": "tiny_small_equivalence-started",
+    "output_relative": "results/fused/report50k_durable_20261215",
+    "bytes": 3914
+  },
+  "receipt_provenance": "latest.json opened directly in Google Drive web preview; matching archive and completed-phase archives visible in folder",
+  "completed_phase_archives_observed": [
+    "unit_tests-finished-028a2273a2044eb58a11fe9c544cef45.zip",
+    "prepare_data-finished-a75ae175f4a945e79e346f866e299514.zip"
+  ],
+  "accuracy_claim": "No new report50k quality or performance result yet"
+}

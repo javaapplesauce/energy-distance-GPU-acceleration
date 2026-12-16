@@ -8,6 +8,7 @@ For the "ed-cloud" similarity documents are kept as clouds too (``encode_doc_clo
 from __future__ import annotations
 
 from dataclasses import dataclass
+import os
 from pathlib import Path
 
 import torch
@@ -100,7 +101,8 @@ class Encoder:
 
 
     @torch.inference_mode()
-    def encode_doc_clouds(self, texts: list[str], batch_size: int = 128) -> DocCloud:
+    def encode_doc_clouds(self, texts: list[str], batch_size: int = 128,
+                          storage_path: Path | None = None) -> DocCloud:
         """Every token vector of every document, in input order: about 2.4 GB per million tokens.
 
         Documents are tokenised first, so the result is allocated once and batches group
@@ -110,7 +112,14 @@ class Encoder:
         ids = self.tokenizer(texts, truncation=True, max_length=self.max_seq_len)["input_ids"]
         lengths = torch.tensor([len(i) for i in ids])
         offsets = torch.cumsum(lengths, 0) - lengths
-        flat = torch.empty(int(lengths.sum()), self.model.config.hidden_size)
+        shape = (int(lengths.sum()), self.model.config.hidden_size)
+        if storage_path is None:
+            flat = torch.empty(shape)
+        else:
+            # File-backed FP32 storage preserves the same batches and token values
+            # while allowing the OS to evict pages on memory-limited machines.
+            flat = torch.from_file(str(storage_path), shared=True, size=shape[0] * shape[1],
+                                   dtype=torch.float32).view(shape)
         order = torch.argsort(lengths, descending=True, stable=True)
         for i in range(0, len(order), batch_size):
             idx = order[i : i + batch_size]
@@ -149,15 +158,34 @@ def _cache_tag(model: str) -> str:
     return f"{model_name(model)}-{int(weights.stat().st_mtime)}" if weights.exists() else model_name(model)
 
 
+def _load_mapped_cloud(path: Path) -> tuple[DocCloud, float]:
+    """Load small metadata and map raw FP32 storage without deserialising the corpus."""
+    data = torch.load(path)
+    if Path(data['flat_file']).name != data['flat_file']:
+        raise ValueError('mapped cloud backing file must be in the cache directory')
+    shape = tuple(data['flat_shape'])
+    backing = path.with_name(data['flat_file'])
+    count = shape[0] * shape[1]
+    if backing.stat().st_size != count * 4:
+        raise ValueError('mapped cloud backing file has an unexpected size')
+    flat = torch.from_file(str(backing), shared=False, size=count, dtype=torch.float32).view(shape)
+    return DocCloud(flat, data['lengths']), data['encode_doc_clouds_s']
+
+
 def embed_subset(subset: Subset, model: str, device: str | torch.device, max_seq_len: int = 128,
-                 use_cache: bool = True, doc_clouds: bool = False) -> Embedded:
+                 use_cache: bool = True, doc_clouds: bool = False,
+                 mmap_doc_clouds: bool = False) -> Embedded:
     """Encode a subset's queries and documents on ``device``, caching the result on disk.
 
     ``doc_clouds`` also returns every document's token vectors, cached in a file of their own.
+    ``mmap_doc_clouds`` keeps that FP32 cache file-backed, including during encoding;
+    it changes storage only. Raw token storage is retained with small metadata,
+    avoiding a second full-corpus serialisation and allocation.
     """
     device = torch.device(device)
     path = CACHE / "emb" / f"{_cache_tag(model)}__{subset.name}__{str(device).replace(':', '')}__L{max_seq_len}.pt"
     cloud_path = path.with_name(f"{path.stem}__docclouds.pt")
+    mapped_path = cloud_path.with_suffix('.mmap.pt')
     query_ids, doc_ids = list(subset.queries), list(subset.corpus)
     encoders = []
 
@@ -180,13 +208,27 @@ def embed_subset(subset: Subset, model: str, device: str | torch.device, max_seq
                     "docs": docs, "encode_queries_s": t_q, "encode_docs_s": t_d}, path)
         emb = Embedded(query_ids, doc_ids, queries, docs, t_q, t_d)
 
-    if doc_clouds and use_cache and cloud_path.exists():
-        d = torch.load(cloud_path)
+    if doc_clouds and mmap_doc_clouds and use_cache and mapped_path.exists():
+        emb.doc_clouds, emb.encode_doc_clouds_s = _load_mapped_cloud(mapped_path)
+    elif doc_clouds and use_cache and cloud_path.exists():
+        d = torch.load(cloud_path, mmap=mmap_doc_clouds)
         emb.doc_clouds, emb.encode_doc_clouds_s = DocCloud(d["flat"], d["lengths"]), d["encode_doc_clouds_s"]
     elif doc_clouds:
         encoder()
-        clouds, t = timed(lambda: encoder().encode_doc_clouds([subset.corpus[d] for d in emb.doc_ids]), device)
-        torch.save({"flat": clouds.flat, "lengths": clouds.lengths, "encode_doc_clouds_s": t}, cloud_path)
+        storage_path = cloud_path.with_suffix('.mmap.bin.tmp') if mmap_doc_clouds else None
+        clouds, t = timed(lambda: encoder().encode_doc_clouds(
+            [subset.corpus[d] for d in emb.doc_ids], storage_path=storage_path), device)
+        if mmap_doc_clouds:
+            backing = cloud_path.with_suffix('.mmap.bin')
+            with storage_path.open('rb') as handle:
+                os.fsync(handle.fileno())
+            storage_path.replace(backing)
+            pending = mapped_path.with_suffix('.pt.tmp')
+            torch.save({'flat_file': backing.name, 'flat_shape': list(clouds.flat.shape),
+                        'lengths': clouds.lengths, 'encode_doc_clouds_s': t}, pending)
+            pending.replace(mapped_path)
+        else:
+            torch.save({"flat": clouds.flat, "lengths": clouds.lengths, "encode_doc_clouds_s": t}, cloud_path)
         emb.doc_clouds, emb.encode_doc_clouds_s = clouds, t
     return emb
 

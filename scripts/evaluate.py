@@ -46,7 +46,14 @@ parser.add_argument("--max-seq-len", type=int, default=128)
 parser.add_argument("--k", type=int, default=1000)
 parser.add_argument("--ranks", action="store_true", help="also save the rank of every relevant passage in the whole corpus")
 parser.add_argument("--out-root", default="results", help="folder under the repository root for the output")
+parser.add_argument("--cloud-backend", choices=["torch", "numba"], default="torch")
+parser.add_argument("--mmap-doc-clouds", action="store_true", help="file-backed FP32 document-cloud cache for limited host RAM")
 args = parser.parse_args()
+if args.cloud_backend != "torch":
+    if args.sim != ["ed-cloud"] or not args.device.startswith("cuda"):
+        parser.error("numba requires --sim ed-cloud and a CUDA device")
+    if args.out_root == "results":
+        args.out_root = "results/fused/evaluation"
 if args.dataset != "hotpotqa" and args.subset != "full":
     parser.error("named samples exist only for hotpotqa")
 if args.queries != "test" and (args.dataset != "hotpotqa" or args.subset != "full"):
@@ -64,7 +71,8 @@ if args.subset == "full":
         qrels = {q: qrels[q] for q in emb.query_ids}
 else:
     subset = load_subset(args.subset)
-    emb = embed_subset(subset, args.model, args.device, args.max_seq_len, doc_clouds=cloud_docs)
+    emb = embed_subset(subset, args.model, args.device, args.max_seq_len, doc_clouds=cloud_docs,
+                       mmap_doc_clouds=args.mmap_doc_clouds)
     qrels = subset.qrels
 
 if args.ranks:
@@ -86,7 +94,7 @@ for sim in args.sim:
             {q: dict(zip(ids, ranks[r].tolist())) for r, (q, ids) in enumerate(zip(emb.query_ids, gold_ids))}))
     else:
         docs = emb.doc_clouds if sim == "ed-cloud" else emb.docs
-        scores, idx = retrieve(sim, emb.queries, docs, args.k, args.device, timings=timings)
+        scores, idx = retrieve(sim, emb.queries, docs, args.k, args.device, timings=timings, cloud_backend=args.cloud_backend)
     run = to_run(scores, idx, emb.query_ids, emb.doc_ids)
     metrics, metrics_s = timed(lambda: evaluate(qrels, run))
 
@@ -96,7 +104,7 @@ for sim in args.sim:
         "max_seq_len": args.max_seq_len, "metrics": metrics,
         "seconds": {"encode_queries": emb.encode_queries_s, "encode_docs": emb.encode_docs_s,
                     "prepare": timings["prepare_s"], "score_and_topk": timings["score_s"], "metrics": metrics_s},
-        "env": env_info(),
+        "env": env_info(), "cloud_backend": args.cloud_backend, "mmap_doc_clouds": args.mmap_doc_clouds,
     }
     if sim == "ed-cloud":  # the documents' token vectors, and the time to encode them
         result["doc_tokens"] = int(emb.doc_clouds.lengths.sum())

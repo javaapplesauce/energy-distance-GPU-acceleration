@@ -131,13 +131,20 @@ def energy_scores(x: Tensor, mask: Tensor, docs: Tensor, docs_sq: Tensor | None 
 
 
 def energy_scores_clouds(x: Tensor, mask: Tensor, y: Tensor, y_mask: Tensor, y_sq: Tensor | None = None,
-                         x_self: Tensor | None = None, y_self: Tensor | None = None) -> Tensor:
+                         x_self: Tensor | None = None, y_self: Tensor | None = None,
+                         *, cloud_backend: str = "torch") -> Tensor:
     """-D^2 between padded query clouds and padded document clouds. Returns [B, C]."""
+    if cloud_backend not in ("torch", "numba"):
+        raise ValueError(f"unknown cloud backend: {cloud_backend}")
     if x_self is None:
         x_self = self_term(x, mask)
     if y_self is None:
         y_self = self_term(y, y_mask)
-    cross = cross_term_clouds(x, mask, y, y_mask, y_sq)
+    if cloud_backend == "numba":
+        from .fused import cross_term_clouds_fused
+        cross = cross_term_clouds_fused(x, mask, y, y_mask, y_sq)
+    else:
+        cross = cross_term_clouds(x, mask, y, y_mask, y_sq)
     return x_self.to(x.dtype)[:, None] + y_self.to(x.dtype)[None, :] - 2 * cross
 
 

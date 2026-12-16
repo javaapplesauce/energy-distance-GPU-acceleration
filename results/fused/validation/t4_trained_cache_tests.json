@@ -1,0 +1,27 @@
+{
+  "hardware": "Tesla T4",
+  "host": "42f3ef4f07be",
+  "torch": "2.10.0+cu128",
+  "cuda": "12.8",
+  "driver": "580.82.07",
+  "cpu_threads": 1,
+  "numba": "0.66.0",
+  "numba_cuda": "0.30.4",
+  "cuda_core": "1.0.0",
+  "numpy": "2.4.6",
+  "command": "python -m pytest tests/test_fused.py tests/test_energy.py tests/test_fused_smoke.py tests/test_fused_cache.py -q",
+  "passed": 43,
+  "warnings": 5,
+  "warnings_reason": "Expected small CUDA grid occupancy warnings",
+  "seconds": 25.66,
+  "source": "Visible saved Colab trained large-cache preparation log (December 15)",
+  "tested_source_sha256": {
+    "src/edgpu/fused.py": "08d150ea20c284392641d7ea0402079a50505ce87b379d9800e44d341df46675",
+    "src/edgpu/retrieve.py": "cbea98dec2306f937c94f377117a17a56d7c3d300088ee88476c3c0b1a8924ab",
+    "tests/test_fused_cache.py": "2175558c181981e2264fc34424c97efefd17d7a7bd636e59b106be08b03ac7ac",
+    "tests/test_fused.py": "223f2f0d03f5c90ae506a271d12c88fa476b33bab8b0864bc17c8a04fe364d38",
+    "pyproject.toml": "b5264b2e524e41273f961d7df231aa681aedb1c644a9b7ae5c30794de6726f61",
+    "uv.lock": "5c096f844fe2578a34a3c32d2b8f11053e8bdcfeb36bfacef58602bc12ed653c"
+  },
+  "note": "Encoder differs from the executed uploaded addon only by an expanded storage-option docstring; scoring code is unchanged."
+}

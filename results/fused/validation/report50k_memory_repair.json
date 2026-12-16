@@ -1,0 +1,31 @@
+{
+  "status": "resumed; tiny/small correctness recheck then report50k CPU/FP64 gate; no new timing claim",
+  "previous_failure": {
+    "phase": "cpu_fp64_equivalence",
+    "returncode": -9,
+    "started_utc": "2026-12-15T23:58:12.508322+00:00",
+    "ended_utc": "2026-12-15T23:59:04.437949+00:00",
+    "log": "empty",
+    "interpretation": "Signal 9; memory pressure suspected, OOM not independently confirmed"
+  },
+  "diagnosed_allocation": "Full 11,286,368,256-byte document-token subtraction even when cpu_emb is gpu_emb",
+  "repair": "Identity shortcut for shared tensor; bounded 4096-row max-difference for distinct embeddings; no encoding/scoring/precision/tolerance changes",
+  "tests": {
+    "passed": 3,
+    "seconds": 5.02,
+    "command": "python -m pytest tests/test_validation.py -q",
+    "provenance": "Observed Colab Cell 6 output"
+  },
+  "source_sha256": {
+    "scripts/check_equivalence.py": "4d0c72416484b5411ba072a056790ea6a562956c386833155f36ef1f4974e525",
+    "src/edgpu/validation.py": "5cfb12ed29d22ef48355e5e9252e4ecf28db8a9f1b1203e4a7f9f51f0ced5619",
+    "tests/test_validation.py": "521309067372e13c4e7ab9b2e682d4dd2ad99e250c1c4aeba8ac68c04147e6a6"
+  },
+  "repair_snapshot": {
+    "archive": "validation-memory-fix-99fd8faca06c44da835b8da95621f807.zip",
+    "sha256": "3102e89757082d2ce91be3447aa85677d83207831424a3736e7e0c2ae478d816",
+    "provenance": "Colab verified persistent snapshot message; archive independently visible in Google Drive"
+  },
+  "backup_folder_url": "https://drive.google.com/drive/u/0/folders/1AuheJcbq_6tSBuALhu3EFplRlj9s8SUA",
+  "resume_provenance": "Cell 7 visibly executing synchronous runner with --resume; outputs saved after each phase; completed quality_torch and quality_numba retained; prior tiny/small pass marked for recheck"
+}

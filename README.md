@@ -73,3 +73,22 @@ uv run --group tracking python scripts/log_to_wandb.py --entity rjl2194-columbia
 | `report50k` | all 7,405 test queries | 50,000 | the report's test subset |
 | `dev20` | 1,089 dev queries | their 2,155 gold passages | model selection during training |
 | `full` | all 7,405 test queries | all 5,233,329 | the whole test set |
+
+### Experimental fused document-cloud scoring
+
+The optional `numba` backend fuses post-matmul distance conversion and masked means;
+PyTorch remains the default. All 40 targeted kernel/retrieval tests passed on a Colab T4.
+Public base-DistilBERT smoke checks preserved top-10 rankings on all 50 tiny/small queries.
+Synthetic and public-model measurements are **exploratory**, not final trained-model speed claims.
+
+- [Implementation and validation plan](docs/fused_cloud_plan.md)
+- [Reproducible Colab notebook](notebooks/Fused_ED_Experiments.ipynb)
+- [Observed experiment summaries and figure](results/fused/exploratory/README.md)
+- [Draft report section](docs/drafts/fused_extension_report.md) and [slide content](docs/drafts/fused_extension_slides.md)
+
+Use `uv sync --group fused --group dev` for the tested CUDA dependency versions.
+The released trained checkpoint passes full tiny/small FP64 checks; [trained results and settings](results/fused/trained_t4_20261215/README.md) include six-run timing samples. On report50k, both GPU backends completed quality evaluation with NDCG@10 **0.82076** and identical per-query NDCG@10 for all 7,405 queries. [Recovered quality files](results/fused/report50k_durable_20261215/quality/) and the [submission evidence summary](results/fused/submission_evidence_20261216.json) are committed.
+
+**Report50k numerical validation is incomplete, and its dependent repeated timing benchmark did not complete.** Colab disconnected during validation and subsequently refused GPU access because of usage limits. Equal quality metrics do not prove equal scores or rankings. Small and synthetic timing findings remain preliminary, and no qualified report50k speedup is claimed. Optional `--mmap-doc-clouds` uses file-backed FP32 document storage for limited host RAM.
+
+For the restart, use the [persistent report50k workflow](docs/report50k_durable_restart.md). Completed phases are snapshotted to verified Google Drive storage; paired timing samples are checkpointed outside measured intervals.

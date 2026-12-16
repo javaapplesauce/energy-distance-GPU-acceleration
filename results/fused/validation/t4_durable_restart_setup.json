@@ -1,0 +1,28 @@
+{
+  "status": "GPU setup validated; independent Drive backup verified and study launched (see report50k_durable_launch.json)",
+  "notebook_url": "https://colab.research.google.com/drive/1gMCTxsq0od-gj2HS7Rq4WykeqA4i9hoU",
+  "backup_folder_url": "https://drive.google.com/drive/u/0/folders/1AuheJcbq_6tSBuALhu3EFplRlj9s8SUA",
+  "gpu": "Tesla T4",
+  "torch": "2.10.0+cu128",
+  "cuda": "12.8",
+  "gpu_tests": {
+    "passed": 46,
+    "warnings": 5,
+    "seconds": 34.19,
+    "command": "python -m pytest tests/test_fused.py tests/test_energy.py tests/test_fused_smoke.py tests/test_fused_cache.py tests/test_fused_persistence.py -q",
+    "provenance": "Observed saved Cell 0 output in the restart notebook; uploaded archive contained the first two persistence tests"
+  },
+  "local_persistence_tests": {
+    "passed": 3,
+    "seconds": 0.05,
+    "includes_additional_orchestrator_test": "failed gate blocks timing; restore skips passed phases"
+  },
+  "uploaded_source_archive_sha256": "1ebf5710c68bf55a9da9845eafd37e27865886c731e70ed9e90175f6ea201835",
+  "tested_core_source_sha256": {
+    "src/edgpu/encode.py": "9f2ff45321c192e3c27db08bfaaaa27d59dfadad6485766524c63eb44dc9d466",
+    "scripts/run_fused_trained_report.py": "18d0112cc0a5ab35d3be8b81366c4351ff8f78cd95f82679b76d4ca10bbccf8c",
+    "scripts/fused_persistence.py": "4398d3e964dc5043c85d9d650fb0598b28878b4da2e0afa236d70138b3c784bb",
+    "scripts/benchmark_fused_balanced.py": "c4555f63243d7cebe062373ccb733cc9d56ea3d8909fd140342992c5b987f258"
+  },
+  "accuracy_claim": "No new report50k quality or performance result yet"
+}
