@@ -16,11 +16,11 @@ Evidence comes from results/SUMMARY.md, benchmark/evaluation JSONs, trained_t4_2
 Recovery notebook on the Columbia account:
 https://colab.research.google.com/drive/1H_LRjFpoVvmyqNrjNpv2toBqZzfnN9ZQ?authuser=1
 
-Recovery setup restored all saved phases, matched every checkpoint source/model hash and passed 49 tests in 37.95 seconds on a T4. School Drive authorization and independent persistence verification are required before the test restarts. The prepared restart cell has a hard deadline of 2026-12-16 08:38 UTC (03:38 Eastern) for the user's five-hour window. No class-credit balance has yet been independently verified.
+Recovery setup restored all saved phases, matched every checkpoint source/model hash and passed 49 tests in 37.95 seconds on a T4. School Drive is authorized. Independent connector reads matched the probe and archive receipt. The synchronous test resumed on the Columbia-account T4 with fresh start/data-preparation snapshots already visible in Drive. The prepared restart cell has a hard deadline of 2026-12-16 08:38 UTC (03:38 Eastern) for the user's five-hour window. No class-credit balance has yet been independently verified.
 
 The personal Drive checkpoint archive was downloaded through Drive's normal Download action and verified locally:
 `cpu_fp64_equivalence-started-f498a4ae64634d5487270ebb3a35da7c.zip`
 SHA-256: `666769146cacefb0f9637c32a23ab7800350c6de680747eb223c972d1a04b25c`.
 Recovery source package SHA-256: `d27b3023a28fbe4403d04171ed8a6c238a2175b40dca391b30c3976272663266`.
 
-The original personal backups remain intact. New school Drive backups are prepared under `MyDrive/HPML_Energy_Distance/report50k_20261215_restart`, but have not been written until that mount is authorized.
+The original personal backups remain intact. New school Drive backups are verified under `MyDrive/HPML_Energy_Distance/report50k_20261215_restart`: https://drive.google.com/drive/folders/10tZR-dobnQvAljELWdeurqe4nUD0ks2u
