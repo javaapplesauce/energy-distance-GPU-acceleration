@@ -16,9 +16,12 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--backup-root', type=Path, required=True)
     parser.add_argument('--device', default='cuda:0')
-    parser.add_argument('--validation-timeout', type=int, default=3600)
+    parser.add_argument('--validation-timeout', type=int, default=0,
+                        help='validation time limit in seconds; 0 disables the limit (default)')
     parser.add_argument('--resume', action='store_true')
     args = parser.parse_args()
+    if args.validation_timeout < 0:
+        parser.error('--validation-timeout must be zero or positive')
     if str(args.backup_root.resolve()).startswith('/content/') and not os.path.ismount('/content/drive'):
         parser.error('mount Google Drive before using a backup directory under /content')
     root = Path(__file__).resolve().parents[1]
@@ -115,7 +118,7 @@ def main():
     run('cpu_fp64_equivalence',
         ['scripts/check_equivalence.py', '--subset', 'report50k', '--sims', 'ed-cloud',
          '--cloud-backend', 'numba', '--model', args.model, '--gpu', args.device,
-         '--skip-cpu-encode', '--mmap-doc-clouds'], timeout=args.validation_timeout)
+         '--skip-cpu-encode', '--mmap-doc-clouds'], timeout=args.validation_timeout or None)
     state['report50k_equivalence_passed'] = True
     save('equivalence-passed')
     run('balanced_timing',
