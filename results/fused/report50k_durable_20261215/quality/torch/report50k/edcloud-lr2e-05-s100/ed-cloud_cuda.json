@@ -1,0 +1,48 @@
+{
+  "dataset": "hotpotqa",
+  "subset": "report50k",
+  "model": "models/edcloud-lr2e-05-s100",
+  "sim": "ed-cloud",
+  "device": "Tesla T4",
+  "n_queries": 7405,
+  "n_docs": 50000,
+  "max_seq_len": 128,
+  "metrics": {
+    "ndcg@1": 0.88116,
+    "recall@1": 0.44058,
+    "map@1": 0.44058,
+    "ndcg@5": 0.80074,
+    "recall@5": 0.80587,
+    "map@5": 0.74379,
+    "ndcg@10": 0.82076,
+    "recall@10": 0.85618,
+    "map@10": 0.75631,
+    "ndcg@100": 0.84577,
+    "recall@100": 0.95165,
+    "map@100": 0.76422,
+    "ndcg@1000": 0.85184,
+    "recall@1000": 0.99061,
+    "map@1000": 0.76459
+  },
+  "seconds": {
+    "encode_queries": 9.305788818999872,
+    "encode_docs": 252.40597557499996,
+    "prepare": 0.6626008729999739,
+    "score_and_topk": 401.73283909400016,
+    "metrics": 3.0040655349998815
+  },
+  "env": {
+    "host": "b7ccb6995c91",
+    "torch": "2.10.0+cu128",
+    "cuda_build": "12.8",
+    "driver": "580.82.07",
+    "gpus": [
+      "Tesla T4"
+    ],
+    "cpu_threads": 1,
+    "cuda_visible_devices": null
+  },
+  "cloud_backend": "torch",
+  "mmap_doc_clouds": true,
+  "doc_tokens": 3673948
+}

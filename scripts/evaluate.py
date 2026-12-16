@@ -11,27 +11,27 @@ from edgpu.retrieve import retrieve, retrieve_with_ranks, to_run
 from edgpu.timing import device_name, env_info, timed
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--dataset", default="hotpotqa", help="BEIR dataset name; others than hotpotqa are scored in full")
-parser.add_argument("--subset", default="full", choices=[*SPECS, "full"], help="HotpotQA sample, or the whole test set")
-parser.add_argument("--queries", default="test", choices=["test", "dev"],
-                    help="dev: HotpotQA's 4,358 held-out dev queries against the full corpus")
+parser.add_argument("--dataset", default="hotpotqa")
+parser.add_argument("--subset", default="full", choices=[*SPECS, "full"])
+parser.add_argument("--queries", default="test", choices=["test", "dev"])
 parser.add_argument("--model", default="distilbert-base-uncased")
 parser.add_argument("--sim", choices=["ed", "cos", "centre", "ed-cloud"], nargs="+", required=True)
-parser.add_argument("--device", default="cuda:1", help="device for encoding and scoring")
+parser.add_argument("--device", default="cuda:1")
 parser.add_argument("--max-seq-len", type=int, default=128)
 parser.add_argument("--k", type=int, default=1000)
-parser.add_argument("--ranks", action="store_true", help="also save the rank of every relevant passage in the whole corpus")
-parser.add_argument("--out-root", default="results", help="folder under the repository root for the output")
+parser.add_argument("--ranks", action="store_true")
+parser.add_argument("--out-root", default="results")
+parser.add_argument("--cloud-backend", choices=["torch", "numba"], default="torch")
+parser.add_argument("--mmap-doc-clouds", action="store_true")
 args = parser.parse_args()
-if args.dataset != "hotpotqa" and args.subset != "full":
-    parser.error("named samples exist only for hotpotqa")
-if args.queries != "test" and (args.dataset != "hotpotqa" or args.subset != "full"):
-    parser.error("--queries dev needs --dataset hotpotqa --subset full")
 cloud_docs = "ed-cloud" in args.sim
-if cloud_docs and args.subset == "full":
-    parser.error("ed-cloud holds every document token vector in memory; use a named sample (--subset report50k)")
-if cloud_docs and args.ranks:
-    parser.error("--ranks is not available for ed-cloud")
+if args.cloud_backend == "numba" and args.sim != ["ed-cloud"]:
+    parser.error("the numba backend scores ed-cloud only")
+if args.subset != "full" and (args.dataset != "hotpotqa" or args.queries != "test") or \
+        args.dataset != "hotpotqa" and args.queries != "test":
+    parser.error("named samples and --queries dev exist only for hotpotqa, and --queries dev needs --subset full")
+if cloud_docs and (args.subset == "full" or args.ranks):
+    parser.error("ed-cloud runs on named samples only, without --ranks")
 
 if args.subset == "full":
     emb = embed_full_corpus(args.model, args.device, args.max_seq_len, dataset=args.dataset, queries=args.queries)
@@ -40,7 +40,8 @@ if args.subset == "full":
         qrels = {q: qrels[q] for q in emb.query_ids}
 else:
     subset = load_subset(args.subset)
-    emb = embed_subset(subset, args.model, args.device, args.max_seq_len, doc_clouds=cloud_docs)
+    emb = embed_subset(subset, args.model, args.device, args.max_seq_len, doc_clouds=cloud_docs,
+                       mmap_doc_clouds=args.mmap_doc_clouds)
     qrels = subset.qrels
 
 if args.ranks:
@@ -62,7 +63,7 @@ for sim in args.sim:
             {q: dict(zip(ids, ranks[r].tolist())) for r, (q, ids) in enumerate(zip(emb.query_ids, gold_ids))}))
     else:
         docs = emb.doc_clouds if sim == "ed-cloud" else emb.docs
-        scores, idx = retrieve(sim, emb.queries, docs, args.k, args.device, timings=timings)
+        scores, idx = retrieve(sim, emb.queries, docs, args.k, args.device, timings=timings, cloud_backend=args.cloud_backend)
     run = to_run(scores, idx, emb.query_ids, emb.doc_ids)
     metrics, metrics_s = timed(lambda: evaluate(qrels, run))
 
@@ -72,7 +73,7 @@ for sim in args.sim:
         "max_seq_len": args.max_seq_len, "metrics": metrics,
         "seconds": {"encode_queries": emb.encode_queries_s, "encode_docs": emb.encode_docs_s,
                     "prepare": timings["prepare_s"], "score_and_topk": timings["score_s"], "metrics": metrics_s},
-        "env": env_info(),
+        "env": env_info(), "cloud_backend": args.cloud_backend, "mmap_doc_clouds": args.mmap_doc_clouds,
     }
     if sim == "ed-cloud":
         result["doc_tokens"] = int(emb.doc_clouds.lengths.sum())
