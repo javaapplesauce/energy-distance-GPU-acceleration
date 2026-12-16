@@ -1,0 +1,111 @@
+{
+  "checked_code_commit": "8f0a5d477cba0f7f419c88ca716bc9301dbe0f8d",
+  "base_main_commit": "986d8ea8f97d4ee824b455e287bf487bc52cd4e8",
+  "scope": "Pre-merge CPU regression and comparison against unchanged main. Subsequent changes update documentation/evidence only.",
+  "environment": {
+    "platform": "macOS ARM64, CPU only",
+    "python": "3.12.4",
+    "torch": "2.10.0",
+    "numpy": "2.4.6",
+    "transformers": "4.57.6",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.10.0",
+    "OMP_NUM_THREADS": 1,
+    "MKL_NUM_THREADS": 1
+  },
+  "suite": {
+    "passed": 141,
+    "failed": 1,
+    "skipped": 7,
+    "seconds": 48.49,
+    "skips": "3 real-CUDA tests and 4 optional spaCy tests",
+    "failure": "tests/test_energy.py::test_retrieve_does_not_depend_on_chunking[ed]",
+    "unchanged_main_control": "same test fails on unchanged origin/main in the same environment",
+    "observed_score_chunk_difference": 1.430511474609375e-05,
+    "test_tolerance": 1e-05,
+    "rankings_equal": true
+  },
+  "default_backend_comparison": {
+    "main": {
+      "centre": {
+        "chunked_indices": "e5d5e645a10fb1fd10e6eb92eec91dc4d7536b7650b81256ac2dc50961f4c49f",
+        "chunked_scores": "c6a1ea4cf9a02a4ff3b726149d67d0a8ad1e5cf476a7cda211886dae686eb85f",
+        "max_chunk_score_difference": 1.2636184692382812e-05,
+        "rankings_match_across_chunks": true,
+        "unchunked_indices": "e5d5e645a10fb1fd10e6eb92eec91dc4d7536b7650b81256ac2dc50961f4c49f",
+        "unchunked_scores": "d6a21b20e50d0d694def6d49aa1b305edbaa18c1626ffc72798686dbb133bd54"
+      },
+      "cos": {
+        "chunked_indices": "5266456316cb3a6f04618b5f527a067c1310173c86a4af2e37a61e0b38061d6e",
+        "chunked_scores": "16f453e5578654f27274150bfc7a782b08ee61b7cf7f249595aeff2b425d355c",
+        "max_chunk_score_difference": 3.5762786865234375e-07,
+        "rankings_match_across_chunks": true,
+        "unchunked_indices": "5266456316cb3a6f04618b5f527a067c1310173c86a4af2e37a61e0b38061d6e",
+        "unchunked_scores": "5f317b9a1d4c98ae20ee8ade9a66c40d918bed9da413cab6bf4aca7eabebcab7"
+      },
+      "ed": {
+        "chunked_indices": "28494c79beb8edf05732810cb43385f52949052040bff8558028c15ce7a5d027",
+        "chunked_scores": "b5157ac27107ca9dda27f6fefb4b916b51126dfe66b4df7738a1d8e3ab649a72",
+        "max_chunk_score_difference": 1.430511474609375e-05,
+        "rankings_match_across_chunks": true,
+        "unchunked_indices": "28494c79beb8edf05732810cb43385f52949052040bff8558028c15ce7a5d027",
+        "unchunked_scores": "645a92495f69a172058506ffc9717f5a33afdc767dde8badcade84eec82b220d"
+      },
+      "ed-cloud": {
+        "chunked_indices": "104080a15456920c7e8eb7f3cda839a1890d11267ffcaf79c72132636b2798db",
+        "chunked_scores": "d06578d1daefb0c67dbb234b8d38b3ccacd67054597ba643d1854d7984ec219d",
+        "max_chunk_score_difference": 1.9073486328125e-06,
+        "rankings_match_across_chunks": true,
+        "unchunked_indices": "104080a15456920c7e8eb7f3cda839a1890d11267ffcaf79c72132636b2798db",
+        "unchunked_scores": "78fda123060b74a92423984f1a3b5ac0152c8e8ca9a4af3ee4d09f9ac79546eb"
+      }
+    },
+    "extension": {
+      "centre": {
+        "chunked_indices": "e5d5e645a10fb1fd10e6eb92eec91dc4d7536b7650b81256ac2dc50961f4c49f",
+        "chunked_scores": "c6a1ea4cf9a02a4ff3b726149d67d0a8ad1e5cf476a7cda211886dae686eb85f",
+        "max_chunk_score_difference": 1.2636184692382812e-05,
+        "rankings_match_across_chunks": true,
+        "unchunked_indices": "e5d5e645a10fb1fd10e6eb92eec91dc4d7536b7650b81256ac2dc50961f4c49f",
+        "unchunked_scores": "d6a21b20e50d0d694def6d49aa1b305edbaa18c1626ffc72798686dbb133bd54"
+      },
+      "cos": {
+        "chunked_indices": "5266456316cb3a6f04618b5f527a067c1310173c86a4af2e37a61e0b38061d6e",
+        "chunked_scores": "16f453e5578654f27274150bfc7a782b08ee61b7cf7f249595aeff2b425d355c",
+        "max_chunk_score_difference": 3.5762786865234375e-07,
+        "rankings_match_across_chunks": true,
+        "unchunked_indices": "5266456316cb3a6f04618b5f527a067c1310173c86a4af2e37a61e0b38061d6e",
+        "unchunked_scores": "5f317b9a1d4c98ae20ee8ade9a66c40d918bed9da413cab6bf4aca7eabebcab7"
+      },
+      "ed": {
+        "chunked_indices": "28494c79beb8edf05732810cb43385f52949052040bff8558028c15ce7a5d027",
+        "chunked_scores": "b5157ac27107ca9dda27f6fefb4b916b51126dfe66b4df7738a1d8e3ab649a72",
+        "max_chunk_score_difference": 1.430511474609375e-05,
+        "rankings_match_across_chunks": true,
+        "unchunked_indices": "28494c79beb8edf05732810cb43385f52949052040bff8558028c15ce7a5d027",
+        "unchunked_scores": "645a92495f69a172058506ffc9717f5a33afdc767dde8badcade84eec82b220d"
+      },
+      "ed-cloud": {
+        "chunked_indices": "104080a15456920c7e8eb7f3cda839a1890d11267ffcaf79c72132636b2798db",
+        "chunked_scores": "d06578d1daefb0c67dbb234b8d38b3ccacd67054597ba643d1854d7984ec219d",
+        "max_chunk_score_difference": 1.9073486328125e-06,
+        "rankings_match_across_chunks": true,
+        "unchunked_indices": "104080a15456920c7e8eb7f3cda839a1890d11267ffcaf79c72132636b2798db",
+        "unchunked_scores": "78fda123060b74a92423984f1a3b5ac0152c8e8ca9a4af3ee4d09f9ac79546eb"
+      }
+    },
+    "result": "All score and ranking hashes identical for default ed/cos/centre/ed-cloud at both query/document chunk settings."
+  },
+  "protected_paths_unchanged": [
+    "data/subsets",
+    "src/edgpu/prior_impl.py",
+    "results/components",
+    "scripts/train.py"
+  ],
+  "limitations": [
+    "No fresh CUDA hardware test in this local check.",
+    "Report50k numerical gate and dependent repeated timing remain incomplete.",
+    "Passing tested comparisons cannot guarantee absence of every regression."
+  ],
+  "lockfile_compatibility": "NumPy changes from 2.5.4 on main to 2.4.6 for Numba compatibility. Analysis regression tests included; optional spaCy tests skipped."
+}
