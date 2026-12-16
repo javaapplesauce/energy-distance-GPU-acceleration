@@ -28,6 +28,7 @@ from edgpu.encode import QueryCloud, embed_subset, model_name
 from edgpu.metrics import evaluate
 from edgpu.retrieve import retrieve, retrieve_reference, to_run
 from edgpu.timing import device_name, env_info
+from edgpu.validation import embedding_max_abs_diff
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--subset", nargs="+", required=True)
@@ -90,9 +91,9 @@ for name in args.subset:
     report = {"subset": name, "model": args.model, "n_queries": n_q, "n_docs": n_docs,
               "cpu": device_name("cpu"), "gpu": device_name(args.gpu), "env": env_info(),
               "embedding_max_abs_diff_cpu_vs_gpu": {
-                  "docs": float((cpu_emb.docs - gpu_emb.docs).abs().max()),
-                  "query_tokens": float((cpu_emb.queries.flat - gpu_emb.queries.flat).abs().max()),
-                  "doc_tokens": float((cpu_emb.doc_clouds.flat - gpu_emb.doc_clouds.flat).abs().max())
+                  "docs": embedding_max_abs_diff(cpu_emb.docs, gpu_emb.docs),
+                  "query_tokens": embedding_max_abs_diff(cpu_emb.queries.flat, gpu_emb.queries.flat),
+                  "doc_tokens": embedding_max_abs_diff(cpu_emb.doc_clouds.flat, gpu_emb.doc_clouds.flat)
                   if doc_clouds else None},
               "cloud_backend": args.cloud_backend, "max_seq_len": args.max_seq_len,
               "mmap_doc_clouds": args.mmap_doc_clouds, "skip_cpu_encode": args.skip_cpu_encode, "sims": {}}

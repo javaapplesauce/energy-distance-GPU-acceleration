@@ -88,3 +88,27 @@ and data-preparation snapshots and a `tiny_small_equivalence-started` snapshot.
 The latest receipt was opened independently in Drive and its archive was visible.
 This verifies persistent experiment outputs, not completion of report50k or any
 new accuracy/speed claim. See `results/fused/validation/report50k_durable_launch.json`.
+
+## December 15 validation repair and resume
+
+Both GPU quality evaluations completed and were backed up, but the CPU/FP64
+phase exited with signal 9 after about 52 seconds and an empty log. This is
+consistent with memory pressure, not proof of an OOM kill. Inspection found
+that the embedding diagnostic allocated a full 11 GB subtraction temporary
+even with shared CPU/GPU embeddings (`--skip-cpu-encode`).
+
+`embedding_max_abs_diff` now returns exact zero for the same tensor object and
+compares distinct tensors in 4,096-row chunks. Scoring, encoding, reference
+math and correctness tolerances are unchanged. Three targeted tests passed
+on the Colab T4 runtime in 5.02 seconds. The original study status was retained
+as `study_status_before_memory_fix.json`, and the source revision is recorded
+in the resumed status. Completed GPU quality results are retained; tiny/small
+equivalence is explicitly rerun with the repaired diagnostic. No timing result
+is accepted before report50k correctness passes.
+
+The Drive folder contains `validation_memory_fix.zip` (the changed checker,
+helper and tests) and a verified `validation-memory-fix-*.zip` result snapshot.
+For a fresh runtime, apply that source patch after extracting the original
+source ZIP, then run the usual resume command. The model/source/settings
+checks still apply. The current synchronous resume runs in notebook Cell 7;
+its progress log is `results/fused/report50k_durable_20261215/resume_runner.log`.
