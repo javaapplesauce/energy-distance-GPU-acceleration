@@ -732,3 +732,23 @@ records small medians 752.11 / 712.84 ms (PyTorch / fused); report50k remains pe
 so timing claims are provisional. File-backed FP32 cloud storage and bounded
 FP64 reference memory pass targeted tests (43 passed on the fresh T4).
 [Evidence, settings and remaining work](fused/trained_t4_20261215/README.md).
+
+### Completed quality and incomplete large-scale validation (December 16)
+
+The optional PyTorch and fused GPU backends both completed report50k quality evaluation
+on the trained seed-42 cloud checkpoint: NDCG@10 **0.82076**, Recall@10 **0.85618** and
+Recall@100 **0.95165**. All 15 reported aggregate metrics and all 7,405 per-query
+NDCG@10 entries match. [Recovered raw quality files](fused/report50k_durable_20261215/quality/)
+and the [evidence summary](fused/submission_evidence_20261216.json) record the result.
+Each backend has one quality pass on a T4, driver 580.82.07, torch 2.10.0+cu128 /
+CUDA 12.8, FP32 scoring/FP64 self terms, 128 tokens, batch 128, 4 GB chunks and k=1000.
+These passes have no repeated warmup/timing protocol, so their times are excluded from
+speedup claims. Equal quality metrics do not establish equal score tables or rankings.
+
+The report50k CPU/GPU/FP64 gate is **incomplete**. After an earlier signal-9 interruption
+and a later one-hour timeout, a restart with no validation deadline reached a saved
+heartbeat of 8,167 seconds. Colab subsequently disconnected and refused GPU access
+because of usage limits. No completed numerical report is available, and the dependent
+balanced repeated benchmark did not complete. Small/synthetic timing remains preliminary,
+with no qualified report50k speedup, throughput or comparative memory result. The
+updated extension report explains the limits.
