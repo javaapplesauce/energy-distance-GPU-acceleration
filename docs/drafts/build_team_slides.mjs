@@ -1,3 +1,4 @@
+import {updateTeam} from './update_completed_results.mjs';
 const repo='https://github.com/javaapplesauce/energy-distance-GPU-acceleration';
 const dashboard='https://forge.coreweave.com/wandb/rjl2194-columbia-university/energy-distance-gpu';
 const setup='Workstation: i9-10920X, CPU 12 threads; RTX 2080 Ti / TITAN V; torch 2.10.0+cu128, CUDA 12.8, driver 535.230.02';
@@ -87,5 +88,6 @@ export async function build({presentation,input}){
   if(kind!=='pending')text(s,'Evidence footer',source,66,614,1150,32,10,(i===14?'#C00000':'#525252'));else text(s,'Pending bracket',source,66,637,1150,14,10,'#C00000');
   s.speakerNotes.text='Sources: '+source+'\nRepository: '+repo+'\nDraft: all crucial caveats and run settings are visible on the slide. Confirm team details and final results before submission.';
  }
+ if(input.end===17) await updateTeam({presentation});
  return {updated:[input.start+1,input.end],slides:presentation.slides.items.length};
 }

@@ -1,6 +1,6 @@
 % Extension section for inclusion in the team's IEEE report.
 % Requires amsmath in the parent document. Add the BibTeX entry below to its .bib file.
-% Bracketed pending values are deliberate draft placeholders.
+% Evidence available as of December 16, 2026. Large-scale validation is incomplete.
 \section{FlashAttention-Inspired Fusion for Energy-Distance Scoring}
 \label{sec:fused-ed}
 
@@ -13,10 +13,10 @@ We apply kernel fusion to distance conversion and averaging while retaining the
 existing GEMM and materialized dot-product matrix.
 
 For query tokens $Q=\{q_i\}_{i=1}^n$ and document tokens $D=\{d_j\}_{j=1}^m$,
-\begin{equation}
- A(Q,D)=\frac{1}{nm}\sum_{i=1}^n\sum_{j=1}^m\|q_i-d_j\|_2,
- \quad S(Q,D)=B(Q)+C(D)-2A(Q,D),
-\end{equation}
+\begin{align}
+ A(Q,D)&=\frac{1}{nm}\sum_{i=1}^n\sum_{j=1}^m\|q_i-d_j\|_2,\\
+ S(Q,D)&=B(Q)+C(D)-2A(Q,D).
+\end{align}
 where $B$ and $C$ are the corresponding within-cloud mean distances. The document
 self term affects ranking and remains in the score. The baseline forms token dot
 products in FP32, converts them to Euclidean distances, and applies masked means.
@@ -38,12 +38,10 @@ CUDA 12.8, Numba 0.66.0 and Numba-CUDA 0.30.4. Scoring is FP32 with FP64 self te
 and TF32 disabled. Retrieval uses 128-query batches, a 4\,GB chunk budget, and
 $k=\min(1000,N_D)$.
 
-Paired timing uses three warmups and six measured runs per backend, alternating
+Completed tiny/small paired timing uses three warmups and six measured runs per backend, alternating
 AB/BA order. Synchronized wall time includes scoring, transfers, self terms and
 top-$k$, and excludes encoding, metrics, compilation and backup writes. Memory
-means peak PyTorch allocation, excluding some driver/JIT allocations. The fresh
-runtime passed 46 targeted tests; a subsequent diagnostic repair passed three
-additional tests. Tiny and small compare every query/document with a literal FP64
+means peak PyTorch allocation, excluding some driver/JIT allocations. The recovered T4 environment passed 49 targeted tests in 37.95 seconds. Tiny and small compare every query/document with a literal FP64
 reference. The report50k gate checks 20 fixed reference queries against all documents
 and compares CPU/GPU top-10 rankings for all 7,405 queries. FP64 rescoring analyzes
 changed rankings. A failure or timeout blocks final timing claims.
@@ -58,27 +56,61 @@ Under the paired protocol above, small median scoring-plus-top-$k$ time is
 $1.055\times$ median ratio. Tiny timing distributions overlap. Small peak allocation
 is 1.512/1.461\,GB. These measurements remain provisional until report50k passes.
 
-\subsection{Final Report50k Results (Pending)}
+The exploratory synthetic study separates the fused stage from the complete cross
+term. For padded $Q=[16,128,768]$ and $D=[128,128,768]$ on the same T4/FP32 setup,
+CUDA-event medians are 6.3829/1.6869\,ms for distance conversion plus means
+($3.78\times$) and 16.5358/12.2524\,ms for the complete cross term ($1.35\times$),
+PyTorch/fused. The protocol uses seed 42, 128 threads, 20 warmups and 100 repetitions,
+with compilation excluded and a fresh GEMM for each full-cross-term iteration.
+Short inputs can be slower. These isolated stage measurements do not establish
+trained-model retrieval speed at report50k scale.
+
+\subsection{Completed Report50k Quality Results}
+Both GPU backends completed one quality evaluation on all 7,405 queries against
+50,000 documents, using shared cached embeddings and the same checkpoint. Table~\ref{tab:fused-report50k}
+reports selected metrics. All 15 recorded aggregate metrics match. The saved
+per-query NDCG@10 files also match for all 7,405 queries, with maximum difference zero.
+The quality-pass setup is T4, driver 580.82.07, PyTorch 2.10.0+cu128, CUDA 12.8,
+FP32 scoring/FP64 self terms, 128 tokens, batch 128, 4\,GB chunks, $k=1000$ and
+file-backed document vectors. Each backend has one quality pass, without a repeated
+warmup/timing protocol. We exclude those single-pass timings from speedup claims.
 \begin{table}[t]
 \centering
-\caption{Report50k results. All pending entries require completed-run evidence.}
+\caption{Completed report50k retrieval quality. Numerical validation and repeated timing remain incomplete.}
 \label{tab:fused-report50k}
 \begin{tabular}{lcc}
 \hline
-Measure & PyTorch/reference & Fused \\
+Measure & PyTorch & Fused \\
 \hline
-NDCG@10 & [PENDING] & [PENDING] \\
-Median latency (s) & [PENDING] & [PENDING] \\
-Throughput (queries/s) & [PENDING] & [PENDING] \\
-Peak allocation (GB) & [PENDING] & [PENDING] \\
+NDCG@10 & 0.82076 & 0.82076 \\
+Recall@10 & 0.85618 & 0.85618 \\
+Recall@100 & 0.95165 & 0.95165 \\
 \hline
 \end{tabular}
 \end{table}
-On report50k, the correctness gate is \textbf{[PENDING]}, with
-\textbf{[PENDING]} real ranking mismatches and \textbf{[PENDING]} numerical ties.
-The median latency ratio is \textbf{[PENDING]}. The evidence therefore
-\textbf{[PENDING: supports / does not support / cannot yet assess]} the hypothesis.
-If validation is incomplete, retain that limitation and omit a final speedup claim.
+Matching relevance metrics do not prove equal score tables or identical document
+rankings. Reordering equally relevant documents can leave NDCG unchanged.
+
+\subsection{Incomplete Experiments}
+The report50k CPU/GPU/FP64 gate did not finish, so we cannot report exact ranking
+agreement, reference score errors, numerical-tie counts or real mismatch counts
+at this scale. The repeated report50k benchmark did not run because the runner
+requires that gate to pass. Consequently, no qualified large-scale median latency,
+speedup, throughput or peak-memory comparison is available.
+
+After a signal-9 interruption and a bounded-memory diagnostic repair, a subsequent
+attempt hit a one-hour supervisor timeout. We removed that limit and resumed from
+verified Drive backups. The last saved heartbeat on December 16 at 05:40 Eastern
+records 8,167 seconds in CPU/FP64 validation. At the next check, Colab had disconnected
+and refused GPU access because of usage limits. No completed validation report was
+available. We classify this experiment as incomplete, without asserting a numerical
+pass or failure.
+
+The evidence supports preserved tiny/small FP64 rankings and matched report50k
+retrieval quality. The observed small-workload latency reduction is about 5.22\%,
+but timing conclusions remain preliminary until the required report50k gate passes.
+Future work should checkpoint reference queries or validation sub-stages, finish
+numerical validation, and then run the balanced three-warmup/six-repetition protocol.
 
 \subsection{Limitations}
 The retained dot matrix limits memory savings, and unchanged GEMM, self terms and
@@ -94,4 +126,4 @@ measurements, with checksum verification and resumable source/config checks.
 % Add to the report's AI-use appendix, adapting for other team work:
 % With AI coding assistance, Soaiba implemented the fused scorer, controlled
 % evaluation, and persistent/bounded-memory support. The team reviews the code
-% and experimental evidence. Full report50k conclusions remain pending.
+% and experimental evidence. Report50k quality is measured; full numerical validation and repeated timing remain incomplete.
