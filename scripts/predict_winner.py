@@ -7,9 +7,10 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from scipy.stats import spearmanr
 from sklearn.linear_model import LogisticRegressionCV
 from sklearn.metrics import balanced_accuracy_score, roc_auc_score
-from sklearn.model_selection import KFold
+from sklearn.model_selection import KFold, StratifiedKFold, cross_val_predict
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -56,6 +57,12 @@ n_tokens = next(iter(features.values()))["n_tokens"].double().numpy()
 texts = load_queries()
 n_words = np.array([len(texts[q].split()) for q in query_ids], dtype=float)
 length = np.stack([np.log(n_tokens), np.log(n_words)], 1)
+baselines = {
+    "length": length,
+    "tokens": length[:, :1],
+    "words": length[:, 1:],
+    "tokens-per-word": length[:, :1] - length[:, 1:],
+}
 
 
 def feature_sets(svd: dict) -> dict[str, np.ndarray]:
@@ -68,6 +75,7 @@ def feature_sets(svd: dict) -> dict[str, np.ndarray]:
         "vectors": v.reshape(n_q, -1),
         "values+vectors": np.concatenate([s_norm[:, :1], v[:, 0], s_norm[:, 1:], v[:, 1]], 1),
         "length+values": np.concatenate([length, s_norm], 1),
+        "length+vectors": np.concatenate([length, v.reshape(n_q, -1)], 1),
     }
 
 
@@ -87,6 +95,25 @@ def out_of_fold(x: np.ndarray, target: np.ndarray) -> np.ndarray:
     return p
 
 
+def logit(p: np.ndarray) -> np.ndarray:
+    p = np.clip(p, 1e-6, 1 - 1e-6)
+    return np.log(p / (1 - p))
+
+
+def out_of_fold_stacked(x: np.ndarray, extra: np.ndarray, target: np.ndarray) -> np.ndarray:
+    p = np.empty(n_q)
+    inner = StratifiedKFold(5, shuffle=True, random_state=0)
+    for train, test in folds:
+        train = train[target[train] != 0]
+        y = target[train] > 0
+        score_train = cross_val_predict(classifier(), x[train], y, cv=inner, method="predict_proba")[:, 1]
+        score_test = classifier().fit(x[train], y).predict_proba(x[test])[:, 1]
+        z_train = np.column_stack([logit(score_train), extra[train]])
+        z_test = np.column_stack([logit(score_test), extra[test]])
+        p[test] = classifier().fit(z_train, y).predict_proba(z_test)[:, 1]
+    return p
+
+
 def routing(choose_ed: np.ndarray) -> dict:
     out = {}
     for s, name in enumerate(args.seed_names):
@@ -103,7 +130,8 @@ def scores(target: np.ndarray, p: np.ndarray) -> dict:
     lab = target != 0
     y = target[lab] > 0
     return {"n_labelled": int(lab.sum()), "share_ed_wins": float(y.mean()), "auc": roc_auc_score(y, p[lab]),
-            "balanced_accuracy": balanced_accuracy_score(y, p[lab] > 0.5), "routing": routing(p > 0.5)}
+            "balanced_accuracy": balanced_accuracy_score(y, p[lab] > 0.5), "routing": routing(p > 0.5),
+            "rank_corr_with_tokens_per_word": spearmanr(p, baselines["tokens-per-word"][:, 0]).statistic}
 
 
 reference = {"single_and_oracle": {}, "other_seed_as_prediction": {}}
@@ -127,30 +155,37 @@ print(f"Other seed's winner as the prediction: agreement {o['agreement']:.3f}, b
       + ", ".join(f"{k} {v['routed_minus_best_single']:+.4f}" for k, v in o["routing"].items()))
 print()
 print("| labels | query vectors | SVD | features | n features | AUC | balanced accuracy | "
+      "rank correlation with tokens per word | "
       + " | ".join(f"routed - best single, {n}" for n in args.seed_names) + " |")
-print("|---" * (7 + len(args.seed_names)) + "|")
+print("|---" * (8 + len(args.seed_names)) + "|")
 
 rows = []
 
 
-def run(labels: str, embed: str, variant: str, name: str, x: np.ndarray) -> None:
+def run(labels: str, embed: str, variant: str, name: str, x: np.ndarray, stack_with: np.ndarray | None = None) -> None:
     start = time.perf_counter()
-    r = scores(label_sets[labels], out_of_fold(x, label_sets[labels]))
-    r.update(labels=labels, embed_model=embed, variant=variant, features=name, n_features=x.shape[1],
+    target = label_sets[labels]
+    p = out_of_fold(x, target) if stack_with is None else out_of_fold_stacked(x, stack_with, target)
+    r = scores(target, p)
+    n_features = x.shape[1] + (0 if stack_with is None else stack_with.shape[1])
+    r.update(labels=labels, embed_model=embed, variant=variant, features=name, n_features=n_features,
              seconds=time.perf_counter() - start)
     rows.append(r)
     routed = " | ".join(f"{v['routed_minus_best_single']:+.4f} ({v['ci95'][0]:+.4f} to {v['ci95'][1]:+.4f})"
                         for v in r["routing"].values())
-    print(f"| {labels} | {Path(embed).name} | {variant} | {name} | {x.shape[1]} | {r['auc']:.3f} | "
-          f"{r['balanced_accuracy']:.3f} | {routed} |", flush=True)
+    print(f"| {labels} | {Path(embed).name} | {variant} | {name} | {n_features} | {r['auc']:.3f} | "
+          f"{r['balanced_accuracy']:.3f} | {r['rank_corr_with_tokens_per_word']:+.2f} | {routed} |", flush=True)
 
 
 for labels in label_sets:
-    run(labels, "-", "-", "length", length)
+    for name, x in baselines.items():
+        run(labels, "-", "-", name, x)
     for embed, f in features.items():
         for variant in ("uncentred", "centred"):
-            for name, x in feature_sets(f[variant]).items():
+            sets = feature_sets(f[variant])
+            for name, x in sets.items():
                 run(labels, embed, variant, name, x)
+            run(labels, embed, variant, "length+vectors-stacked", sets["vectors"], stack_with=length)
 
 out = folder / f"winner_classifier__{args.name}.json"
 out.write_text(json.dumps({

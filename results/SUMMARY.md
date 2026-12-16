@@ -37,8 +37,9 @@ first ten results.
    pairs, by up to 0.069 NDCG@10.
 8. The shape of a query's token cloud does not predict which method wins. Its top two
    singular values score at chance (AUC 0.48 to 0.55). Its top two singular vectors reach AUC
-   0.56 to 0.58, about the same as query length alone. Routing each query to the predicted
-   method gains at most 0.005 NDCG@10 on the held-out seed.
+   0.56 to 0.58, about the same as tokens per word (section 8's word pieces per word).
+   Routing each query to the predicted method gains at most 0.005 NDCG@10 on the
+   held-out seed.
 9. Which questions ED wins is partly predictable, but not from any single vector
    component. At loss scale 100, a classifier fitted on the test questions' vectors
    predicts the winner on 4,358 dev questions it never saw with AUC 0.595 (0.5 is chance;
@@ -332,7 +333,8 @@ only 61.2% have the same winner, so much of who wins is not a property of the qu
 models: untrained `distilbert-base-uncased` and `ed-lr2e-05-s100`. Singular vectors have
 their signs aligned across queries. The feature sets are [s1, s2] (raw, and divided by the
 square root of the token count), [v1, v2] (1,536 numbers), [s1, v1, s2, v2], and length plus
-the normalised values. The baseline is log token count and log word count.
+the normalised values. The baselines are log token count and log word count, together and
+each alone, and tokens per word.
 
 **Method.** L2-regularised logistic regression on standardised features, strength chosen by
 inner 5-fold cross-validation. Every query is predicted by a model trained on the other four
@@ -350,25 +352,33 @@ the better single method:
 
 | Features | Untrained, AUC | ED model, AUC | ED model, routing gain on seed 43 |
 |---|---|---|---|
-| Length only (no SVD) | 0.566 / 0.585 | | |
+| Log tokens and log words (no SVD) | 0.566 / 0.585 | | |
 | [s1, s2] | 0.494 to 0.514 | 0.495 to 0.508 | -0.003 to +0.000 |
 | [s1, s2] / sqrt(tokens) | 0.525 to 0.551 | 0.480 to 0.495 | -0.003 to -0.002 |
 | [v1, v2] | 0.555 to 0.578 | 0.563 to 0.582 | +0.003 to +0.005 |
 | [s1, v1, s2, v2] | 0.557 to 0.571 | 0.562 to 0.581 | +0.003 to +0.005 |
 | Length + [s1, s2] / sqrt(tokens) | 0.573 to 0.604 | 0.561 to 0.585 | +0.002 to +0.004 |
 
-Length alone gains +0.0026 and +0.0022 on seed 43 with the two label sets; neither interval
+The two log counts alone gain +0.0026 and +0.0022 on seed 43 with the two label sets; neither interval
 excludes zero.
 
 - Singular values carry no signal. With the ED model they are at chance. How far the
   cloud extends along its main directions does not tell the methods apart.
-- Singular vectors are about as good as length. They are directions in embedding space,
-  so they likely encode the topic or form of the question rather than the cloud's shape.
+- Singular vectors are about as good as tokens per word. They are directions in
+  embedding space, so they likely encode the topic or form of the question rather than the
+  cloud's shape.
 - The ED model's features are no better than the untrained model's.
 - Centred and uncentred SVD give similar results.
 - The best routing gains about +0.005 on seed 43, a third of the ceiling. Gains measured
   on seed 42 are larger (+0.007 to +0.012) because the classifier partly learns that pair of
   models.
+
+**Length and the vectors.** The two log counts are not a length baseline. Each alone is near
+chance (AUC 0.51 to 0.52), and almost all of their signal is in their difference, tokens per
+word (0.559 / 0.575). This is section 8's "word pieces per word" (0.552 on test and on dev),
+which a label with no method difference also picks, so part of it may be training luck.
+Stacking the [v1, v2] classifier's score with the two log counts adds 0.001 to 0.010 AUC over
+the better of the two, within sampling error, and does not improve routing.
 
 ## 8. Which vector components separate ED winners from cosine winners
 
