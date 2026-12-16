@@ -16,7 +16,7 @@ Evidence comes from results/SUMMARY.md, benchmark/evaluation JSONs, trained_t4_2
 Recovery notebook on the Columbia account:
 https://colab.research.google.com/drive/1H_LRjFpoVvmyqNrjNpv2toBqZzfnN9ZQ?authuser=1
 
-Recovery setup restored all saved phases, matched every checkpoint source/model hash and passed 49 tests in 37.95 seconds on a T4. School Drive is authorized. Independent connector reads matched the probe and archive receipt. The synchronous test resumed on the Columbia-account T4 with fresh start/data-preparation snapshots already visible in Drive. The prepared restart cell has a hard deadline of 2026-12-16 08:38 UTC (03:38 Eastern) for the user's five-hour window. No class-credit balance has yet been independently verified.
+Recovery setup restored all saved phases, matched every checkpoint source/model hash and passed 49 tests in 37.95 seconds on a T4. School Drive is authorized. Independent connector reads matched the probe and archive receipt. The synchronous test resumed on the Columbia-account T4 with fresh start/data-preparation snapshots already visible in Drive. The user clarified that the five-hour window limits chat usage, not Colab. Its cutoff was removed without restarting worker PID 11739. Cell 6 waits for that same worker without a chat deadline. Completed-phase and per-measurement Drive saves remain enabled. No class-credit balance has yet been independently verified.
 
 The personal Drive checkpoint archive was downloaded through Drive's normal Download action and verified locally:
 `cpu_fp64_equivalence-started-f498a4ae64634d5487270ebb3a35da7c.zip`

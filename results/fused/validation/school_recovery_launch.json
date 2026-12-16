@@ -20,7 +20,14 @@
     "prepare_data-started-286231e9eef847e5982578580a0b385c.zip"
   ],
   "verification": "Independent connected Columbia Google Drive reads; matching Colab output; synchronous Cell 3 executing",
-  "hard_deadline_utc": "2026-12-16T08:38:00+00:00",
+  "hard_deadline_utc": null,
   "credit_balance_verified": false,
-  "accuracy_claim": "Full gate and paired timing remain pending"
+  "accuracy_claim": "Full gate and paired timing remain pending",
+  "chat_cutoff_removed": {
+    "worker_pid": 11739,
+    "same_worker_continued": true,
+    "snapshot": "chat-deadline-removed-87ed242c1ade4d1caf4ab213dd35b9bc.zip",
+    "sha256": "6fd503c9add96810b09fac4bea192869f214493e0548d3f8c2a8bf2a0f85482e",
+    "reason": "User clarified five-hour window limits chat usage, not Colab execution"
+  }
 }
