@@ -1,0 +1,62 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{GPU Acceleration of Energy-Distance Retrieval Scoring}
+
+\author{\IEEEauthorblockN{Elton Cao}
+\IEEEauthorblockA{\textit{Columbia University}\\
+New York, USA}
+\and
+\IEEEauthorblockN{Sindhu Chalasani}
+\IEEEauthorblockA{\textit{Columbia University}\\
+New York, USA}
+\and
+\IEEEauthorblockN{Richard Li}
+\IEEEauthorblockA{\textit{Columbia University}\\
+New York, USA}
+\and
+\IEEEauthorblockN{Soaiba Nuzhat}
+\IEEEauthorblockA{\textit{Columbia University}\\
+New York, USA}
+}
+
+\maketitle
+
+\begin{abstract}
+\end{abstract}
+
+\begin{IEEEkeywords}
+energy distance, dense retrieval, GPU acceleration, kernel fusion, profiling
+\end{IEEEkeywords}
+
+{\noindent\raggedright\footnotesize
+\textbf{Code:} \texttt{https://github.com/\allowbreak javaapplesauce/\allowbreak energy-distance-GPU-acceleration}\\
+\textbf{Dashboard:} \texttt{https://forge.coreweave.com/\allowbreak wandb/\allowbreak rjl2194-columbia-university/\allowbreak energy-distance-gpu}
+\par}
+
+\input{sections/introduction}
+\input{sections/literature}
+\input{sections/methodology}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\nocite{*}
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\appendices
+\input{sections/appendix_ai_disclosure}
+
+\end{document}
