@@ -1,0 +1,97 @@
+% Extension section for inclusion in the team's IEEE report.
+% Requires amsmath in the parent document. Add the BibTeX entry below to its .bib file.
+% Bracketed pending values are deliberate draft placeholders.
+\section{FlashAttention-Inspired Fusion for Energy-Distance Scoring}
+\label{sec:fused-ed}
+
+\subsection{Motivation and Design}
+Our extension asks whether fusing the operations after matrix multiplication can
+accelerate document-cloud energy-distance retrieval while preserving ranking quality.
+FlashAttention motivates this approach through its IO-aware design, which reduces
+transfers between GPU high-bandwidth memory and on-chip SRAM~\cite{dao2022flashattention}.
+We apply kernel fusion to distance conversion and averaging while retaining the
+existing GEMM and materialized dot-product matrix.
+
+For query tokens $Q=\{q_i\}_{i=1}^n$ and document tokens $D=\{d_j\}_{j=1}^m$,
+\begin{equation}
+ A(Q,D)=\frac{1}{nm}\sum_{i=1}^n\sum_{j=1}^m\|q_i-d_j\|_2,
+ \quad S(Q,D)=B(Q)+C(D)-2A(Q,D),
+\end{equation}
+where $B$ and $C$ are the corresponding within-cloud mean distances. The document
+self term affects ranking and remains in the score. The baseline forms token dot
+products in FP32, converts them to Euclidean distances, and applies masked means.
+Separate operations revisit a large intermediate matrix.
+
+The optional Numba CUDA backend assigns one block to each query-document pair.
+Threads transform valid dot products into distances, accumulate FP32 partial sums,
+and reduce them in shared memory. Dividing by the product of valid token counts
+produces one cross term. We use 128 threads per block and PyTorch's current CUDA
+stream. The FP32 GEMM, FP64 self terms, document chunks and GPU top-$k$ retain their
+existing behavior. The backend is inference-only. Its changed summation order
+requires numerical validation, rather than a bitwise-equality claim.
+
+\subsection{Evaluation}
+We use the trained \texttt{edcloud-lr2e-05-s100} checkpoint with fixed HotpotQA IDs,
+768-dimensional features and a 128-token limit. CPU and GPU scorers share GPU-encoded
+embeddings. The setup uses a Colab Tesla T4, driver 580.82.07, PyTorch 2.10.0+cu128,
+CUDA 12.8, Numba 0.66.0 and Numba-CUDA 0.30.4. Scoring is FP32 with FP64 self terms
+and TF32 disabled. Retrieval uses 128-query batches, a 4\,GB chunk budget, and
+$k=\min(1000,N_D)$.
+
+Paired timing uses three warmups and six measured runs per backend, alternating
+AB/BA order. Synchronized wall time includes scoring, transfers, self terms and
+top-$k$, and excludes encoding, metrics, compilation and backup writes. Memory
+means peak PyTorch allocation, excluding some driver/JIT allocations. The fresh
+runtime passed 46 targeted tests; a subsequent diagnostic repair passed three
+additional tests. Tiny and small compare every query/document with a literal FP64
+reference. The report50k gate checks 20 fixed reference queries against all documents
+and compares CPU/GPU top-10 rankings for all 7,405 queries. FP64 rescoring analyzes
+changed rankings. A failure or timeout blocks final timing claims.
+
+\subsection{Preliminary Results}
+Tiny (50 queries, 100 documents) and small (50 queries, 1,000 documents) each preserve
+all 50 top-10 lists across CPU, fused GPU and FP64 reference. NDCG@10 remains
+0.98674 and 0.96547, respectively. Maximum fused score errors are
+$4.00\times10^{-6}$ and $4.47\times10^{-6}$.
+Under the paired protocol above, small median scoring-plus-top-$k$ time is
+752.11\,ms for PyTorch and 712.84\,ms for the fused backend, a provisional
+$1.055\times$ median ratio. Tiny timing distributions overlap. Small peak allocation
+is 1.512/1.461\,GB. These measurements remain provisional until report50k passes.
+
+\subsection{Final Report50k Results (Pending)}
+\begin{table}[t]
+\centering
+\caption{Report50k results. All pending entries require completed-run evidence.}
+\label{tab:fused-report50k}
+\begin{tabular}{lcc}
+\hline
+Measure & PyTorch/reference & Fused \\
+\hline
+NDCG@10 & [PENDING] & [PENDING] \\
+Median latency (s) & [PENDING] & [PENDING] \\
+Throughput (queries/s) & [PENDING] & [PENDING] \\
+Peak allocation (GB) & [PENDING] & [PENDING] \\
+\hline
+\end{tabular}
+\end{table}
+On report50k, the correctness gate is \textbf{[PENDING]}, with
+\textbf{[PENDING]} real ranking mismatches and \textbf{[PENDING]} numerical ties.
+The median latency ratio is \textbf{[PENDING]}. The evidence therefore
+\textbf{[PENDING: supports / does not support / cannot yet assess]} the hypothesis.
+If validation is incomplete, retain that limitation and omit a final speedup claim.
+
+\subsection{Limitations}
+The retained dot matrix limits memory savings, and unchanged GEMM, self terms and
+transfers limit total retrieval gains. One checkpoint and one GPU type constrain
+generality. The implementation changes neither training nor retrieval representations.
+File-backed caches and bounded reference chunks support the 11.3\,GB token cache
+on a standard Colab host. A signal-9 validation failure exposed an unnecessary
+full-corpus diagnostic subtraction. A tested repair returns exact zero for identical
+tensor objects and compares distinct inputs in chunks. The original failure and
+source revision remain saved. Drive snapshots preserve completed phases and raw
+measurements, with checksum verification and resumable source/config checks.
+
+% Add to the report's AI-use appendix, adapting for other team work:
+% With AI coding assistance, Soaiba implemented the fused scorer, controlled
+% evaluation, and persistent/bounded-memory support. The team reviews the code
+% and experimental evidence. Full report50k conclusions remain pending.
