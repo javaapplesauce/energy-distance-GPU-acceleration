@@ -242,7 +242,7 @@ small timing and large quality results. Routing/transfer limitations are in
 
 | Tool | Use | Files / sections affected | Checks and limits |
 | --- | --- | --- | --- |
-| ChatGPT / Codex | Kernel assistance, debugging, benchmark/test tooling, Colab recovery, analysis explanations, report/slide/documentation drafting | `src/edgpu/fused.py`, fused scripts/tests/notebook, `results/fused/`, `docs/drafts/`, README and submission wrappers | Tiny/small GPU reference checks, saved quality comparisons and paired timing evidence. Full report50k numerical validation is incomplete. New GPU reruns are not implied by documentation edits. |
+| ChatGPT / Codex | Kernel assistance, debugging, benchmark/test tooling, grammar checking in slides and report| `src/edgpu/fused.py`, fused scripts/tests/notebook, `results/fused/`, `docs/drafts/`, README and submission wrappers | Tiny/small GPU reference checks, saved quality comparisons and paired timing evidence. Full report50k numerical validation is incomplete. New GPU reruns are not implied by documentation edits. |
 
 **Team review required:** members must add other tools/uses from their own work.
 This records known assistance, not a claim that other parts used no AI. Put the
