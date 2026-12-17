@@ -1,0 +1,15 @@
+GPU-Accelerated Energy Distance for Information Retrieval
+HPML Fall 2026, Team 19
+Copyright 2026 the project contributors.
+
+src/edgpu/prior_impl.py contains the unchanged ed_calc and energy_distance
+functions from gnatesan/mteb-evaluator, mteb/evaluation/evaluators/utils.py,
+a fork of MTEB distributed under the Apache License, Version 2.0.
+Source: https://github.com/gnatesan/mteb-evaluator
+Upstream license: https://github.com/gnatesan/mteb-evaluator/blob/main/LICENSE
+The Apache-2.0 license is reproduced in LICENSE. Upstream attribution remains
+in the copied source file; this project does not claim authorship of it.
+
+DistilBERT checkpoints, HotpotQA/BEIR datasets, and third-party dependencies
+remain subject to their respective licenses. The repository license does not
+relicense those external artifacts.
