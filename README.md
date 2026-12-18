@@ -17,7 +17,7 @@
 
 ### Contribution Statements
 
-- Richard Li: _to be added_
+- Richard Li: I retrained and reproduced the prior HotpotQA baseline and designed the GPU scoring pipeline on the GPU. I built the benchmark and verified GPU rankings against the CPU and a float64 reference, and measured scoring on the 50,000-document sample at 8.79x faster than the CPU and 10.01x faster than the prior GPU loop, while documenting that encoding still dominates end-to-end time. I also ran the full-corpus, multi-seed and out-of-domain evaluations.
 - Sindhu Chalasani: _to be added_
 - Elton Cao: _to be added_
 - Soaiba Nuzhat: I developed the FlashAttention-inspired fused GPU kernel and the scripts used to compare it with the PyTorch scorer. I validated small-dataset rankings against a higher-precision reference, measured latency, and recovered the 50,000-document quality results, while documenting the unfinished large-scale validation and timing checks.
