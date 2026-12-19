@@ -179,12 +179,14 @@ the analyses is in [results/SUMMARY.md](results/SUMMARY.md#reproduce).
 
 ```bash
 uv run --locked --group fused python scripts/benchmark.py --model models/ed-lr2e-05-s100 --methods ed ed-prior
+uv run --locked --group fused python scripts/benchmark_ablation.py --model models/ed-lr2e-05-s100
 uv run --locked --group fused python scripts/benchmark_fused.py --model models/edcloud-lr2e-05-s100 --subset small \
     --device cuda:0 --out results/reproduced/profile --profile-retrieval
 uv run --locked --group fused python scripts/benchmark_fused_balanced.py --model models/edcloud-lr2e-05-s100 \
     --subset tiny small --device cuda:0 --warmup 3 --reps 6 --mmap-doc-clouds --out results/reproduced/balanced.json
 ```
 
+`benchmark_ablation.py` adds our changes to the prior loop one at a time;
 `benchmark_fused.py` writes PyTorch Profiler Chrome traces (open them in Perfetto);
 `benchmark_fused_balanced.py` times both backends in alternating order. Run benchmarks on an
 idle GPU; the speedup depends on the hardware.

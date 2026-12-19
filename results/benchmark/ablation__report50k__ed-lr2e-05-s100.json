@@ -1,0 +1,88 @@
+{
+  "model": "models/ed-lr2e-05-s100",
+  "subset": "report50k",
+  "device": "NVIDIA GeForce RTX 2080 Ti",
+  "k": 1000,
+  "n_queries": 7405,
+  "n_docs": 50000,
+  "tie_tolerance": 2.896283035624947e-05,
+  "query_tokens": 159875,
+  "padded_tokens_given_order": 340270,
+  "padded_tokens_sorted": 164892,
+  "timing": "wall time from the encoded vectors on the host to the top-k lists on the host, one warm-up, median of the repeats",
+  "env": {
+    "host": "laputa",
+    "torch": "2.10.0+cu128",
+    "cuda_build": "12.8",
+    "driver": "535.230.02",
+    "gpus": [
+      "NVIDIA TITAN V",
+      "NVIDIA GeForce RTX 2080 Ti",
+      "NVIDIA GeForce RTX 2080 Ti"
+    ],
+    "cpu_threads": 12,
+    "cuda_visible_devices": null
+  },
+  "rows": [
+    {
+      "variant": "prior loop",
+      "total_s": 17.987837278284132,
+      "total_s_min": 17.938754549250007,
+      "total_s_max": 18.181194477714598,
+      "repeats": 3,
+      "peak_gib": 9.315444946289062,
+      "ndcg@10": 0.8046,
+      "top10_identical_to_final": 7399,
+      "top10_numerical_ties": 6,
+      "top10_real_mismatches": 0
+    },
+    {
+      "variant": "+ top-k kept on the GPU",
+      "total_s": 14.144819560460746,
+      "total_s_min": 14.048562658019364,
+      "total_s_max": 14.198139800690114,
+      "repeats": 5,
+      "peak_gib": 9.315444946289062,
+      "ndcg@10": 0.8046,
+      "top10_identical_to_final": 7400,
+      "top10_numerical_ties": 5,
+      "top10_real_mismatches": 0
+    },
+    {
+      "variant": "+ passages moved to the GPU once",
+      "total_s": 4.155563065782189,
+      "total_s_min": 4.14052317570895,
+      "total_s_max": 4.719957509078085,
+      "repeats": 5,
+      "peak_gib": 9.315567016601562,
+      "ndcg@10": 0.8046,
+      "top10_identical_to_final": 7400,
+      "top10_numerical_ties": 5,
+      "top10_real_mismatches": 0
+    },
+    {
+      "variant": "+ our kernel and chunking",
+      "total_s": 3.853198786266148,
+      "total_s_min": 3.846269936300814,
+      "total_s_max": 3.95154286082834,
+      "repeats": 5,
+      "peak_gib": 2.846226215362549,
+      "ndcg@10": 0.8046,
+      "top10_identical_to_final": 7405,
+      "top10_numerical_ties": 0,
+      "top10_real_mismatches": 0
+    },
+    {
+      "variant": "+ length-sorted batches (final pipeline)",
+      "total_s": 1.9454038180410862,
+      "total_s_min": 1.9446600638329983,
+      "total_s_max": 1.9667736338451505,
+      "repeats": 5,
+      "peak_gib": 2.3347010612487793,
+      "ndcg@10": 0.8046,
+      "top10_identical_to_final": 7405,
+      "top10_numerical_ties": 0,
+      "top10_real_mismatches": 0
+    }
+  ]
+}

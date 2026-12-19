@@ -259,6 +259,28 @@ Values are for the 128-token / 512-token models.
   re-normalises the passages for every batch).
 - Encoding is 96% of the time spent encoding and scoring on the GPU.
 
+Where the gain over the prior loop comes from (`scripts/benchmark_ablation.py`, RTX 2080 Ti,
+`benchmark/ablation__report50k__ed-lr2e-05-s100.json`). Each row adds one change to the row
+above. Time runs from the encoded vectors on the host to the top-k lists on the host, so it
+includes preparing the query batches; one warm-up, median of 5 runs (3 for the prior loop).
+
+| Variant | Time | Peak GPU memory | Top-10 lists identical to the final pipeline |
+|---|---|---|---|
+| Prior loop | 17.99 s | 9.3 GiB | 7,399 / 7,405 (6 near-ties) |
+| + top-k kept on the GPU (no Python heaps) | 14.14 s | 9.3 GiB | 7,400 (5 near-ties) |
+| + passages moved to the GPU once, not once per query batch | 4.16 s | 9.3 GiB | 7,400 (5 near-ties) |
+| + our kernel and chunking (in place, self term once) | 3.85 s | 2.8 GiB | 7,405 |
+| + length-sorted batches (the final pipeline) | 1.95 s | 2.3 GiB | 7,405 |
+
+- Copying the 154 MB passage matrix to the GPU and back for each of the 58 query batches was
+  10.0 s of the 16.0 s saved; the Python heaps were 3.8 s. Our kernel saves 0.3 s but cuts
+  the memory from 9.3 to 2.8 GiB. Sorting by length halves what is left: the batches are
+  padded to 340,270 token rows in the given order and 164,892 sorted, for 159,875 real tokens.
+- All five variants give NDCG@10 0.80460, and every differing list is a near-tie.
+- Like for like, ours is 9.2x faster than the prior loop here. From the table above the same
+  comparison is 17.69 / (1.77 + 0.18 s of batch preparation) = 9.1x, against 10.0x for the
+  scoring stage alone.
+
 Full corpus (7,405 queries x 5,233,329 passages), one pass, ED models on the TITAN V and
 cosine models on the 2080 Ti:
 
