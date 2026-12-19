@@ -1,48 +1,38 @@
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
+\usepackage[T1]{fontenc}
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
-\usepackage{algorithmic}
 \usepackage{graphicx}
+\usepackage{booktabs}
 \usepackage{textcomp}
 \usepackage{xcolor}
-\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
-    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\graphicspath{{figures/}}
 
 \begin{document}
 
-\title{GPU Acceleration of Energy-Distance Retrieval Scoring}
+\title{GPU-Accelerated Energy-Distance Retrieval:\\Representation Quality, Query Routing, and Kernel Fusion}
 
-\author{\IEEEauthorblockN{Elton Cao}
-\IEEEauthorblockA{\textit{Columbia University}\\
-New York, USA}
-\and
-\IEEEauthorblockN{Sindhu Chalasani}
-\IEEEauthorblockA{\textit{Columbia University}\\
-New York, USA}
-\and
-\IEEEauthorblockN{Richard Li}
-\IEEEauthorblockA{\textit{Columbia University}\\
-New York, USA}
-\and
-\IEEEauthorblockN{Soaiba Nuzhat}
-\IEEEauthorblockA{\textit{Columbia University}\\
-New York, USA}
-}
+\author{\IEEEauthorblockN{Richard Li, Sindhu Chalasani, Elton Cao, and Soaiba Nuzhat}
+\IEEEauthorblockA{Team 19, COMS 6998 High Performance Machine Learning, Fall 2026\\
+Columbia University, New York, USA\\
+rjl2194, sc5627, elc2200, sn3093}}
 
 \maketitle
 
 \begin{abstract}
+Energy distance (ED) scores a passage by comparing every token vector of the question with the passage, where cosine similarity compares two averaged vectors. This keeps more information and costs more to compute. We study whether it is worth the cost, with DistilBERT on HotpotQA. With matched training, ED with averaged passages is no more accurate than cosine. Our GPU pipeline makes it cheap anyway. It scores 7,405 questions against 50,000 passages in 1.77\,s on an RTX 2080 Ti, against 15.52\,s on the CPU and 17.69\,s for the prior GPU loop. Timed like for like it is 9.1 times faster than the prior loop, with a quarter of the GPU memory and the same retrieval quality, and an ablation shows that most of the gain comes from no longer copying the passages to the GPU for every batch of questions. The SVD of a question's token vectors cannot tell us which score will do better on it: singular values are at chance and singular vectors do no better than question length. Keeping the passage as a token cloud too raises NDCG@10 by about 0.015 over cosine in both seeds on a 50,000-passage sample, but scoring takes 74 times longer and the vectors need 73 times as much storage. To cut that cost we fuse the steps after the matrix multiplication into one CUDA kernel, an idea borrowed from FlashAttention. On a T4 it matches a float64 reference on two small workloads and is 5\% faster on the larger one. Its numerical check and timing on the 50,000-passage sample are unfinished, so we claim no speedup at that size.
 \end{abstract}
 
 \begin{IEEEkeywords}
-energy distance, dense retrieval, GPU acceleration, kernel fusion, profiling
+energy distance, information retrieval, GPU acceleration, SVD, kernel fusion
 \end{IEEEkeywords}
 
-{\noindent\raggedright\footnotesize
-\textbf{Code:} \texttt{https://github.com/\allowbreak javaapplesauce/\allowbreak energy-distance-GPU-acceleration}\\
-\textbf{Dashboard:} \texttt{https://forge.coreweave.com/\allowbreak wandb/\allowbreak rjl2194-columbia-university/\allowbreak energy-distance-gpu/\allowbreak reports/\allowbreak Energy-distance-on-the-GPU-dashboard-{}-VmlldzoxODQ1Nzk5OA}
-\par}
+{\raggedright\footnotesize
+\noindent\textbf{Code:} \url{https://github.com/javaapplesauce/energy-distance-GPU-acceleration}\par
+\noindent\textbf{Dashboard:} \url{https://forge.coreweave.com/wandb/rjl2194-columbia-university/energy-distance-gpu/reports/Energy-distance-on-the-GPU-dashboard--VmlldzoxODQ1Nzk5OA}\par}
 
 \input{sections/introduction}
 \input{sections/literature}
@@ -51,8 +41,9 @@ energy distance, dense retrieval, GPU acceleration, kernel fusion, profiling
 \input{sections/discussion}
 \input{sections/conclusion}
 
-\nocite{*}
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
+
+\input{sections/appendix}
 
 \end{document}

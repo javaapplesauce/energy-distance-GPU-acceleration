@@ -1,2 +1,10 @@
 \section{Literature Review}
 \label{sec:related}
+
+Energy distance comes from statistics, where it measures how different two distributions are using the average distances between their samples~\cite{szekely2013energy,rizzo2016energy}. Applied to token embeddings, it is another way of combining token-level distances into one score. It does not make retrieval better by itself. The encoder, the training loss and the set of candidate passages matter at least as much, which is why we train a separate model for every score we compare.
+
+Sentence-BERT~\cite{reimers2019sbert} is the standard example of encoding two texts separately into one vector each and comparing them with cosine similarity. ColBERT~\cite{khattab2020colbert} also encodes the two texts separately but keeps one vector per token. Its score matches every query token to its most similar passage token and adds up those similarities. ED instead averages the distance over all pairs of tokens and subtracts the spread inside each cloud. We did not run ColBERT, so we cannot say how ED compares with it. Our encoder is DistilBERT~\cite{sanh2019distilbert}, which is small enough that we could train sixteen models on two workstation GPUs.
+
+BEIR~\cite{thakur2021beir} collects retrieval tasks from many domains in one format. Its HotpotQA task~\cite{yang2018hotpotqa} has questions that each need two supporting passages. We chose it because questions with several parts are where keeping the tokens separate should help most, and because~\cite{natesan_ed} used it. BRIGHT~\cite{su2024bright} is a newer benchmark of queries that need reasoning, which we did not evaluate on.
+
+FlashAttention~\cite{dao2022flashattention} speeds up attention by computing it in blocks, so that the large attention matrix is never written to GPU memory and read back. Our fused kernel borrows that one idea and does the work after the matrix multiplication in a single pass. It is not an implementation of FlashAttention: there is no attention or softmax, and the matrix multiplication is not split into blocks.

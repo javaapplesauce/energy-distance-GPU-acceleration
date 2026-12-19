@@ -1,2 +1,16 @@
 \section{Introduction}
 \label{sec:intro}
+
+A retrieval-augmented generation (RAG) system answers a question in two steps. It first retrieves passages that look relevant, and a language model then writes an answer from them. This project is about the first step, and about one part of it: once the question and the passages have been turned into vectors, every passage has to be scored against the question and the best few kept. We measure whether the right passages come back. We do not generate answers, and we score every passage exactly instead of using an approximate nearest-neighbor index.
+
+The usual way to score is to average a text's token vectors into one vector and compare two such vectors with cosine similarity. That is cheap, but a question often asks about several things at once, say a person, a place and a year, and one averaged vector has to stand for all of them. Energy distance (ED) is a statistical distance between two sets of points. Used for retrieval, it compares the whole set of token vectors of a question, which we call its cloud, with the passage, so the tokens are not blended together. The cost is many more distance computations, and far more again if the passage is kept as a cloud too. Our question is whether comparing token clouds can improve retrieval while staying practical on ordinary GPUs.
+
+We start from a report by Natesan~\cite{natesan_ed}, which proposed ED for retrieval and compared it with cosine similarity on HotpotQA. We organize the work as five questions:
+\begin{enumerate}
+\item \emph{Is ED more accurate than cosine?} We retrain the models of~\cite{natesan_ed}. With matched training, ED with averaged passages and cosine are tied, although they win on different questions.
+\item \emph{Can ED be made cheap to compute?} Yes. Our GPU pipeline gives the same retrieval quality nine times faster than the original loop, and an ablation shows where the time went.
+\item \emph{Can we tell which score to use for a question?} We try to predict the winner from the singular value decomposition (SVD) of the question's token vectors. It works no better than the length of the question.
+\item \emph{Does ED help if the passage keeps its tokens too?} Yes, on a 50,000-passage sample, but scoring becomes 74 times slower.
+\item \emph{Can a fused kernel win that time back?} Partly. We fuse the steps after the matrix multiplication into one CUDA kernel, following the idea behind FlashAttention~\cite{dao2022flashattention}. This removes most of the memory traffic of those steps, but the matrix multiplication is the larger cost.
+\end{enumerate}
+For each step we followed the routine from the course: measure a baseline, find the bottleneck, make one change, measure again, and check that the results are still correct. Not everything worked. The routing idea gave almost nothing, and we could not finish testing the fused kernel at full size. We report both as they are.
