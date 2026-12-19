@@ -7,7 +7,7 @@ for computing it. Run from 2026-11-14 to 2026-12-03 on one workstation: Intel i9
 
 Every number comes from a JSON file in this folder; this page is written by hand from them.
 The same runs, with loss curves, are on the
-[W&B dashboard](https://forge.coreweave.com/wandb/rjl2194-columbia-university/energy-distance-gpu).
+[W&B dashboard](https://forge.coreweave.com/wandb/rjl2194-columbia-university/energy-distance-gpu/reports/Energy-distance-on-the-GPU-dashboard--VmlldzoxODQ1Nzk5OA).
 NDCG@10 is a 0-to-1 score for how near the top the two correct passages appear among the
 first ten results.
 

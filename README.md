@@ -27,7 +27,7 @@
 | Item | Link |
 | --- | --- |
 | GitHub repository | https://github.com/javaapplesauce/energy-distance-GPU-acceleration |
-| Experiment tracking | [W&B dashboard](https://forge.coreweave.com/wandb/rjl2194-columbia-university/energy-distance-gpu) |
+| Experiment tracking | [W&B dashboard](https://forge.coreweave.com/wandb/rjl2194-columbia-university/energy-distance-gpu/reports/Energy-distance-on-the-GPU-dashboard--VmlldzoxODQ1Nzk5OA) |
 | Final report | `deliverables/Team19_HPML_Final_Report.pdf` |
 | Final presentation | `deliverables/Team19_HPML_Final_Presentation.pptx` |
 
@@ -191,7 +191,7 @@ idle GPU; the speedup depends on the hardware.
 
 ## 7. Experiment Tracking
 
-- Dashboard: [Weights & Biases](https://forge.coreweave.com/wandb/rjl2194-columbia-university/energy-distance-gpu), one run per trained model with its settings, loss curve, dev and test metrics, plus summary tables.
+- Dashboard: [Weights & Biases](https://forge.coreweave.com/wandb/rjl2194-columbia-university/energy-distance-gpu/reports/Energy-distance-on-the-GPU-dashboard--VmlldzoxODQ1Nzk5OA), one run per trained model with its settings, loss curve, dev and test metrics, plus summary tables.
 - Upload: `uv run --locked --group tracking python scripts/log_to_wandb.py --entity rjl2194-columbia-university` after `wandb login`. Runs are replaced by name.
 - Stored results: [results summary](results/SUMMARY.md), [fused results](results/fused/submission_evidence_20261216.json), [paired timings](results/fused/trained_t4_20261215/tiny_small_summary.json).
 
