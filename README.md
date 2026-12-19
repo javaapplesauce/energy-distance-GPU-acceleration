@@ -11,14 +11,14 @@
 | Member | UNI / GitHub | Main contribution |
 | --- | --- | --- |
 | Richard Li | rjl2194 / [@javaapplesauce](https://github.com/javaapplesauce) | Baseline replication, GPU pipeline and profiling |
-| Sindhu Chalasani | sc5627 / [@sindhu-chalasani](https://github.com/sindhu-chalasani) | SVD features, winner prediction, query routing; report skeleton |
+| Sindhu Chalasani | sc5627 / [@sindhu-chalasani](https://github.com/sindhu-chalasani) | SVD features, winner prediction, query routing |
 | Elton Cao | elc2200 / [@eltonc01](https://github.com/eltonc01) | Document-cloud representations, training and quality/cost evaluation |
 | Soaiba Nuzhat | sn3093 / [@SoaibaN](https://github.com/SoaibaN) | Fused kernel and its evaluation |
 
 ### Contribution Statements
 
 - Richard Li: I retrained and reproduced the prior HotpotQA baseline and designed the GPU scoring pipeline on the GPU. I built the benchmark and verified GPU rankings against the CPU and a float64 reference, and measured scoring on the 50,000-document sample at 8.79x faster than the CPU and 10.01x faster than the prior GPU loop, while documenting that encoding still dominates end-to-end time. I also ran the full-corpus, multi-seed and out-of-domain evaluations.
-- Sindhu Chalasani: _to be added_
+- Sindhu Chalasani: I built the SVD features of each query's token cloud and a classifier that predicts per query whether ED or cosine retrieves better, which I tested with nested cross-validation. I found that singular values predict the winner at chance and singular vectors do no better than query length, so routing did not give a reliable gain.
 - Elton Cao: I built the document cloud ED, which keeps each passage as its token vectors instead of one averaged vector including the encoding, the GPU scorer and the training objective. I trained two models that reach NDCG@10 of 0.821 and 0.819, about 0.015 above pooled ED and cosine. I also validated the scores against a float64 reference and measured costs (133 s vs 1.8 s of scoring and 11 GB vs 0.15 GB of stored vectors).
 - Soaiba Nuzhat: I developed the FlashAttention-inspired fused GPU kernel and the scripts used to compare it with the PyTorch scorer. I validated small-dataset rankings against a higher-precision reference, measured latency, and recovered the 50,000-document quality results, while documenting the unfinished large-scale validation and timing checks.
 
@@ -206,7 +206,19 @@ idle GPU; the speedup depends on the hardware.
 - Precision: float32 scoring and float64 self terms throughout; float16 changed top-10 lists in a synthetic test and is not used.
 - Not finished: the float64 check and the repeated timing of the fused kernel on report50k; the Colab session lost GPU access before they completed.
 
-## 9. License and Citation
+## 9. AI Use Disclosure
+**Did your team use any AI tool in this project?**
+- [ ] No, we did not use any AI tool.
+- [x] Yes, as described below.
+
+| Tool | What we used it for | Files or sections affected | How we checked the result |
+| --- | --- | --- | --- |
+| Claude, ChatGPT | We drafted the report and the presentation ourselves. We used AI to correct grammar and to make our prose more formal, in the style of a conference paper. We also used it to check the slides against the course's presentation requirements, and we accepted some of its suggested rewording of slide text. We used AI to clean up and reorganize code we had written, to find and fix bugs, and to format results. All analysis was done by team members. | Code cleanup and prose editing affected most files. | We reviewed each suggestion and kept only wording that matched our intentions and results, we always reran the test suite when fixing bugs, and we compared all reported numbers in result-formatting against the raw result files. |
+
+By submitting, the team confirms that the analysis, interpretations, and
+conclusions are our own and that all AI assistance is disclosed above.
+
+## 10. License and Citation
 
 Released under the **Apache License 2.0**; see [LICENSE](LICENSE) and [NOTICE](NOTICE). The
 copied prior code keeps its upstream attribution. Datasets, checkpoints and dependencies keep
