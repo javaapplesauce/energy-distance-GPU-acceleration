@@ -19,7 +19,7 @@
 
 - Richard Li: I retrained and reproduced the prior HotpotQA baseline and designed the GPU scoring pipeline on the GPU. I built the benchmark and verified GPU rankings against the CPU and a float64 reference, and measured scoring on the 50,000-document sample at 8.79x faster than the CPU and 10.01x faster than the prior GPU loop, while documenting that encoding still dominates end-to-end time. I also ran the full-corpus, multi-seed and out-of-domain evaluations.
 - Sindhu Chalasani: _to be added_
-- Elton Cao: _to be added_
+- Elton Cao: I built the document cloud ED, which keeps each passage as its token vectors instead of one averaged vector including the encoding, the GPU scorer and the training objective. I trained two models that reach NDCG@10 of 0.821 and 0.819, about 0.015 above pooled ED and cosine. I also validated the scores against a float64 reference and measured costs (133 s vs 1.8 s of scoring and 11 GB vs 0.15 GB of stored vectors).
 - Soaiba Nuzhat: I developed the FlashAttention-inspired fused GPU kernel and the scripts used to compare it with the PyTorch scorer. I validated small-dataset rankings against a higher-precision reference, measured latency, and recovered the 50,000-document quality results, while documenting the unfinished large-scale validation and timing checks.
 
 ## Submission Links
