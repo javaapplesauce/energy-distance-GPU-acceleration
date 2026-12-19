@@ -4,9 +4,7 @@
 \subsection{Data, Model and Training}
 \label{sec:method-data}
 
-We use the BEIR version of HotpotQA. It has questions, Wikipedia passages (we join each title to its text) and labels that say which passages are relevant to which question. Every test question has two relevant passages. The full corpus has 5,233,329 passages, too many for most of our experiments, so we work with fixed samples whose IDs are committed to the repository. The sample called tiny has 50 questions and only their 100 relevant passages, and small has the same 50 questions with 1,000 passages. Most results use report50k. It has all 7,405 test questions, all 13,783 passages that are relevant to any of them, and 36,217 others. As in~\cite{natesan_ed}, the others are simply the first passages of the corpus in ID order, so they are not picked to be hard. Every method is scored on the same sample. Scores on a sample are much higher than on the full corpus, which has far more wrong passages, so the two are not comparable.
-
-The encoder is DistilBERT-base-uncased, which gives one 768-dimensional vector per token. We cut inputs at 128 tokens, keep the \texttt{[CLS]} and \texttt{[SEP]} tokens and ignore padding. We compare three scores (Fig.~\ref{fig:scores}). Cosine averages the token vectors of the question and of the passage and compares the two averages. Pooled ED keeps the question's tokens and averages the passage. Cloud ED keeps both. The vectors are not normalized for ED. Each score has its own model, trained with that score in the loss. When we score a model with a score it was not trained for, we say so, since that is a different experiment.
+We use the BEIR version of HotpotQA. Every test question has two relevant passages, and the full corpus has 5,233,329 passages. Most results use a fixed sample, report50k, with all 7,405 test questions, all 13,783 passages that are relevant to any of them, and 36,217 others. As in~\cite{natesan_ed}, the others are simply the first passages of the corpus in ID order, so they are not picked to be hard, and every method is scored on the same sample. Two small samples, tiny (50 questions, 100 passages) and small (50 questions, 1,000 passages), are used for checks. Scores on a sample are much higher than on the full corpus, so the two are not comparable.
 
 \begin{figure}[t]
 \centering
@@ -15,11 +13,9 @@ The encoder is DistilBERT-base-uncased, which gives one 768-dimensional vector p
 \label{fig:scores}
 \end{figure}
 
-Training follows~\cite{natesan_ed}: 170,000 question--passage pairs with in-batch negatives, batch size 16, ten epochs, AdamW with learning rate $2\times10^{-5}$ and weight decay 0.01, 10\% warm-up and gradient clipping at 1.0. The encoder runs in float16 autocast and the distances are computed in float32. After every epoch we evaluate on a development set of 1,089 questions and keep the best epoch. For a batch of $b$ pairs $(q_i,d_i)$ the loss is
-\begin{equation}
- \mathcal L=-\frac1b\sum_{i=1}^{b}\log\frac{\exp(\alpha S(q_i,d_i))}{\sum_{j=1}^b\exp(\alpha S(q_i,d_j))},
-\end{equation}
-where $S$ is the score and $\alpha$ is a scale factor that acts as an inverse temperature. All main comparisons use $\alpha=100$ for every method and two seeds, 42 and 43. A seed fixes the order of the training batches, so we always compare models that share a seed. Using one scale for all methods takes the scale out of the comparison. It does not make the comparison perfectly fair, because cosine and ED have different ranges, so the same $\alpha$ does not mean the same softmax temperature, and the best scale may differ between them. We did not tune it for each method. The prior report compared ED at scale 100 with cosine at scale 20, and that turned out to matter (Section~\ref{sec:results-pooled}).
+The encoder is DistilBERT-base-uncased, which gives one 768-dimensional vector per token, with inputs cut at 128 tokens. We compare three scores (Fig.~\ref{fig:scores}). Cosine averages the token vectors of the question and of the passage and compares the two averages. Pooled ED keeps the question's tokens and averages the passage. Cloud ED keeps both. Each score has its own model, trained with that score in the loss.
+
+Training follows~\cite{natesan_ed}: in-batch negatives and a softmax loss over the scores multiplied by a scale $\alpha$, batch size 16, ten epochs and AdamW at a learning rate of $2\times10^{-5}$ (Appendix~\ref{sec:app-data}). All main comparisons use $\alpha=100$ for every method and two seeds, 42 and 43, and we compare models that share a seed. Using one scale takes the scale out of the comparison, but it does not make the comparison perfectly fair. Cosine and ED have different ranges, so the same $\alpha$ does not mean the same softmax temperature, and we did not tune it for each method.
 
 \subsection{Energy-Distance Score}
 \label{sec:method-ed}
@@ -32,44 +28,31 @@ For a question cloud $Q=\{x_i\}_{i=1}^n$ and a passage cloud $D=\{y_j\}_{j=1}^m$
  \mathcal E(Q,D)&=2A(Q,D)-B(Q)-C(D),\quad S=-\mathcal E.
  \label{eq:ed}
 \end{align}
-$A$ is the cross term, and $B$ and $C$ are the self terms of the question and the passage. All three are plain averages over all pairs, including the zero distance from a token to itself. A higher $S$ means the two texts are more similar. For two single vectors $\mathcal E$ reduces to $2\|x-y\|_2$, twice the Euclidean distance.
-
-With a pooled passage, $D$ is a single point and $C=0$. $B$ depends only on the question, so it is the same for every passage and cannot change the ranking. It cannot change the loss either, since the softmax runs over passages. With passage clouds, $C$ differs from passage to passage and does change the ranking, so it has to stay in both the score and the loss. We compute the self terms in float64 with the diagonal set to exactly zero, because in float32 the round-off in a token's distance to itself grows to about $10^{-2}$ after the square root. The cross term is in float32. For vectors of dimension $d$, the cross term of one pair costs $O(nmd)$. The self terms cost $O(n^2d)$ and $O(m^2d)$, but they are computed once per question and once per passage, not once per pair.
+$A$ is the cross term, and $B$ and $C$ are the self terms of the question and the passage. A higher $S$ means the two texts are more similar. With a pooled passage, $D$ is a single point and $C=0$. $B$ depends only on the question, so it cannot change the ranking or the loss. With passage clouds, $C$ differs from passage to passage and has to stay in both.
 
 A direct implementation would build an $n\times m\times d$ tensor of differences. We avoid that by expanding the square:
 \begin{equation}
  \|x_i-y_j\|_2=\sqrt{\max(\|x_i\|_2^2+\|y_j\|_2^2-2x_i^\top y_j,\,0)}.
  \label{eq:norm}
 \end{equation}
-The dot products for a whole batch of questions and a whole chunk of passages then come from one matrix multiplication. The maximum with zero is needed because round-off can make the expression slightly negative when two vectors are almost equal. Padding tokens are left out of both the sums and the counts.
+The dot products for a whole batch of questions and a whole chunk of passages then come from one matrix multiplication. The cross term is computed in float32 and the self terms in float64 (Appendix~\ref{sec:app-score}).
 
 \subsection{Baseline and GPU Pipeline}
 \label{sec:method-baseline}
 
 The evaluator of~\cite{natesan_ed} already computes ED on the GPU, but the loop around it is wasteful. It takes the questions 128 at a time in their original order, so every batch is padded to its longest question. For every batch it copies up to 50,000 passages to the GPU, scores them with a function that holds several full-size copies of the table of token-to-passage distances in memory, and copies the passages back. It then copies the best 1,001 passages of each question to the host and pushes them one at a time onto a Python heap, about 7.4 million heap operations on report50k.
 
-Our pipeline changes four things, and Section~\ref{sec:results-perf} measures them one at a time. The passages are moved to the GPU once, in chunks whose size is set from a memory budget of 4\,GB. A batch is scored against a chunk with one matrix multiplication and in-place operations, and its self term is computed once. The top-$k$ lists are kept and merged on the GPU, so only the final $k=1000$ results per question are copied back. Questions are sorted by length before they are put into batches, so short questions are not padded to the length of long ones. Tokenization still runs on the CPU, and the results are returned in the original order of the questions.
+Our pipeline changes four things, and Section~\ref{sec:results-perf} measures them one at a time. The passages are moved to the GPU once, in chunks whose size is set from a memory budget of 4\,GB. A batch is scored against a chunk with one matrix multiplication and in-place operations, and its self term is computed once. The top-$k$ lists are kept and merged on the GPU, so only the final $k=1000$ results per question are copied back. Questions are sorted by length before they are put into batches, so short questions are not padded to the length of long ones.
 
-We time four stages separately: encoding, preparing the question batches (sorting, padding and the self term $B$), scoring with top-$k$, and computing the metrics. We also looked at short PyTorch Profiler traces of cloud ED. They show the separate operations that follow the matrix multiplication, which is what the fused kernel targets. The traces are single captures on small inputs, so we used them to decide what to try and do not report them as measurements.
-
-\subsection{SVD-Based Routing}
+\subsection{SVD Routing}
 \label{sec:method-svd}
 
-ED and cosine models are about equally good on average, but they are right on different questions. With seed 42, 4,346 of the 7,405 test questions get a higher NDCG@10 from one model than from the other. If we could tell in advance which score will win on a question, we could send every question to the better one. A router that always chose correctly would raise NDCG@10 on the full corpus from 0.513 to 0.587.
+ED and cosine models are about equally good on average, but they are right on different questions. With seed 42, 4,346 of the 7,405 test questions get a higher NDCG@10 from one model than from the other, and a router that always chose the winner would raise NDCG@10 on the full corpus from 0.513 to 0.587. Our idea was that the shape of the question's token cloud might predict the winner. We take the SVD of the question's $n\times768$ matrix of token vectors and use its two largest singular values, its two leading right singular vectors, or both as features. The baseline uses only the length of the question. A logistic regression predicts the winner under nested five-fold cross-validation, so every question is predicted by a classifier that was not trained on it. The labels come from the seed-42 models, and we also test the router on the seed-43 models, which it has not seen (Appendix~\ref{sec:app-routing}).
 
-Our idea was that the shape of the question's token cloud might tell us. For a question with $n$ tokens we take the $n\times768$ matrix $X$ of its token vectors and compute its SVD, $X=U\Sigma V^\top$. The features are the two largest singular values (raw, and divided by $\sqrt n$ to take out the effect of length), the two leading right singular vectors, and combinations of these. An SVD only fixes a singular vector up to its sign, so we align the signs across questions first. The baseline uses only the length of the question, as the logarithms of its token count and its word count.
-
-A logistic regression on standardized features predicts which model has the higher NDCG@10 on a question. Questions on which the two models tie are left out of training. We use nested five-fold cross-validation, so every question is predicted by a classifier that was not trained on it, and the regularization strength is never chosen on the questions being predicted. To test the router we send every question to the predicted score and compare the resulting NDCG@10 with that of the better single score. The labels come from the seed-42 pair of models, so we also test the router on the seed-43 pair. That checks whether it carries over to models it has not seen. All the questions are HotpotQA test questions, so it says nothing about other datasets.
-
-\subsection{Document Clouds}
-\label{sec:method-clouds}
-
-For cloud ED every passage is encoded once and all of its token vectors are stored one after another in a flat array, with an offset for each passage, so nothing is stored for padding. At scoring time the passages are sorted by length and grouped into chunks that hold a fixed number of tokens, which bounds the size of the dot-product matrix. The model is trained with the cloud score, including the passage self term $C$.
-
-We evaluate cloud ED on the samples only. For the full corpus the token vectors would take over 1\,TB. It would need a two-stage design, where a cheap score finds candidates and cloud ED rescores them, and we did not build that.
-
-\subsection{Fused Kernel}
+\subsection{Document Clouds and Fused Kernel}
 \label{sec:method-fused}
+
+For cloud ED every passage keeps all of its token vectors, stored in a flat array with an offset per passage. Passages are sorted by length and grouped into chunks with a fixed number of tokens, which bounds the size of the dot-product matrix. The model is trained with the cloud score, including $C$. We evaluate cloud ED on the samples only, because for the full corpus the token vectors would take over 1\,TB.
 
 \begin{figure}[t]
 \centering
@@ -78,15 +61,11 @@ We evaluate cloud ED on the samples only. For the full corpus the token vectors 
 \label{fig:fusion}
 \end{figure}
 
-In the PyTorch version of cloud ED, the matrix multiplication writes the matrix of dot products to GPU memory, and that matrix is then read and rewritten several times (Fig.~\ref{fig:fusion}). Five in-place operations turn it into distances with~\eqref{eq:norm}, a batched product averages over the question's tokens, and a last step averages over the passage's tokens. Our hypothesis was that doing all of this in one pass would save memory traffic.
+In the PyTorch version of cloud ED, the matrix multiplication writes the dot products to GPU memory, and that matrix is then read and rewritten several times (Fig.~\ref{fig:fusion}). Five in-place operations turn it into distances with~\eqref{eq:norm}, and a batched product averages over the question's tokens. Short PyTorch Profiler traces showed these as separate operations, and our hypothesis was that doing them in one pass would save memory traffic. We wrote a CUDA kernel with Numba that starts one block of 128 threads for each pair of a question and a passage and computes that pair's mean distance in a single pass over its dot products (Appendix~\ref{sec:app-fused}). The matrix multiplication, the float64 self terms and top-$k$ are unchanged, and the dot-product matrix is still allocated in full. What we fuse is the work after the multiplication and not the multiplication itself.
 
-We wrote a CUDA kernel with Numba that starts one block of 128 threads for each pair of a question and a passage. The threads of a block share out that pair's dot products. Each thread turns its share into distances and adds them up. The block then combines its 128 partial sums with a tree reduction in shared memory and divides by $nm$ to get $A$. Everything else is unchanged: the float32 matrix multiplication, the float64 self terms, the chunking and top-$k$. The kernel runs on PyTorch's CUDA stream and is for inference only. The dot-product matrix is still allocated in full, so what we fuse is the work after the matrix multiplication and not the multiplication itself.
-
-\subsection{Metrics and Correctness}
+\subsection{Measurement and Correctness}
 \label{sec:method-metrics}
 
-NDCG@10 rewards relevant passages near the top of the first ten results, and Recall@$k$ is the share of the relevant passages that appear in the first $k$. Both are computed with \texttt{pytrec\_eval} and averaged over questions. For the router we report ROC AUC, the probability that the classifier ranks a question that ED wins above one that cosine wins. An AUC of 0.5 is chance.
+NDCG@10 and Recall@$k$ are computed with \texttt{pytrec\_eval} and averaged over questions. Times are wall-clock times taken after the GPU has finished its queued work. We keep three of them apart. Scoring time is the scoring and top-$k$ stage alone. Retrieval time with cached passages adds encoding the questions and preparing their batches. End-to-end time also includes encoding the passages. A 95\% interval is the mean of the per-question differences between two methods plus or minus 1.96 standard errors.
 
-Times are wall-clock times taken after waiting for the GPU to finish its queued work. We keep three of them apart. Scoring time is the scoring and top-$k$ stage alone. Retrieval time with cached passages adds encoding the questions and preparing their batches. End-to-end time also includes encoding the passages. When we compare two methods on the same questions, the 95\% interval is the mean of the per-question differences plus or minus 1.96 standard errors.
-
-For correctness we check three things separately. The first is how far the scores are from a float64 reference that loops over pairs and uses~\eqref{eq:ed} directly. The second is whether the top-10 lists are the same. The third is whether the NDCG@10 of every question is the same. Equal NDCG is the weakest of the three, because two equally relevant passages can swap places without changing it. When two top-10 lists differ, we rescore the passages involved in float64. If their scores are closer together than float32 round-off we count the difference as a near-tie, since adding the same numbers in a different order can rank such passages either way. Any other difference would be an error.
+For correctness we compare every fast path with a float64 reference that loops over pairs and uses~\eqref{eq:ed} directly. We check the scores, the top-10 lists and the NDCG@10 of every question. When two top-10 lists differ, we rescore the passages involved in float64. If their scores are closer together than float32 round-off we count the difference as a near-tie, since adding the same numbers in a different order can rank such passages either way. Any other difference would be an error.

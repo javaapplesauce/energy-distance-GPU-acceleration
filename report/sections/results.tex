@@ -4,18 +4,14 @@
 \subsection{Setup}
 \label{sec:results-setup}
 
-The main experiments ran on a workstation with an Intel i9-10920X (12 threads used), an RTX 2080 Ti (11\,GB) and a TITAN V (12\,GB), with PyTorch 2.10.0 built for CUDA 12.8 and driver 535.230.02. The standard workload is report50k: 7,405 questions against 50,000 passages, inputs cut at 128 tokens, batches of 128 questions and $k=1000$. For timing we do one warm-up run and report the median of five runs. The prior loop and cloud ED are slow, so they get three. Encoding was timed once.
-
-Quality numbers come from one evaluation of each trained model, and a model gives the same NDCG@10 on either GPU. The ED models were trained on the TITAN V and the cosine models on the 2080 Ti, which mixes up the method with the card. As a control we trained one cosine model again on each card~\cite{team19artifact}. On the same card it was reproduced exactly, and on the other card its NDCG@10 on the full corpus changed by 0.0007, about as much as with a new seed.
-
-The fused kernel was developed and measured on a Google Colab T4 (driver 580.82.07, the same PyTorch build, Numba 0.66.0 and Numba-CUDA 0.30.4) with TF32 turned off. Both backends score the same cached vectors from the seed-42 cloud model, in batches of 128 questions with a 4\,GB chunk budget. After the kernel has been compiled, each backend gets three warm-up runs and six timed runs. The order alternates, PyTorch first in one round and the fused kernel first in the next, so that slow drift on the shared machine affects both alike. Times leave out encoding, compilation and metrics. Peak memory is what PyTorch's allocator reports, so it does not count memory held by Numba or the driver.
+The main experiments ran on a workstation with an Intel i9-10920X, an RTX 2080 Ti (11\,GB) and a TITAN V (12\,GB) under PyTorch 2.10.0. The standard workload is report50k with 128-token inputs, batches of 128 questions and $k=1000$. Times are medians of five runs after a warm-up, or of three for the slow prior loop and cloud ED. The fused kernel was measured on a Google Colab T4. Appendix~\ref{sec:app-setup} has the full setup and the controls for training on two different cards.
 
 \subsection{Pooled ED Against Cosine}
 \label{sec:results-pooled}
 
-We first repeat the comparison of~\cite{natesan_ed}. On report50k our pooled-ED models reach an NDCG@10 of 0.8046 and 0.8071 (seeds 42 and 43) and our cosine models 0.8054 and 0.8039, within 0.006 of the 0.8100 and 0.8075 reported there. On the full corpus pooled ED is ahead by 0.0023 and 0.0034 (Table~\ref{tab:tradeoff}), and both 95\% intervals include zero. With matched training the two scores are tied.
+We first repeat the comparison of~\cite{natesan_ed}. On report50k our NDCG@10 is within 0.006 of the 0.8100 for ED and 0.8075 for cosine reported there (Table~\ref{tab:tradeoff}). On the full corpus pooled ED is ahead of cosine by 0.0023 and 0.0034 in the two seeds, and both 95\% intervals include zero. With matched training the two scores are tied.
 
-The prior work found ED about 0.04 ahead on questions of more than 20 words and 0.04 behind on questions of fewer than 13. We do not see that at scale 100, where ED is slightly ahead on short questions instead. We do see it when cosine is trained at scale 20, which is how the prior work's stored results were produced. Against that cosine model, ED at scale 100 is 0.036 and 0.057 behind on short questions and 0.051 and 0.028 ahead on long ones in our two seeds (these runs use 512 tokens). The change is in the cosine model, which at scale 20 gets better on short questions and worse on long ones, while ED moves much less. Raising the token limit from 128 to 512 helped with one seed and hurt with the other. So the pattern in~\cite{natesan_ed} comes from the loss scale and not from the score.
+The prior work found ED about 0.04 ahead on questions of more than 20 words and 0.04 behind on questions of fewer than 13. We see that pattern only when cosine is trained at scale 20, which is how the prior work's stored results were produced, and the change is in the cosine model (Appendix~\ref{sec:app-length}). So the pattern comes from the loss scale and not from the score.
 
 \subsection{GPU Scoring Pipeline}
 \label{sec:results-perf}
@@ -27,9 +23,9 @@ The prior work found ED about 0.04 ahead on questions of more than 20 words and 
 \label{fig:scoring}
 \end{figure}
 
-Fig.~\ref{fig:scoring} shows the scoring time of pooled ED on report50k. Our pipeline takes 15.52\,s on the CPU and 1.77\,s on the RTX 2080 Ti, and the prior loop takes 17.69\,s on the same GPU. Peak GPU memory drops from 9.2 to 2.3\,GiB. The TITAN V gives almost the same times, 1.68\,s and 17.50\,s.
+Fig.~\ref{fig:scoring} shows the scoring time of pooled ED on report50k. Our pipeline takes 15.52\,s on the CPU and 1.77\,s on the RTX 2080 Ti, and the prior loop takes 17.69\,s on the same GPU. Peak GPU memory drops from 9.2 to 2.3\,GiB.
 
-These times favor our pipeline a little. It prepares its question batches before the timed stage, which takes another 0.18\,s, while the prior loop computes its self term inside the loop. Counting the preparation, our pipeline takes 1.94\,s. That is 9.1 times faster than the prior loop and 8.1 times faster than our kernel on the CPU, which takes 15.73\,s with its preparation. These are the ratios we quote. For the scoring stage alone they are 10.0 and 8.8.
+These times favor our pipeline a little. It prepares its question batches before the timed stage, which takes another 0.18\,s, while the prior loop computes its self term inside the loop. Counting the preparation, our pipeline takes 1.94\,s, which is 9.1 times faster than the prior loop and 8.1 times faster than our kernel on the CPU. These are the ratios we quote. For the scoring stage alone they are 10.0 and 8.8.
 
 \begin{table}[t]
 \centering
@@ -52,7 +48,7 @@ To see where the gain comes from, we started from the prior loop and added our c
 
 The largest part, 10.0\,s of the 16.0\,s saved, has nothing to do with arithmetic. The prior loop copies the 154\,MB matrix of passage vectors to the GPU and back to the host for each of its 58 batches of questions. Moving it once removes that. Keeping the top-$k$ lists on the GPU, in place of 7.4 million pushes onto Python heaps, saves another 3.8\,s. Swapping the prior scoring function for our kernel saves only 0.3\,s, but it is what cuts the memory from 9.3 to 2.8\,GiB. The kernel works in place and computes the self term once per batch from a matrix product, where the prior function builds a tensor of all token differences every time it is called. Sorting the questions by length then halves what is left. In their given order the batches are padded to 340,270 token rows for 159,875 real tokens, and sorted they need 164,892. So the prior loop was held back by copies between host and GPU and by Python, not by the GPU's arithmetic. That is how it could be slower than our kernel on the CPU.
 
-All five variants give an NDCG@10 of 0.80460. The top-10 lists of the first three differ from our pipeline's for five or six questions, all of them near-ties as defined in Section~\ref{sec:method-metrics}. Between our kernel on the CPU and on the GPU, scoring the same vectors, the lists are identical for 7,389 of the 7,405 questions and the other 16 are near-ties. The float64 reference is slow, so we ran it on 20 sampled questions. The largest score error against it is $9\times10^{-6}$. For comparison, cosine scoring of the same workload takes 0.17\,s on this GPU, so ED costs about 1.6\,s more.
+All five variants give an NDCG@10 of 0.80460, and every top-10 list that differs between them is a near-tie. Between our kernel on the CPU and on the GPU the lists are identical for 7,389 of the 7,405 questions, and the other 16 are near-ties. The largest score error against the float64 reference is $9\times10^{-6}$.
 
 \begin{figure}[t]
 \centering
@@ -61,7 +57,7 @@ All five variants give an NDCG@10 of 0.80460. The top-10 lists of the first thre
 \label{fig:stages}
 \end{figure}
 
-Scoring is only a small part of the end-to-end time, though (Fig.~\ref{fig:stages}). On the GPU, encoding the questions takes 3.4\,s and encoding the 50,000 passages takes 46.1\,s, against 1.8\,s for scoring. Scoring is 3.4\% of the three stages, so by Amdahl's law even an infinitely fast scorer could not make the end-to-end time more than 3.4\% shorter. On the CPU the same stages take 30\,s, 416\,s and 15.5\,s. For pooled ED the GPU therefore helps mostly because it encodes nine times faster, and the next thing to optimize is the encoder and not the scorer. The balance changes if the passages are encoded once and cached, as they would be in a deployed system. Retrieval with cached passages costs 3.4\,s of encoding and 1.9\,s of preparation and scoring, and that second part is then over a third of the work.
+Scoring is only a small part of the end-to-end time, though (Fig.~\ref{fig:stages}). On the GPU, encoding the questions and the 50,000 passages takes 49.4\,s, against 1.8\,s for scoring. Scoring is 3.4\% of the total, so by Amdahl's law even an infinitely fast scorer could not shorten the end-to-end time by more than 3.4\%. For pooled ED the GPU helps mostly because it encodes nine times faster than the CPU, and the next thing to optimize is the encoder. With the passages encoded once and cached, preparation and scoring are over a third of the retrieval time.
 
 \subsection{SVD Routing}
 \label{sec:results-svd}
@@ -73,11 +69,9 @@ Scoring is only a small part of the end-to-end time, though (Fig.~\ref{fig:stage
 \label{fig:routing}
 \end{figure}
 
-The saved results cover 42 combinations of labels, encoder, SVD variant and features, and Fig.~\ref{fig:routing} shows all of them. In the text we quote the combination that is closest to the rest of this paper and not the best-looking one: labels from the seed-42 models, token vectors from the trained ED model, and an uncentred SVD.
+The saved results cover 42 combinations of labels, encoder, SVD variant and features, and Fig.~\ref{fig:routing} shows all of them. In the text we quote the combination closest to the rest of this paper and not the best-looking one: labels from the seed-42 models, token vectors from the trained ED model, and an uncentred SVD. Singular values cannot tell ED winners from cosine winners. Their AUC is 0.495, where 0.5 is chance. Singular vectors reach 0.567, but the length of the question alone reaches 0.566. Routing with the singular-vector classifier raises NDCG@10 on the seed-43 models by 0.0033 over the better single score, and the 95\% interval, $-0.0004$ to $+0.0070$, includes zero. Across all combinations the best routing gain on seed 43 is about 0.005.
 
-Of the 4,346 questions with a winner, ED wins 50.6\%. Singular values cannot tell the two groups apart. The AUC is 0.495 for the raw values and 0.495 for the normalized ones, which is chance. Singular vectors do better, at 0.567, but the length of the question alone reaches 0.566. Whatever the vectors pick up, it is no more useful than knowing how long the question is. Routing with the singular-vector classifier raises NDCG@10 on the seed-43 models by 0.0033 over the better single score, and the 95\% interval, $-0.0004$ to $+0.0070$, includes zero. The other combinations tell the same story. Features made only of singular values stay between 0.48 and 0.55, singular vectors between 0.56 and 0.58, and the best routing gain on seed 43 is about 0.005.
-
-The winner itself is not very stable. Of the 3,217 questions that have a winner in both seeds, only 61.2\% have the same winner both times, and using the other seed's winner as the prediction gains only 0.014 to 0.015. This suggests that much of what decides the winner comes from the training run and not from the question, although we cannot rule out that better features would find more.
+The winner itself is not very stable. Of the 3,217 questions that have a winner in both seeds, only 61.2\% have the same winner both times, and using the other seed's winner as the prediction gains only 0.014 to 0.015. This suggests that much of what decides the winner comes from the training run and not from the question, although better features might find more.
 
 \subsection{Document Clouds}
 \label{sec:results-clouds}
@@ -106,16 +100,14 @@ Cloud ED & 0.8208, 0.8189 & not run & 133.1 & 11.3\\
 \end{tabular}
 \end{table}
 
-Fig.~\ref{fig:tradeoff} and Table~\ref{tab:tradeoff} put quality and cost side by side. Cloud ED reaches an NDCG@10 of 0.8208 with seed 42 and 0.8189 with seed 43 on report50k. That is 0.0154 and 0.0150 above cosine, and 0.0162 and 0.0118 above pooled ED. The 95\% interval over questions excludes zero in all four cases. For scale, the two seeds of one method differ by at most 0.0025 on this sample. Two seeds are too few to measure the variance of training, so we take this as an indication and not as a test. Most of the gain is at the top of the list: NDCG@1 is 0.881 and 0.880 for cloud ED against 0.865 and 0.867 for pooled ED.
+Fig.~\ref{fig:tradeoff} and Table~\ref{tab:tradeoff} put quality and cost side by side. Cloud ED reaches an NDCG@10 of 0.8208 and 0.8189 on report50k, which is 0.0154 and 0.0150 above cosine and 0.0162 and 0.0118 above pooled ED. The 95\% interval over questions excludes zero in all four cases. For scale, the two seeds of one method differ by at most 0.0025 on this sample, though two seeds are too few to measure the variance of training. The model has to be trained for the score it is used with. With its passage vectors averaged at scoring time, the cloud-trained model falls to 0.736.
 
-The model has to be trained for the score it is used with. If we take the cloud-trained model and average its passage vectors at scoring time, NDCG@10 falls to 0.736.
+The cost is large. The 50,000 passages contain 3,673,948 tokens, so their vectors take 11.3\,GB instead of 0.15\,GB, and scoring takes 133.1\,s against 1.8\,s for the pooled score with the same weights, which is 74 times longer. With clouds, scoring is 77\% of the end-to-end time (Fig.~\ref{fig:stages}), so here a faster scorer would pay off. We have no full-corpus result for cloud ED, so we cannot say whether its gain carries over to 5.2 million passages.
 
-The cost is large. The 50,000 passages contain 3,673,948 tokens, so their vectors take 11.3\,GB instead of 0.15\,GB. Scoring takes 133.1\,s on the RTX 2080 Ti, against 1.8\,s for the pooled score with the same weights, which is 74 times longer. Peak GPU memory stays about the same (2.4 against 2.3\,GiB) because the chunks are sized to a memory budget. With clouds, scoring is 77\% of the end-to-end time (Fig.~\ref{fig:stages}), so here a faster scorer would pay off. We have no full-corpus result for cloud ED, so we cannot say whether its gain carries over to 5.2 million passages.
-
-\subsection{Fused Kernel on Small Workloads}
+\subsection{Fused Kernel}
 \label{sec:results-fused}
 
-On tiny and small, four paths return the same top-10 list for all 50 questions: the fused kernel, the PyTorch backend on the GPU, the same code on the CPU, and the float64 reference. The largest difference between a fused score and the reference is $4.0\times10^{-6}$ on tiny and $4.5\times10^{-6}$ on small, well under the near-tie tolerances of $1.7\times10^{-5}$ and $2.0\times10^{-5}$. NDCG@10 is 0.98674 and 0.96547 on every path. All paths score the same GPU-encoded vectors, so this tests the scoring and not the encoder.
+On tiny and small, the fused kernel, the PyTorch backend on the GPU and on the CPU, and the float64 reference all return the same top-10 list for all 50 questions, and the largest fused score error is $4.5\times10^{-6}$. On small, six alternating timed runs per backend give a median of 712.8\,ms for the fused backend against 752.1\,ms for PyTorch, which is 5.2\% lower, and the fused backend is faster in five of the six rounds (Fig.~\ref{fig:fused}). These runs are from one Colab session, so we take the 5\% as a first indication.
 
 \begin{figure}[t]
 \centering
@@ -123,11 +115,6 @@ On tiny and small, four paths return the same top-10 list for all 50 questions: 
 \caption{Scoring time of the two cloud-ED backends on small (50 questions, 1,000 passages) on a Colab T4. Three warm-up runs and six timed runs per backend, in alternating order. Every timed run is shown.}
 \label{fig:fused}
 \end{figure}
-
-Fig.~\ref{fig:fused} shows the timings on small. The fused backend is faster in five of the six rounds. Its median is 712.8\,ms against 752.1\,ms for PyTorch, which is 5.2\% lower, a ratio of 1.055. On tiny the medians are 75.4 and 77.2\,ms and the runs overlap, so at that size we see no clear difference. Peak allocated memory on small drops slightly, from 1.512 to 1.461\,GB. These are six runs per backend from one Colab session, so we take the 5\% as a first indication and not as a settled number.
-
-\subsection{Memory Traffic of the Fused Step}
-\label{sec:results-traffic}
 
 \begin{table}[t]
 \centering
@@ -148,15 +135,10 @@ Time with the matrix multiplication (ms) & 16.54 & 12.25\\
 \end{tabular}
 \end{table}
 
-The gain on small is modest because the kernel replaces only a small part of the work. Table~\ref{tab:traffic} looks at that part alone, on a synthetic input of 16 questions and 128 passages that are all 128 tokens long. The matrix of dot products then has 33.5 million entries, or 134\,MB, and the times are medians of 100 runs after 20 warm-up runs. PyTorch passes over this matrix six times. Five in-place operations each read and write every entry, and the batched product reads it once more. That is 44 bytes moved per entry, 1.48\,GB in all, in 6.38\,ms, a rate of 231\,GB/s. The T4's data sheet gives its memory bandwidth as 300\,GB/s~\cite{nvidia_t4}. These steps are therefore limited by memory traffic and not by arithmetic, which is the situation FlashAttention was designed for.
+The gain is modest because the kernel replaces only a small part of the work. Table~\ref{tab:traffic} looks at that part alone, on a synthetic input of 16 questions and 128 passages that are all 128 tokens long. The matrix of dot products then has 33.5 million entries, or 134\,MB. PyTorch passes over it six times. Five in-place operations each read and write every entry, and the batched product reads it once more. That is 44 bytes moved per entry, 1.48\,GB in all, in 6.38\,ms, a rate of 231\,GB/s. The T4's data sheet gives its memory bandwidth as 300\,GB/s~\cite{nvidia_t4}. These steps are therefore limited by memory traffic and not by arithmetic, which is the situation FlashAttention was designed for.
 
 The fused kernel reads every entry once and takes 1.69\,ms. That is 3.8 times faster for 11 times less traffic, at a rate of only 80\,GB/s, so memory is no longer what limits it. Part of its time is a fixed cost: on smaller synthetic inputs the fused step took about 0.66\,ms where PyTorch took 0.26\,ms.
 
 The matrix multiplication is a different kind of work. For the same input it needs $5.2\times10^{10}$ floating-point operations and takes about 10.2\,ms (16.54 minus 6.38\,ms in Table~\ref{tab:traffic}). That is 5.1\,TFLOPS, or 63\% of the 8.1\,TFLOPS on the data sheet, so it is limited by arithmetic and already runs efficiently. It is also most of what remains after fusion. Even a fused step that cost nothing would make the cross term only 1.63 times faster, and we measured 1.35. A full retrieval run adds the float64 self terms, copies from the host and top-$k$ on top of that, which is how 3.8 times on the fused step turns into 5\% on small.
 
-\subsection{Fused Kernel on report50k}
-\label{sec:results-fused-large}
-
-On report50k we ran one full evaluation with each backend on the T4, using the same model and the same cached vectors. Both give an NDCG@10 of 0.82076, a Recall@10 of 0.85618 and a Recall@100 of 0.95165. All 15 saved metrics agree to five decimals, and the NDCG@10 of every one of the 7,405 questions is identical. As Section~\ref{sec:method-metrics} explains, this shows that the retrieval quality is the same but does not prove that every score and every ranking is.
-
-The stricter check against the CPU and the float64 reference did not finish at this size, and the repeated timing was meant to run after it. The Colab session was interrupted partway through, and after that we had no GPU quota left. For report50k we therefore have no result either way on numerical equivalence, and no timing, speedup or memory comparison for the fused kernel.
+On report50k both backends give the same NDCG@10, 0.82076, and the NDCG@10 of every one of the 7,405 questions is identical. The check against the float64 reference and the repeated timing did not finish at this size, because the Colab session was interrupted and we then had no GPU quota left. For report50k we therefore have no result on numerical equivalence and no timing for the fused kernel.

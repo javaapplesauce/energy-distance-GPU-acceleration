@@ -5,12 +5,95 @@
 % the team's disclosure goes here; keep it the same as the one in the README
 To be added.
 
+\section{Contributions}
+\label{sec:app-contrib}
+
+Richard Li retrained the baseline models, built the GPU scoring pipeline, its benchmark and its ablation, and ran the correctness checks and the full-corpus evaluations. Sindhu Chalasani built the SVD features, the winner classifier and the routing test, and set up the report template. Elton Cao built document-cloud ED (the encoding, the scorer and the training loss), trained its two models and measured their quality and cost. Soaiba Nuzhat wrote the fused kernel and the scripts that compare it with PyTorch, ran its correctness and timing tests, and recovered the report50k quality results from the interrupted Colab session. Individual statements are in the repository README.
+
+\section{Experimental Setup}
+\label{sec:app-setup}
+
+The main experiments ran on a workstation with an Intel i9-10920X (12 threads used), an RTX 2080 Ti (11\,GB) and a TITAN V (12\,GB), with PyTorch 2.10.0 built for CUDA 12.8 and driver 535.230.02. The standard workload is report50k: 7,405 questions against 50,000 passages, inputs cut at 128 tokens, batches of 128 questions and $k=1000$. For timing we do one warm-up run and report the median of five runs. The prior loop and cloud ED are slow, so they get three. Encoding was timed once. The TITAN V gives almost the same scoring times as the RTX 2080 Ti, 1.68\,s for our pipeline and 17.50\,s for the prior loop. On the RTX 2080 Ti, encoding the questions takes 3.4\,s, encoding the 50,000 passages takes 46.1\,s, and encoding them as clouds takes 37\,s. On the CPU, encoding takes 30\,s and 416\,s.
+
+Quality numbers come from one evaluation of each trained model, and a model gives the same NDCG@10 on either GPU. The ED models were trained on the TITAN V and the cosine models on the 2080 Ti so that two could train at the same time, which mixes up the method with the card. We ran two controls for this, both in the repository~\cite{team19artifact}. Training a cosine model a second time on the same card reproduced it exactly. Training it on the other card changed NDCG@10 on the full corpus by 0.0007, about as much as changing the seed does.
+
+The fused kernel was developed and measured on a Google Colab T4 (driver 580.82.07, the same PyTorch build, Numba 0.66.0 and Numba-CUDA 0.30.4) with TF32 turned off. Both backends score the same cached vectors from the seed-42 cloud model, in batches of 128 questions with a 4\,GB chunk budget. After the kernel has been compiled, each backend gets three warm-up runs and six timed runs. The order alternates, PyTorch first in one round and the fused kernel first in the next, so that slow drift on the shared machine affects both alike. Times leave out encoding, compilation and metrics. Peak memory is what PyTorch's allocator reports, so it does not count memory held by Numba or the driver.
+
+\section{Data and Training Details}
+\label{sec:app-data}
+
+Each passage is its Wikipedia title joined to its text. The IDs of every sample are committed to the repository. The sample called tiny has 50 questions and only their 100 relevant passages, and small has the same 50 questions with 1,000 passages. We keep the \texttt{[CLS]} and \texttt{[SEP]} tokens and ignore padding, and the vectors are not normalized for ED. When we score a model with a score it was not trained for, we say so, since that is a different experiment.
+
+Training uses 170,000 question--passage pairs with in-batch negatives, batch size 16, ten epochs, AdamW with learning rate $2\times10^{-5}$ and weight decay 0.01, 10\% warm-up and gradient clipping at 1.0. The encoder runs in float16 autocast and the distances are computed in float32. After every epoch we evaluate on a development set of 1,089 questions and keep the best epoch. For a batch of $b$ pairs $(q_i,d_i)$ the loss is
+\begin{equation}
+ \mathcal L=-\frac1b\sum_{i=1}^{b}\log\frac{\exp(\alpha S(q_i,d_i))}{\sum_{j=1}^b\exp(\alpha S(q_i,d_j))},
+\end{equation}
+where $S$ is the score and $\alpha$ is the scale, which acts as an inverse temperature. A seed fixes the order of the training batches, which is why we compare models that share a seed. We trained sixteen models in all on the two workstation GPUs.
+
+\section{Score and Correctness Details}
+\label{sec:app-score}
+
+$A$, $B$ and $C$ are plain averages over all pairs, including the zero distance from a token to itself. For two single vectors $\mathcal E$ reduces to $2\|x-y\|_2$, twice the Euclidean distance. Because $B$ is the same for every passage, it cannot change the loss either, since the softmax runs over passages. We compute the self terms in float64 with the diagonal set to exactly zero, because in float32 the round-off in a token's distance to itself grows to about $10^{-2}$ after the square root. For vectors of dimension $d$, the cross term of one pair costs $O(nmd)$. The self terms cost $O(n^2d)$ and $O(m^2d)$, but they are computed once per question and once per passage, not once per pair. The maximum with zero in~\eqref{eq:norm} is needed because round-off can make the expression slightly negative when two vectors are almost equal. Padding tokens are left out of both the sums and the counts.
+
+NDCG@10 is $\sum_{r=1}^{10}(2^{\mathrm{rel}_r}-1)/\log_2(r+1)$ divided by the best value that sum could take for the question, and Recall@$k$ is the share of the relevant passages that appear in the first $k$ results. For the router, ROC AUC is the probability that the classifier ranks a question that ED wins above one that cosine wins.
+
+Of our three correctness checks, equal NDCG is the weakest, because two equally relevant passages can swap places without changing it. The float64 reference is slow, so on report50k we ran it on 20 sampled questions, and on tiny and small on all 50. On report50k our kernel on the CPU and on the GPU, scoring the same vectors, return identical top-10 lists for 7,389 of the 7,405 questions with pooled ED and for 7,403 with cosine. All the others are near-ties. Cosine scoring of report50k takes 0.17\,s on the RTX 2080 Ti, so pooled ED costs about 1.6\,s more.
+
+\section{Routing Details}
+\label{sec:app-routing}
+
+For a question with $n$ tokens we take the $n\times768$ matrix $X$ of its token vectors and compute its SVD, $X=U\Sigma V^\top$. The singular values are used raw and divided by $\sqrt n$, which takes out the effect of length. An SVD only fixes a singular vector up to its sign, so we align the signs across questions first. The length baseline is the logarithm of the question's token count and of its word count. The features are standardized, and questions on which the two models tie are left out of training. In the nested cross-validation the regularization strength is never chosen on the questions being predicted. To test the router we send every question to the predicted score and compare the resulting NDCG@10 with that of the better single score. Testing on the seed-43 models checks whether the router carries over to models it has not seen. All the questions are HotpotQA test questions, so it says nothing about other datasets.
+
+Of the 4,346 questions with a winner under seed 42, ED wins 50.6\%. Across the 42 combinations, features made only of singular values have an AUC between 0.48 and 0.55 and singular vectors between 0.56 and 0.58.
+
+\section{Pooled ED Against Cosine by Question Length}
+\label{sec:app-length}
+
+\begin{table}[h]
+\centering
+\caption{Pooled ED minus cosine in NDCG@10 on the full corpus, by question length, for seeds 42 and 43.}
+\label{tab:length}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrcc}
+\toprule
+ & & Both at scale 100 & ED at 100, cosine at 20\\
+Questions & $n$ & (128 tokens) & (512 tokens)\\
+\midrule
+All & 7,405 & $+0.0023$, $+0.0034$ & $+0.0035$, $-0.0193$\\
+Under 13 words & 2,338 & $+0.0161$, $+0.0101$ & $-0.0364$, $-0.0570$\\
+13 to 20 words & 3,751 & $-0.0082$, $-0.0021$ & $+0.0116$, $-0.0125$\\
+Over 20 words & 1,316 & $+0.0075$, $+0.0072$ & $+0.0512$, $+0.0283$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:length} splits the comparison by the length of the question. With both models at scale 100, ED is slightly ahead on short questions in both seeds and behind on mid-length ones, and nothing is consistent above 20 words. Against cosine trained at scale 20, ED is far behind on short questions and ahead on long ones. That is the pattern in the prior work's stored results, which have $-0.040$ and $+0.043$. The cosine model is what changes. At scale 20 it is 0.056 and 0.074 better on short questions and 0.044 and 0.029 worse on long ones than at scale 100, while ED moves by at most 0.02. Raising the token limit from 128 to 512 changed NDCG@10 on the full corpus by $+0.010$ for ED and $+0.007$ for cosine with seed 42, and by $-0.009$ and $-0.005$ with seed 43.
+
+\section{Fused Kernel Details}
+\label{sec:app-fused}
+
+In the fused kernel (Fig.~\ref{fig:fusion}), the 128 threads of a block share out the dot products of one pair of a question and a passage. Each thread turns its share into distances with~\eqref{eq:norm} and adds them up. The block then combines its 128 partial sums with a tree reduction in shared memory and divides by $nm$ to get $A$. The kernel runs on PyTorch's CUDA stream and is for inference only.
+
+On small (Fig.~\ref{fig:fused}) the ratio of the medians is 1.055. On tiny the medians are 75.4\,ms for the fused backend and 77.2\,ms for PyTorch and the runs overlap, so at that size we see no clear difference. Peak allocated memory on small drops slightly, from 1.512 to 1.461\,GB. The largest fused score error against the float64 reference is $4.0\times10^{-6}$ on tiny and $4.5\times10^{-6}$ on small, well under the near-tie tolerances of $1.7\times10^{-5}$ and $2.0\times10^{-5}$, and NDCG@10 is 0.98674 and 0.96547 on every path. All paths score the same GPU-encoded vectors, so this tests the scoring and not the encoder. The times in Table~\ref{tab:traffic} are medians of 100 runs after 20 warm-up runs.
+
+\begin{table}[h]
+\centering
+\caption{Cloud ED on report50k with the two backends (Colab T4, seed-42 model, one evaluation per backend).}
+\label{tab:quality}
+\begin{tabular}{lrr}
+\toprule
+Metric & PyTorch & Fused\\
+\midrule
+NDCG@10 & 0.82076 & 0.82076\\
+Recall@10 & 0.85618 & 0.85618\\
+Recall@100 & 0.95165 & 0.95165\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On report50k we ran one full evaluation with each backend, using the same model and the same cached vectors (Table~\ref{tab:quality}). All 15 saved metrics agree to five decimals. As Section~\ref{sec:method-metrics} explains, this shows that the retrieval quality is the same but does not prove that every score and every ranking is. The repeated timing was meant to run after the float64 check. The quality results had already been saved to Drive when the session was interrupted, which is why we have them.
+
 \section{Reproducing the Results}
 \label{sec:app-repro}
 
 Every number in this paper comes from a JSON file under \path{results/} in the repository~\cite{team19artifact}, and the summary in that folder says which file each one is in. The figures are drawn from those files by \path{report/make_figures.py}, and Table~\ref{tab:ablation} is the output of \path{scripts/benchmark_ablation.py}. Two sets of numbers were copied by hand from the saved output of the Colab notebook, because the raw files of those sessions were not recovered: the timings of the fused kernel on tiny and small, and the synthetic timings in Table~\ref{tab:traffic}. The synthetic timings were in an exploratory file, \path{results/fused/exploratory/synthetic_summary.json}, that has since been removed from the main branch. It is in the repository's history at commit \texttt{e685724}. The README has the commands to rerun everything. The settings, loss curves and metrics of every trained model are on the Weights \& Biases dashboard linked on the first page.
-
-\section{Contributions}
-\label{sec:app-contrib}
-
-Richard Li retrained the baseline models, built the GPU scoring pipeline and its benchmark, and ran the correctness checks and the full-corpus evaluations. Sindhu Chalasani built the SVD features, the winner classifier and the routing test, and set up the report template. Elton Cao built document-cloud ED (the encoding, the scorer and the training loss), trained its two models and measured their quality and cost. Soaiba Nuzhat wrote the fused kernel and the scripts that compare it with PyTorch, ran its correctness and timing tests, and recovered the report50k quality results from the interrupted Colab session. Individual statements are in the repository README.
